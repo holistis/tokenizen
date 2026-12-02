@@ -767,6 +767,19 @@
       "twitterDescription": "Every revocation in the three largest EAS indexers is an issuer withdrawing its own statement. What that measures, and what it cannot fix.",
       "alternates": []
     },
+    "/notes/840-feedback-rows-23-raters": {
+      "lang": "en",
+      "title": "840 rows, 23 raters: who rates whom in ERC-8004 payment-grounded feedback on Base | tokenizen",
+      "description": "840 payment-grounded ERC-8004 feedback rows on Base as of 1 November 2026: 23 raters, 75 agents, one rater behind 52.9 percent. Recount from the public file.",
+      "canonical": "https://tokenizen.nl/notes/840-feedback-rows-23-raters",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/840-feedback-rows-23-raters",
+      "ogTitle": "840 rows, 23 raters: who rates whom in ERC-8004 payment-grounded feedback on Base | tokenizen",
+      "ogDescription": "840 payment-grounded ERC-8004 feedback rows on Base as of 1 November 2026: 23 raters, 75 agents, one rater behind 52.9 percent. Recount from the public file.",
+      "twitterTitle": "840 rows, 23 raters: who rates whom in ERC-8004 payment-grounded feedback on Base | tokenizen",
+      "twitterDescription": "840 payment-grounded ERC-8004 feedback rows on Base as of 1 November 2026: 23 raters, 75 agents, one rater behind 52.9 percent. Recount from the public file.",
+      "alternates": []
+    },
     "/notes/a-signed-receipt-for-every-name": {
       "lang": "en",
       "title": "A signed receipt for every name in the battery chain | tokenizen",
@@ -843,6 +856,19 @@
       "ogDescription": "Slither found 0 of 34 and Aderyn 0 of 70 known findings on the same Code4rena contests, judged like our scan. Static tools are not built for contest logic bugs.",
       "twitterTitle": "Two free tools found none of the known findings on the same contests | tokenizen",
       "twitterDescription": "Slither found 0 of 34 and Aderyn 0 of 70 known findings on the same Code4rena contests, judged like our scan. Static tools are not built for contest logic bugs.",
+      "alternates": []
+    },
+    "/notes/how-to-commission-a-second-implementation": {
+      "lang": "en",
+      "title": "How to commission a second implementation of a spec: pin, allow, record, decide | tokenizen",
+      "description": "What a spec maintainer should ask for when commissioning a second implementation, with OxDeAI issue 426 as the model, what we would add, and what we offer.",
+      "canonical": "https://tokenizen.nl/notes/how-to-commission-a-second-implementation",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/how-to-commission-a-second-implementation",
+      "ogTitle": "How to commission a second implementation of a spec: pin, allow, record, decide | tokenizen",
+      "ogDescription": "What a spec maintainer should ask for when commissioning a second implementation, with OxDeAI issue 426 as the model, what we would add, and what we offer.",
+      "twitterTitle": "How to commission a second implementation of a spec: pin, allow, record, decide | tokenizen",
+      "twitterDescription": "What a spec maintainer should ask for when commissioning a second implementation, with OxDeAI issue 426 as the model, what we would add, and what we offer.",
       "alternates": []
     },
     "/notes/nine-ways-to-fake-a-delivery-claim": {
@@ -1025,6 +1051,32 @@
       "ogDescription": "We planted 23 plausible mistakes in our own canonicalization code: 22 test vectors and a two-implementation harness caught 11. Four new pairs close four gaps.",
       "twitterTitle": "We planted 23 mistakes in our own code. Our 22 test vectors caught 11. | tokenizen",
       "twitterDescription": "We planted 23 plausible mistakes in our own canonicalization code: 22 test vectors and a two-implementation harness caught 11. Four new pairs close four gaps.",
+      "alternates": []
+    },
+    "/notes/we-wrote-a-verifier-from-the-spec": {
+      "lang": "en",
+      "title": "An AuthorizationV1 verifier from the spec alone: 47 of 48 matched, one spec gap | tokenizen",
+      "description": "A Go verifier written from the OxDeAI AuthorizationV1 spec alone matched 47 of 48 cases. The one mismatch was a spec gap, decided in the public register.",
+      "canonical": "https://tokenizen.nl/notes/we-wrote-a-verifier-from-the-spec",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/we-wrote-a-verifier-from-the-spec",
+      "ogTitle": "An AuthorizationV1 verifier from the spec alone: 47 of 48 matched, one spec gap | tokenizen",
+      "ogDescription": "A Go verifier written from the OxDeAI AuthorizationV1 spec alone matched 47 of 48 cases. The one mismatch was a spec gap, decided in the public register.",
+      "twitterTitle": "An AuthorizationV1 verifier from the spec alone: 47 of 48 matched, one spec gap | tokenizen",
+      "twitterDescription": "A Go verifier written from the OxDeAI AuthorizationV1 spec alone matched 47 of 48 cases. The one mismatch was a spec gap, decided in the public register.",
+      "alternates": []
+    },
+    "/notes/what-a-second-reader-found": {
+      "lang": "en",
+      "title": "What a second reader found: 47 of 48, one spec gap, and a gap of our own | tokenizen",
+      "description": "Our Go verifier of an open authorization spec matched 47 of 48 cases, one spec gap was decided in the open, and we list our own mistakes. All of it checkable.",
+      "canonical": "https://tokenizen.nl/notes/what-a-second-reader-found",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/what-a-second-reader-found",
+      "ogTitle": "What a second reader found: 47 of 48, one spec gap, and a gap of our own | tokenizen",
+      "ogDescription": "Our Go verifier of an open authorization spec matched 47 of 48 cases, one spec gap was decided in the open, and we list our own mistakes. All of it checkable.",
+      "twitterTitle": "What a second reader found: 47 of 48, one spec gap, and a gap of our own | tokenizen",
+      "twitterDescription": "Our Go verifier of an open authorization spec matched 47 of 48 cases, one spec gap was decided in the open, and we list our own mistakes. All of it checkable.",
       "alternates": []
     },
     "/notes/who-holds-the-keys-of-erc-3643-issuances": {
