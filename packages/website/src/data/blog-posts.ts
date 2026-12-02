@@ -1692,6 +1692,542 @@ We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are no
       },
     ],
   },
+  {
+    slug: "what-a-second-reader-found",
+    date: "2026-12-02",
+    title: "What a second reader found: 47 of 48, one spec gap, and a gap of our own",
+    dek: "Work from November and December 2026 on payments between AI agents: a second verifier of an open authorization spec, a matrix of 32 receipt proposals, a recount of 840 payment-grounded ERC-8004 feedback rows and post-quantum receipt vectors. Each result sits next to the command or page behind its numbers, and the places where we were wrong sit next to them.",
+    description:
+      "Our Go verifier of an open authorization spec matched 47 of 48 cases, one spec gap was decided in the open, and we list our own mistakes. All of it checkable.",
+    tags: ["Measurements","Tools","x402"],
+    readMinutes: 15,
+    kind: "blog",
+    blocks: [
+      { type: "md", text: `On 2 December 2026 the OxDeAI maintainer ran our Go verifier from a clean clone and got what we got: 47 of the 48 test cases matched. The one mismatch was a conflict between two parts of the spec, and the maintainer decided it on the spec side, not in either implementation.
+
+That is one of the results from our work in November and December 2026. This post sets each result next to the command or page behind its numbers, and then lists where we were wrong. One of those mistakes sits in our own verifier, and it has its own section.
+
+Most of these results are the same kind of job. We read a specification or a public file from its text, and we write down what a stranger can re-run. The other results are checks of our own work, and for those the question is what a stranger still cannot re-run. Each result carries its limits in its own section, and the last section repeats them together.
+
+We are a very small team, and we have no paying customers yet. We build the tools we measure with, so we are not neutral. Where a result is about our own format or our own code, we say so next to it.` },
+      { type: "md", text: `## 1. A second verifier of AuthorizationV1
+
+OxDeAI publishes AuthorizationV1, a specification for authorization artifacts, and a procedure for verifying them. The OxDeAI maintainer set up [issue 426](https://github.com/oxdeai/oxdeai/issues/426) for verifiers built from that spec, with four corpora of test cases and these rules:
+
+- a base pinned at commit e288167;
+- a list of allowed inputs (docs/spec, one section of SPEC.md and the four corpora) and a list of files not to read;
+- a table per corpus with the case id, the verdict, the determining code, the step, and match or mismatch;
+- an independence declaration with a public commit history;
+- a differential against the reference, as extra evidence and not as the measure;
+- a spec-gap register, issue 430, where a gap is a valid result and not a failure;
+- each mismatch classified as an implementation bug, a reference bug or a spec gap.
+
+We think the last two rules make the result below easy to read. A verifier that disagrees with a corpus has a place to put the disagreement, and a conflict inside the spec is one of the allowed answers.
+
+We built the Go track: [holistis/oxdeai-go-verifier](https://github.com/holistis/oxdeai-go-verifier), Apache-2.0, on the Go standard library with no external modules. The Unicode tables for NFC come from a Python script that sits in the repository and was run once, and the build does not need Python.
+
+Our [run comment on issue 426](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344278686) reported 48 cases in the four corpora: 47 match on verdict and determining code, 1 mismatch classified as a spec gap, 0 NOT_SUPPORTED. Per corpus:
+
+- precedence: 15 of 15
+- wire encoding: 10 of 10
+- canonicalization: 11 of 11
+- authorization: 11 of 12
+
+One command from a clean clone reproduces it: \`go run ./cmd/verify-vectors\`. In the 11 canonicalization cases the compared value is a sha256 or an error code.` },
+      { type: "md", text: `## The one mismatch and the one decision
+
+The mismatch is the vector \`auth-expiry-wins-over-expires-at\`. At the pinned commit e288167, these passages of the spec bear on it:
+
+- Rule 5 of "Expiry field resolution" in authorization-v1.md rejects an artifact in which expiry and expires_at both exist and differ, with AUTH_SIGNATURE_INVALID.
+- Section 14 of the same file maps the corpus value EXPIRED to AUTH_EXPIRED.
+- Section 9.1 of verification-v1.md says the determining code comes from the step that fails earliest, and step 5 comes before step 11.
+
+Our verifier followed the step order and returns AUTH_SIGNATURE_INVALID at step 5. The corpus expects AUTH_EXPIRED through that mapping. We classified the case as a spec gap, not as an implementation bug.
+
+In the same issue the maintainer had [named this situation](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344409150), two verifiers giving two determining codes for one case, as the issue's falsification condition. It is a spec conflict, the maintainer wrote, and it will be resolved in the spec.
+
+On 2 December the maintainer decided it in the register, as [SG-013 in issue 430](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562): "Decided: reading A. The determining code is AUTH_SIGNATURE_INVALID at step 5. AUTH_EXPIRED is an additional code." That is the reading our verifier implements.
+
+The maintainer also wrote that section 14 will name this vector as an exception, and that its note and the whitepaper will be corrected. That change had not landed on 2 December: the seven files under docs/spec that we read were still byte-identical to the pinned versions on main.
+
+The same comment mapped our gap list onto the register. Our G-05, the public key format, became SG-022. The second part of our G-11, key order above U+FFFF and the Unicode version for NFC, became SG-023. Our G-15, a stale cross reference, was confirmed as an editorial fix. Most of our other entries were mapped to entries that already existed. The maintainer wrote: "Two independent tracks filing against the same register is exactly what #430 is for." For our track, independent means independent of the reference code, and it carries limits that we list under Where we were wrong.
+
+Later that day the maintainer [reproduced our run from a clean clone](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784) at commit a31fc1f. \`go run ./cmd/verify-vectors\` gives 47 of 48, the one mismatch is that case, \`go test\` passes, and the eight pinned input files are byte-identical to e288167. Under the maintainer's ruling, Go is 48 of 48. On the cause, the maintainer wrote that it was a conflict between authorization-v1.md section 14 and rule 5, "resolved in the spec, not in either implementation".
+
+We put 47 of 48 in the title because that is what the command reports. The 48 of 48 holds under the maintainer's ruling and not without it. The shape of the result matters more to us than the count: two readings of one text, one decision, and a record anyone can open.
+
+The reproduction comment credits both tracks: "Credit: the Go track is by @holistis (github.com/holistis/oxdeai-go-verifier) and the Java track by @kawal393 (github.com/kawal393/oxdeai-java-verifier-independent). Thank you both." The Java track has its own repository, [oxdeai-java-verifier-independent](https://github.com/kawal393/oxdeai-java-verifier-independent), and the maintainer's comments on how the two tracks compare are in the same two issues.` },
+      { type: "md", text: `## 2. How checkable are 32 payment-receipt proposals
+
+[x402-receipt-matrix](https://github.com/holistis/x402-receipt-matrix) is a public table of 32 payment-receipt proposals, one row each. For every row it asks what a stranger can find in public: a specification, test vectors, a verifier, tests. Version 0.1.0 has been public since 1 December 2026. The figures below are the measurement of 30 November 2026 at commit b43a4e3, and the table is refreshed weekly, so the live table can differ from them.
+
+- 18 rows are readable for at least one of those questions, and 14 are unknown.
+- 84 of the 192 cells are unknown, and each unknown cell says why.
+- Each found or no-match cell is a file-name rule applied to a public repository, or a dated manual correction. Every found cell lists up to three paths you can open.
+- Five rows have a reading by someone other than the author of the format. In three, we read other people's formats. In two, outsiders read our own two formats, which the table marks as ours.
+- The tests of the matrix pass, 165 of 165, also in a fresh clone.
+
+Read the 28 of 35 with its limits. On nine repositories that, by our own account, the rules were not tuned on, the rules agreed with our own labels on 28 of 35 labelled cells (precision 1.00, recall 0.75). On the six repositories used for tuning, the rules agreed on 24 of 24. On the nine, the rules found 3 of the 6 existing spec files (spec recall 0.50) and missed 7 existing things, with no false hits.
+
+That the nine were not used for tuning is our statement, and git history cannot show it. We wrote both the rules and the labels, so the 28 of 35 shows that the rules do what we meant. It does not show that the labels are right.
+
+We are one reader of these 32 proposals. We are not the author of any of the other formats, and we are not neutral about the two that are ours.` },
+      { type: "md", text: `## 3. Who rates whom in 840 payment-grounded rows
+
+AgenticFinanceGraph (AFG) publishes a [public file](https://raw.githubusercontent.com/AgenticFinanceGraph/agentic-finance-graph-spec/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.csv) of the ERC-8004 feedback entries on Base that follow a payment from the rater to the rated agent's bound wallet. We call them the payment-grounded entries. The file is cut off at 1 November 2026, 00:00 UTC, and the commit we counted is 7b3763d. By AFG's count the file holds 840 of the 631,230 feedback entries on Base at that cutoff, which is 0.133 percent.
+
+That selection is AFG's. It comes from AFG's own ledger, and a stranger cannot recompute it from the public files. AFG itself calls 840 a lower bound. The figures below can be recomputed from the file with [our script](https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture) or with [AFG's own checker](https://github.com/AgenticFinanceGraph/agentic-finance-graph-spec/blob/main/fixtures/check-fixture.mjs). Counted under AFG's rule v1:
+
+- 840 rows, 23 raters and 75 agents.
+- The largest rater is behind 444 of the 840 rows, 52.9 percent. The three largest raters are behind 742 rows, 88.3 percent.
+- 68 of the 75 agents have one rater.
+- The median payment behind a row is 0.03 USD, counted per row. Counted per payment transaction, 189 in all, it is 0.02 USD.
+
+A count of ratings and a count of raters answer different questions. For this file they are 840 and 23. These figures describe the payment-grounded entries in this one file, not the other feedback entries on Base. Concentration is not evidence that any row is fake, and we do not say that any row is.
+
+AFG, who publish the file, [wrote on 3 November 2026](https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-6599222186) that our numbers recount exactly from it, and named the number of raters, the two shares, the agents with one rater and the median payment. That checks our arithmetic on those figures. It does not check AFG's selection.
+
+AFG now counts under a stricter rule, v2, used since 16 November. In the same thread AFG [published a December run](https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-7322488364) on 1 December 2026: 861 entries, 45 raters and 113 agents, with four new columns that describe who rates (agent_raters, agent_largest_rater_share, rater_first_funder and raters_sharing_first_funder). The count does not use them. The 1 November file stays published as it was.` },
+      { type: "md", text: `## 4. Post-quantum hybrid receipt vectors
+
+[pq-receipt-vectors](https://github.com/holistis/pq-receipt-vectors), version 0.3.6, is a public repository with 53 test vectors for signed payment receipts that carry a classical signature and a post-quantum signature. A receipt with two signatures raises a plain question for the verifier: when is it valid? The policy, called strict-v1, answers in writing what a verifier must accept and what it must refuse, and the vectors test that answer.
+
+They cover EdDSA, ES256K, ML-DSA-65 and SLH-DSA-SHA2-128s in their pure form. Not every vector is a two-signature receipt: some accept vectors are receipts with a classical signature alone, and some vectors are malformed on purpose. The [README](https://github.com/holistis/pq-receipt-vectors/blob/main/README.md) is the place to start.
+
+The limits come with it. The vectors are not a standard, and nobody has endorsed them. They do not test the algorithms, because NIST known answers and Wycheproof cover those. They do not test any project's real format. And one author wrote the vectors, the reference verifier and the second verifier, so a pass shows that two pieces of code agree. It does not show that the policy is right, and it is not a check by anyone else.` },
+      { type: "md", text: `## 5. What our own test vectors miss
+
+[agent-receipt-verify](https://github.com/holistis/agent-receipt-verify) is a public npm package and repository with test vectors for x402 payment attempt identity. On 20 November 2026 we published [a note on planting 23 mistakes in our own canonicalization code](https://tokenizen.nl/notes/we-planted-mistakes-in-our-own-test-vectors). Our 22 frozen vectors (11 right answers, each with a wrong twin) and a harness that compares two implementations caught 11 of the 23.
+
+The 11 of 23 is our own count on mistakes we picked. The script that plants the mistakes is not published, so the count cannot be repeated yet. The [RESULTS.md](https://github.com/holistis/agent-receipt-verify/blob/main/RESULTS.md) in the repository records outside runs of the vectors.
+
+The npm API counts 895 downloads of the package from 2 November to 1 December 2026. That is a download count, not a user count: 345 of the 895 fall on 5 November, the day version 0.2.26 was published. The newest npm release holds the 22 frozen files. The 8 extra files added on 20 November, the harness and RESULTS.md are in the repository, not in the package.` },
+      { type: "md", text: `## Where we were wrong
+
+Our verifier allowed something the spec tells a verifier to refuse. While comparing our gap entries with the register, we found that it allowed a boundary that presented neither an action nor a state snapshot, and consumed its auth_id. Section 9.3 of verification-v1.md says a missing input fails closed. Requiring an action was not an option, because two locked vectors, sb-auth-allow-valid and sb-auth-state-mismatch, present a state snapshot and no action, and would break. The fix requires at least one of the two. [Pull request 1](https://github.com/holistis/oxdeai-go-verifier/pull/1) merged it.
+
+No corpus result changed. The count was 47 of 48 before the fix and 47 of 48 after it, and under the maintainer's ruling it is 48 of 48 either way. So the count could not have told us. That we found it while comparing is our own account, and nobody else has confirmed it. The maintainer's triage maps our G-03 to SG-008 and adds the section 9.3 point.
+
+We also have to be careful with the word independent. We call the Go track independent of the reference code. Our [INDEPENDENCE.md](https://github.com/holistis/oxdeai-go-verifier/blob/main/INDEPENDENCE.md) says what that rests on, and it has these limits:
+
+- Our workspace was not a clone. We fetched the eight spec and vector files one at a time with the GitHub contents API at the pin e288167 and copied them into input/. They are byte-identical to e288167 by sha256.
+- The restriction to those inputs was an instruction. It was not enforced technically. The maintainer recorded the same: "Go fetched the inputs file by file at e288167; the restriction on other paths was an instruction and was not enforced."
+- We did not declare the track before we started.
+- A model may have seen the reference in training, a limit the issue itself names.
+
+So independent means written from the eight spec and vector files, without the reference code, as far as an instruction can make that true. It does not mean independent of the spec text. We read the same text the reference follows, which is why what we found is a finding about the text.` },
+      { type: "md", text: `## What this is worth
+
+To the maintainer of a specification: a second reading from the text alone can show where the text disagrees with itself. Here the issue gave that disagreement a place to go, and the decision is recorded in the register for the next implementer.
+
+To a team building agent payments: vectors and verifiers you can run before you ship, with their limits written next to them. The matrix shows, row by row, what we could find in public for each proposal and what is unknown.
+
+To someone who may commission a check: a public record of how we report. It includes our misses, and it names the places where our own work was wrong or weaker than it looked.` },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the command or page behind the number.",
+        items: [
+          { value: "47 of 48", label: "Test cases in the four AuthorizationV1 corpora on which our Go verifier matches on verdict and determining code; the run comment names the one mismatch.", href: "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344278686", hrefLabel: "The run comment on issue 426" },
+          { value: "go run ./cmd/verify-vectors", label: "The one command that reruns the four corpora from a clean clone of our Go verifier, which uses the Go standard library and no external modules.", href: "https://github.com/holistis/oxdeai-go-verifier", hrefLabel: "oxdeai-go-verifier" },
+          { value: "Clean clone", label: "The OxDeAI maintainer reproduced 47 of 48 at commit a31fc1f, with go test passing and the eight pinned input files byte-identical to e288167, and wrote that Go is 48 of 48 under the maintainer's ruling.", href: "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784", hrefLabel: "The reproduction on issue 426" },
+          { value: "SG-013", label: "The register entry in which the OxDeAI maintainer decided reading A: AUTH_SIGNATURE_INVALID at step 5 is the determining code, and AUTH_EXPIRED is an additional code.", href: "https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562", hrefLabel: "Issue 430, entry SG-013" },
+          { value: "Pull request 1", label: "Our fix that makes the verifier refuse a boundary with neither an action nor a state snapshot; no corpus result changed.", href: "https://github.com/holistis/oxdeai-go-verifier/pull/1", hrefLabel: "Pull request 1" },
+          { value: "32 rows", label: "Payment-receipt proposals in x402-receipt-matrix 0.1.0, measured on 30 November 2026 at commit b43a4e3: 18 readable, 14 unknown, and 84 of 192 cells unknown with the reason given.", href: "https://github.com/holistis/x402-receipt-matrix", hrefLabel: "The matrix repository" },
+          { value: "28 of 35", label: "Labelled cells on which our rules agreed with our own labels on nine repositories that we say were not used for tuning; there the rules found 3 of the 6 existing spec files.", href: "https://github.com/holistis/x402-receipt-matrix/blob/main/METHOD.md", hrefLabel: "METHOD.md" },
+          { value: "840 and 23", label: "Payment-grounded rows and raters in the AFG file of 1 November 2026 at commit 7b3763d; the folder holds our script, the committed result and the input pin.", href: "https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture", hrefLabel: "Our script and result" },
+          { value: "53 vectors", label: "Test vectors in pq-receipt-vectors 0.3.6 that test the strict-v1 policy for receipts carrying a classical and a post-quantum signature: what a verifier must accept and what it must refuse.", href: "https://github.com/holistis/pq-receipt-vectors/blob/main/README.md", hrefLabel: "The README" },
+          { value: "11 of 23", label: "Planted mistakes caught by our 22 frozen vectors and the harness, counted in our own run on mistakes we picked; the planting script is not published, so the count cannot be repeated yet.", href: "https://tokenizen.nl/notes/we-planted-mistakes-in-our-own-test-vectors", hrefLabel: "The note of 20 November" },
+          { value: "895", label: "Downloads of agent-receipt-verify from 2 November to 1 December 2026 according to the npm API: a download count, not a user count, with 345 on 5 November.", href: "https://api.npmjs.org/downloads/point/2026-11-02:2026-12-01/agent-receipt-verify", hrefLabel: "The npm API answer" },
+        ],
+      },
+      { type: "md", text: `## What we do not claim
+
+- 48 of 48 holds under the maintainer's ruling and not without it. The command reports 48 cases and 47 matches.
+- The OxDeAI maintainer reproduced our run. We do not present that as a review of our code or as an endorsement.
+- For our Go track, independent means independent of the reference code. It is not independence from the spec text, and it carries the limits above, including that the restriction on other inputs was an instruction and not a technical block.
+- The matrix is one reader's labels, and we are not neutral about the two formats that are ours. The 28 of 35 is agreement with our own labels on nine repositories that we say were not used for tuning, and on those the rules found 3 of the 6 existing spec files.
+- pq-receipt-vectors is not a standard and not endorsed by anyone. One author wrote the vectors and both verifiers, so a pass shows two pieces of code agreeing and does not show that the policy is right.
+- Downloads are not users. The 895 is a count from the npm API for 2 November to 1 December 2026, with 345 on one day.
+- Concentration in the AFG file is not evidence about any single rating. The 840 are AFG's selection, which a stranger cannot recompute from the public files, and they are not all of the feedback on Base.
+- The 11 of 23 is our own count on mistakes we picked, and the count cannot be repeated until the planting script is published.
+- This post lists the mistakes we know of. It does not claim that there are no others.
+
+We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are not neutral here.
+
+## Run it yourself
+
+You need Go installed. No account and no key.
+
+\`\`\`
+git clone https://github.com/holistis/oxdeai-go-verifier
+cd oxdeai-go-verifier
+git checkout a31fc1f
+go run ./cmd/verify-vectors
+\`\`\`
+
+The command prints one line per case and a total line that starts TOTAL: 48 cases, 47 match, 1 mismatch. The line marked MISMATCH names the case, auth-expiry-wins-over-expires-at. Under the maintainer's ruling that case is decided, and Go is 48 of 48.` },
+      { type: "mission" },
+      {
+        type: "cta",
+        heading: "Tell us the hardest part of verifying your format",
+        text: "Write to info@tokenizen.nl. We reply within two working days with a scoped proposal and a fixed price. A start can be a receipt check, a failure review or a repository check, and the Work with us box on tokenizen.nl says what each one is. No paying customers yet, we say so, and we show our work. Something to run today is in the section above: one command, and it names the one case that differs.",
+        links: [
+          { label: "oxdeai-go-verifier", href: "https://github.com/holistis/oxdeai-go-verifier" },
+          { label: "x402-receipt-matrix", href: "https://github.com/holistis/x402-receipt-matrix" },
+          { label: "pq-receipt-vectors", href: "https://github.com/holistis/pq-receipt-vectors" },
+          { label: "OxDeAI issue 426", href: "https://github.com/oxdeai/oxdeai/issues/426" },
+          { label: "Work with us: info@tokenizen.nl", href: "https://tokenizen.nl" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "we-wrote-a-verifier-from-the-spec",
+    date: "2026-12-02",
+    title: "An AuthorizationV1 verifier from the spec alone: 47 of 48 matched, one spec gap",
+    dek: "We wrote a Go verifier for the OxDeAI AuthorizationV1 artifact from the spec alone, and it matched 47 of 48 test cases. The 48th showed two sections of the spec in conflict, the OxDeAI maintainer decided it in the public register, and while comparing our gap entries with the register we found a gap of our own.",
+    description:
+      "A Go verifier written from the OxDeAI AuthorizationV1 spec alone matched 47 of 48 cases. The one mismatch was a spec gap, decided in the public register.",
+    tags: ["Tools","Measurements"],
+    readMinutes: 6,
+    kind: "blog",
+    blocks: [
+      { type: "md", text: `The 48th test case, the one that did not match, is called \`auth-expiry-wins-over-expires-at\`. Our verifier answered AUTH_SIGNATURE_INVALID. The corpus value for that case is EXPIRED, which the spec maps to AUTH_EXPIRED. Both answers follow from the OxDeAI spec at commit e288167, from different sections.
+
+We wrote the verifier in Go from the spec alone. It matched the expected verdict and determining code in 47 of the 48 cases. This post is about the 48th, about what the OxDeAI maintainer did with it in public, and about a gap of our own that we found while comparing our gap entries with the register. It is our own work and we are not neutral about it, so we state the limits before we describe the run.
+
+## What issue 426 asked for
+
+Issue 426 in the OxDeAI repository sets the task. It pins the spec at e288167, lists the files an implementer may read and the paths to leave alone, and asks for a table per corpus of test vectors: case id, verdict, determining code, step, match or mismatch. The determining code is the one that decides when an artifact fails several checks. Each mismatch is classified as an implementation bug, a reference bug or a spec gap. A gap is a valid result, not a failure, and it goes into a register in issue 430.
+
+We thank the OxDeAI maintainer for that setup. The pinned base, the list of what we could read and the place for a disagreement are why the rest of this post can be checked.
+
+## How we built it, and the limits
+
+The verifier is [holistis/oxdeai-go-verifier](https://github.com/holistis/oxdeai-go-verifier), under Apache-2.0, with no external modules, just the Go standard library. We fetched the eight spec and vector files one at a time with the GitHub contents API at e288167. The files are byte-identical to e288167 by sha256.
+
+Here are the limits:
+
+- The restriction to those files was an instruction and was not enforced technically. The maintainer recorded it: "Go fetched the inputs file by file at e288167; the restriction on other paths was an instruction and was not enforced." ([the comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784))
+- We did not declare the track before starting.
+- The instructions for the work were written after reading a shortened text of issue 426 and a summary of the repository, and no verifier code.
+- The issue itself names a limit we cannot rule out: a model may have seen the reference in training.
+- The Unicode tables for NFC were generated once with a Python script, \`tools/gen-nfc/gen_nfc.py\`, which is in the repository. The build needs no Python: the code and the build use the Go standard library and nothing else.
+
+[INDEPENDENCE.md](https://github.com/holistis/oxdeai-go-verifier/blob/main/INDEPENDENCE.md) has the full record.
+
+## The run
+
+We ran all four corpora. The result: 48 cases, 47 match on verdict and determining code, 1 mismatch classified as a spec gap, 0 NOT_SUPPORTED. Per corpus:
+
+- precedence: 15 of 15
+- wire encoding: 10 of 10
+- canonicalization: 11 of 11
+- authorization: 11 of 12
+
+For the 11 canonicalization cases the compared output is a sha256 or an error code, so a match there means the same hash or the same error. One command from a clean clone runs all of it: \`go run ./cmd/verify-vectors\`.
+
+## The 48th case, in two readings
+
+Reading A starts from rule 5 of the section Expiry field resolution in authorization-v1.md. The rule rejects an artifact whose \`expiry\` and \`expires_at\` both exist and differ, with AUTH_SIGNATURE_INVALID. Section 9.1 of verification-v1.md takes the earliest failing step as the determining code, and step 5 comes before step 11. So AUTH_SIGNATURE_INVALID, from step 5, decides. Our code follows step order, so it implements reading A.
+
+Reading B starts from section 14 of authorization-v1.md, which maps the corpus value EXPIRED to AUTH_EXPIRED. So AUTH_EXPIRED decides, and that is what the corpus expects.
+
+Both readings follow the pinned text. We wrote both down with the section references for each, classified the case as a spec gap, and kept the verifier on reading A. Two verifiers can follow the text and still disagree. A second reading is how you find out.
+
+## One decision
+
+Before the reproduction, the maintainer wrote on issue 426 that two separately written verifiers giving two determining codes for one case is the falsification condition of that issue. It is a spec conflict and will be resolved in the spec. ([the comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344409150))
+
+Issue 430 is the spec-gap register. Its entry SG-013 covers this case, and the maintainer decided it there: "Decided: reading A. The determining code is AUTH_SIGNATURE_INVALID at step 5. AUTH_EXPIRED is an additional code." ([SG-013](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)) That is the reading our verifier implements.
+
+The maintainer also announced that section 14 will name this vector as an exception, and that the note in section 14 and the whitepaper will be corrected. That change had not landed at the pinned commit e288167. When we checked on 2 December, the seven files under docs/spec on main were still byte-identical to e288167. Check the current text before you rely on this.
+
+On the reproduction the maintainer wrote that two verifiers had given two determining codes for one case, and that the cause was a conflict between section 14 and rule 5, "resolved in the spec, not in either implementation". ([the reproduction](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784))
+
+## Reproduction and credit
+
+The maintainer reproduced the Go track from a clean clone at a31fc1f: \`go run ./cmd/verify-vectors\` gives 47 of 48, the one mismatch is that case, \`go test\` passes, and the eight pinned input files are byte-identical to e288167. Under the maintainer's ruling, Go is 48 of 48. We state 48 of 48 under the maintainer's ruling and 47 of 48 without it. ([the reproduction](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784))
+
+The same comment carries the credit line: "Credit: the Go track is by @holistis (github.com/holistis/oxdeai-go-verifier) and the Java track by @kawal393 (github.com/kawal393/oxdeai-java-verifier-independent). Thank you both."
+
+The Java track is in [kawal393's repository](https://github.com/kawal393/oxdeai-java-verifier-independent). It is kawal393's work, and we add nothing to the maintainer's words about it. The maintainer wrote that Java "was reproduced at 48/48 yesterday and needs rule 5 applied to the nested encoding". ([the reproduction](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784))
+
+## The register
+
+Our gap list, [SPEC-GAPS.md](https://github.com/holistis/oxdeai-go-verifier/blob/main/SPEC-GAPS.md), has entries G-01 to G-15. The G numbers are local, because we wrote the list without reading issue 430. The register assigns SG numbers. On 2 December the maintainer triaged the list ([the triage](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)):
+
+- G-05, the public key format, became SG-022.
+- The second part of G-11, key order above U+FFFF and the Unicode version for NFC, became SG-023.
+- G-15, a stale cross reference, was confirmed as an editorial fix.
+- G-03 was mapped to SG-008, with the section 9.3 point added.
+- Most other entries were mapped to existing ones.
+
+So two of our entries (G-05 and part of G-11) became new register entries, and one (G-15) was confirmed as an editorial fix. Our G-01 is the 48th case, which the Java track was also filing, so the maintainer asked us to add our reading to that entry (SG-013) instead of opening a second one ([the reply](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344409150)). Most of the rest was already in the register. The maintainer wrote: "Two independent tracks filing against the same register is exactly what #430 is for." ([the triage](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)) For our track, the narrow meaning of independent is the one in INDEPENDENCE.md: written from the spec alone, with the limits above.
+
+## A gap of our own
+
+By our own account, we found a gap in our verifier while comparing our gap entries with the register. It allowed a boundary that presented neither an action nor a state snapshot, and it consumed the \`auth_id\` of that boundary. Section 9.3 of verification-v1.md says a missing input fails closed, so that boundary should have been denied.
+
+The obvious fix was to require an action. That would have broken two locked vectors, \`sb-auth-allow-valid\` and \`sb-auth-state-mismatch\`, which present a state snapshot and no action. So the fix requires at least one of the two. [Pull request 1](https://github.com/holistis/oxdeai-go-verifier/pull/1) merged it, and G-03 in SPEC-GAPS.md describes it. No corpus result changed, so the 48 cases had not shown the gap.` },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the place where a stranger can look.",
+        items: [
+          { value: "47 of 48", label: "Cases in the four AuthorizationV1 corpora where our verifier matched the expected verdict and determining code, as posted in our run comment; the one mismatch is classified as a spec gap.", href: "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344278686", hrefLabel: "Our run comment on issue 426" },
+          { value: "go run ./cmd/verify-vectors", label: "The one command that runs all four corpora from a clean clone; the maintainer got 47 of 48 with it at a31fc1f.", href: "https://github.com/holistis/oxdeai-go-verifier", hrefLabel: "The repository" },
+          { value: "SG-013", label: "The register entry where the maintainer decided reading A for the one mismatching case; the same comment triages our gap list and adds SG-022 and SG-023.", href: "https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562", hrefLabel: "The decision on issue 430" },
+          { value: "a31fc1f", label: "The commit at which the maintainer reproduced our run from a clean clone: 47 of 48, and 48 of 48 under the maintainer's ruling in SG-013.", href: "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784", hrefLabel: "The reproduction on issue 426" },
+          { value: "Pull request 1", label: "The merged change that denies a boundary presenting neither an action nor a state snapshot; no corpus result changed.", href: "https://github.com/holistis/oxdeai-go-verifier/pull/1", hrefLabel: "Pull request 1" },
+          { value: "INDEPENDENCE.md", label: "Our record of how the verifier was written from the spec alone, with the limits: the restriction was not enforced and the track was not declared beforehand.", href: "https://github.com/holistis/oxdeai-go-verifier/blob/main/INDEPENDENCE.md", hrefLabel: "INDEPENDENCE.md" },
+          { value: "Rule 5 and section 14", label: "The places in authorization-v1.md at e288167 behind the two readings: rule 5 of Expiry field resolution and section 14.", href: "https://github.com/oxdeai/oxdeai/blob/e288167d77e9bb3ef439e6a369c605d19beee220/docs/spec/artifacts/authorization-v1.md", hrefLabel: "authorization-v1.md at e288167" },
+          { value: "Section 9.1", label: "The place in verification-v1.md at e288167 that takes the earliest failing step as the determining code; step 5 comes before step 11.", href: "https://github.com/oxdeai/oxdeai/blob/e288167d77e9bb3ef439e6a369c605d19beee220/docs/spec/verification/verification-v1.md", hrefLabel: "verification-v1.md at e288167" },
+        ],
+      },
+      { type: "md", text: `## What we do not claim
+
+- Written from the spec alone means independent of the reference code, as far as our record shows and within the limits above. It does not mean independent of the spec text. If the text has a mistake, our verifier can carry it.
+- 48 of 48 holds under the maintainer's ruling and is 47 of 48 without it. The ruling is a decision about the spec, not a test result.
+- The maintainer's reproduction is not an audit of our code. It shows that the command gives the same result from a clean clone, and that the eight pinned input files match e288167.
+- Passing the corpora does not show that a verifier is correct. The gap we found in our own code changed no corpus result.
+- We say nothing about the Java track beyond what the maintainer wrote about it, which we quote or link.
+- This is our own work. We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are not neutral here.` },
+      {
+        type: "cta",
+        heading: "Run it, or ask for a second reading",
+        text: "Clone github.com/holistis/oxdeai-go-verifier and run `go run ./cmd/verify-vectors`. If our reading of the spec is wrong on a case, open an issue there. If you maintain a spec and want a second reading written from the text alone, tell us the hardest part to verify at info@tokenizen.nl. What you get is what OxDeAI issue 426 asked of us: a table per test corpus with verdict, determining code, step and match or mismatch, plus a list of spec gaps, the places where the text is unclear or in conflict. If you build agents that pay or get paid and want the same kind of reading of your own format, write to the same address. We reply within two working days with a scoped proposal and a fixed price. No paying customers yet, we say so, and we show our work.",
+        links: [
+          { label: "oxdeai-go-verifier on GitHub", href: "https://github.com/holistis/oxdeai-go-verifier" },
+          { label: "The decision in issue 430", href: "https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562" },
+          { label: "Work with us: info@tokenizen.nl", href: "https://tokenizen.nl" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-commission-a-second-implementation",
+    date: "2026-12-02",
+    title: "How to commission a second implementation of a spec: pin, allow, record, decide",
+    dek: "The OxDeAI maintainer set up issue 426 so that a second implementation could disagree with the reference and the disagreement would have a place to go. We worked from that brief: this is what it asked for, where we fell short of it, what we would add, and what we offer if you want one for your spec.",
+    description:
+      "What a spec maintainer should ask for when commissioning a second implementation, with OxDeAI issue 426 as the model, what we would add, and what we offer.",
+    tags: ["Tools"],
+    readMinutes: 8,
+    kind: "blog",
+    blocks: [
+      { type: "md", text: `Our Go verifier for the OxDeAI spec matched the four AuthorizationV1 corpora on 47 of 48 cases, on verdict and on determining code. The OxDeAI maintainer traced the one case that did not match to a conflict inside the spec text and wrote that it was "resolved in the spec, not in either implementation" ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784)).
+
+A reference implementation tells you what its author meant. A second implementation written from the text tells you what the text says. [Issue 426](https://github.com/oxdeai/oxdeai/issues/426) is a brief for the second thing, and it is the brief we worked from. This post goes through it item by item, then lists where we fell short of it, what we would add and what we offer. If you maintain a payment, receipt or authorization spec, you can copy the brief.
+
+We start with our own mistakes. We did not declare our track before we started, and the brief asks for that. We restricted our inputs by instruction and did not enforce it, and the brief asks for a restricted workspace. And our verifier accepted a boundary that it should have refused. Each is written down in public, and the last one is fixed.
+
+## The brief, in four verbs
+
+The four verbs are our grouping. The items under them are the maintainer's.
+
+- Pin. The base is pinned at commit e288167.
+- Allow. The implementer may read docs/spec, one section of SPEC.md and four vector corpora. A do-not-read list names what stays closed. The workspace holds only those files, never a full clone of the repository, and web access is disabled or cannot reach the closed paths.
+- Record. Each corpus gets a table: case id, verdict, determining code, step, match or mismatch. The implementer publishes a declaration of independence from the reference code, with a public commit history. The declaration says how the workspace was restricted, including whether that was enforced or only instructed. A differential against the reference counts as extra evidence, nothing more. The brief also names a known limit: a model may have seen the reference in training. It cannot be excluded, and it is declared, not disqualifying.
+- Decide. A spec-gap register ([issue 430](https://github.com/oxdeai/oxdeai/issues/430)) takes whatever the text does not settle. A gap there is a valid result and not a failure. Each mismatch is classified as an implementation bug, a reference bug or a spec gap.` },
+      { type: "md", text: `## What the pin and the allow list bought
+
+A number belongs to a text and a commit. Our 47 of 48 is about the text at e288167, not about the spec as it reads on some later day.
+
+The allow list says which files to compare. The pin says what to compare them with. So the maintainer could check our run, and did: from a clean clone of our repository at a31fc1f, \`go run ./cmd/verify-vectors\` gave 47 of 48 and the one mismatch was that case. \`go test\` passed. The eight pinned input files were byte-identical to e288167 ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784)). You can repeat the run:
+
+\`\`\`
+git clone https://github.com/holistis/oxdeai-go-verifier
+cd oxdeai-go-verifier
+git checkout a31fc1f
+go run ./cmd/verify-vectors
+\`\`\`
+
+An unpinned number goes stale. The maintainer has announced that section 14 will name this vector as an exception ([comment](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)). On 2 December 2026 that change had not landed. When it does, the text will differ from the pin, and our count will still be true, because it names its commit.
+
+47 of 48 is what the text at e288167 gave us. Under the maintainer's ruling Go is 48 of 48. Both numbers stand.` },
+      { type: "md", text: `## What the table and the classification bought
+
+The tables hold the numbers: precedence 15 of 15, wire encoding 10 of 10, canonicalization 11 of 11, authorization 11 of 12. A table has a column for the step. In our view, that column is why the one mismatch was easy to place.
+
+The case is \`auth-expiry-wins-over-expires-at\`. At the pinned commit, rule 5 under Expiry field resolution in [authorization-v1.md](https://github.com/oxdeai/oxdeai/blob/e288167d77e9bb3ef439e6a369c605d19beee220/docs/spec/artifacts/authorization-v1.md) rejects an artifact whose expiry and expires_at both exist and differ, with AUTH_SIGNATURE_INVALID. Section 14 of the same file maps the corpus value EXPIRED to AUTH_EXPIRED. Section 9.1 of [verification-v1.md](https://github.com/oxdeai/oxdeai/blob/e288167d77e9bb3ef439e6a369c605d19beee220/docs/spec/verification/verification-v1.md) takes the earliest failing step as the determining code, and step 5 comes before step 11. So the text gives two codes for one case.
+
+The maintainer had written earlier that two verifiers giving two determining codes for one case is the falsification condition of the issue. That is a spec conflict, to be resolved in the spec ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344409150)). So the question became which sentence of the spec governs, not whose code was right. Two readings, one decision.
+
+The maintainer made the decision in the register as SG-013: "Decided: reading A. The determining code is AUTH_SIGNATURE_INVALID at step 5. AUTH_EXPIRED is an additional code." ([comment](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)) That is the reading our verifier implements. We had classified the case as a spec gap, and the maintainer called it a spec conflict.` },
+      { type: "md", text: `## What the register bought
+
+Our repository has a gap list, [SPEC-GAPS.md](https://github.com/holistis/oxdeai-go-verifier/blob/main/SPEC-GAPS.md), with entries G-01 to G-15. A list like that, alone in an implementer's repository, is a set of notes nobody has to answer. On 2 December 2026 the maintainer went through it in [issue 430](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562). Our G-05, on the public key format, became SG-022. The second part of our G-11, on key order above U+FFFF and the Unicode version for NFC, became SG-023. G-15, a stale cross reference, was confirmed as an editorial fix. G-03 was mapped to SG-008 with the section 9.3 point added. Most of the other entries were mapped to ones that already existed.
+
+The maintainer wrote: "Two independent tracks filing against the same register is exactly what #430 is for." ([comment](https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562)) The word independent is the maintainer's. For our track it means independent of the reference code, by instruction and not by enforcement.
+
+A second track, in Java, is by [kawal393](https://github.com/kawal393/oxdeai-java-verifier-independent). The maintainer credits both tracks by handle and thanks both ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784)). We do not compare them. Each is one reading, and the register is where readings meet.` },
+      { type: "md", text: `## Where we fell short, and what we would add
+
+Two things the brief already asks for. We did not fully meet them.
+
+- Declare the track before starting. The brief asks the implementer to comment on the issue first, so that two people do not duplicate the work, and its table of tracks has a column for the implementer. We did not, and the maintainer noted it ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344409150)). So a reader must take our word for what we set out to do.
+- Enforce the input restriction. The brief asks for a workspace that holds only the allowed inputs and for web access that is disabled or cannot reach the closed paths. It also has the declaration say whether the restriction was enforced or only instructed. Ours was an instruction, and the maintainer recorded it: "Go fetched the inputs file by file at e288167; the restriction on other paths was an instruction and was not enforced." ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784)) A workspace that holds the allowed files and cannot reach the reference repository needs no one's word.
+
+Two things we would add.
+
+- Ask the implementer to hunt its own gaps against the register after the run. The brief already has the implementer check the register and add an entry for each gap, so this is a second pass. By our own account, we found our mistake by comparing our gap entries with the register: our verifier allowed, and consumed the auth_id of, a boundary that presented neither an action nor a state snapshot. Section 9.3 of verification-v1.md says a missing input fails closed. We fixed it in [pull request 1](https://github.com/holistis/oxdeai-go-verifier/pull/1): a boundary must now present at least one of the two. Two locked vectors, sb-auth-allow-valid and sb-auth-state-mismatch, present a state snapshot and no action, so requiring an action would have broken them. No corpus result changed, so the pass rate could not have shown the hole.
+- Reproduce from a clean clone yourself, as the maintainer did. The brief makes that possible: it asks for one command that runs every in-scope corpus from a clean clone. An implementer's table is a statement. Your own run is evidence.` },
+      { type: "md", text: `## What you get from us, and what you do not
+
+If you want a second implementation of your spec, this is what we would put in the proposal:
+
+- A public repository under an open license, like our Go track, which is Apache-2.0.
+- A table per corpus, in the form the brief asks for.
+- A gap list filed against your register. If you have none yet, open one issue for it before the run starts.
+- Our own mistakes, in the open.
+
+You do not get a rating, an endorsement or an approval. We would publish what we find, whatever it says, including where we read the text wrongly.
+
+A reading in our [receipt matrix](https://github.com/holistis/x402-receipt-matrix) is a different thing: it comes from public files, and nobody has paid for it. A commissioned second implementation is a match table and a gap list for the spec you hand us, not a judgment of your format's quality.` },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the place where a stranger can look.",
+        items: [
+          { value: "Issue 426", label: "The brief: a pinned base, allowed and do-not-read lists, a table per corpus, a declaration, a register, and a class for every mismatch.", href: "https://github.com/oxdeai/oxdeai/issues/426", hrefLabel: "OxDeAI issue 426" },
+          { value: "SG-013", label: "The register comment where the maintainer decided the one mismatch (reading A) and mapped our gap entries, including SG-022 and SG-023.", href: "https://github.com/oxdeai/oxdeai/issues/430#issuecomment-7347284562", hrefLabel: "Issue 430, the register" },
+          { value: "47 of 48", label: "Cases that matched when the maintainer ran go run ./cmd/verify-vectors from a clean clone at a31fc1f. Under the maintainer's ruling Go is 48 of 48.", href: "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7347739784", hrefLabel: "The reproduction comment" },
+          { value: "Apache-2.0", label: "The license of our Go track, which uses the Go standard library and no external modules. One command runs the 48 cases.", href: "https://github.com/holistis/oxdeai-go-verifier", hrefLabel: "holistis/oxdeai-go-verifier" },
+          { value: "Pull request 1", label: "Our own gap, fixed: the verifier let a boundary with neither an action nor a state snapshot pass, against section 9.3. No corpus result changed.", href: "https://github.com/holistis/oxdeai-go-verifier/pull/1", hrefLabel: "Pull request 1" },
+          { value: "INDEPENDENCE.md", label: "What we declared about our inputs, including that the restriction to them was an instruction and was not enforced.", href: "https://github.com/holistis/oxdeai-go-verifier/blob/main/INDEPENDENCE.md", hrefLabel: "INDEPENDENCE.md" },
+        ],
+      },
+      { type: "md", text: `## What we do not claim
+
+- A second implementation does not prove a spec correct. It shows where one reading of the text agrees with the corpora, and where the text says two things.
+- Our independence is of the reference code. It is not independence of the spec: we worked from the text the maintainer pinned.
+- One track in one language is one reading.
+- We did not run the differential against the reference that the brief lists as extra evidence. Our result comment on issue 426 lists it, and other things we did not do ([comment](https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7344278686)).
+- 47 of 48 is a statement about the text at e288167. 48 of 48 holds under the maintainer's ruling.
+- Comments can be edited. The quotes here are as they read on 2 December 2026.
+- We have no paying customers yet.
+
+We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are not neutral here.` },
+      {
+        type: "cta",
+        heading: "Tell us the hardest part",
+        text: "Tell us the hardest part of your spec to verify: info@tokenizen.nl. Send a link to your spec, its test vectors and, if you have one, its gap register. We reply within two working days with a scoped proposal and a fixed price. No paying customers yet, we say so, and we show our work.",
+        links: [
+          { label: "Issue 426, the brief", href: "https://github.com/oxdeai/oxdeai/issues/426" },
+          { label: "Work with us, on tokenizen.nl", href: "https://tokenizen.nl" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "840-feedback-rows-23-raters",
+    date: "2026-12-02",
+    title: "840 rows, 23 raters: who rates whom in ERC-8004 payment-grounded feedback on Base",
+    dek: "AFG published the 840 ERC-8004 feedback entries on Base that follow a payment from the rater to the rated agent, as of 1 November 2026. We recounted the file (23 raters, 75 agents, one rater behind 444 rows) and separate what a stranger can recompute from what only AFG can see.",
+    description:
+      "840 payment-grounded ERC-8004 feedback rows on Base as of 1 November 2026: 23 raters, 75 agents, one rater behind 52.9 percent. Recount from the public file.",
+    tags: ["Measurements"],
+    readMinutes: 6,
+    kind: "blog",
+    blocks: [
+      { type: "md", text: `AgenticFinanceGraph (AFG) counted 631,230 ERC-8004 feedback entries on Base at its cutoff of 1 November 2026, 00:00 UTC. Of these, 840 follow a payment from the rater to the rated agent's bound wallet, under AFG's first rule, v1. That is 0.133 percent. We call these entries payment-grounded.
+
+AFG published those 840 rows as a public file, and we recounted it. The rows come from 23 raters. One of them wrote 444.
+
+Anyone who builds on ERC-8004 reputation will ask who stands behind the ratings. This note gives one measured answer for one file and says where it stops. It also corrects one of our own comments in [the public thread](https://github.com/erc-8004/erc-8004-contracts/issues/99), in the section on the December run.
+
+## The file
+
+AFG published [the file and a note on it](https://github.com/AgenticFinanceGraph/agentic-finance-graph-spec/blob/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.md) in its repository agentic-finance-graph-spec, at commit 7b3763d, under CC BY 4.0. The sha256 of the file starts with f38882fbfdad. The data is AFG's, and so is the credit.
+
+Under rule v1, an entry is in the file when it follows a payment from the rater to the rated agent's bound wallet. Every row is on Base and in USDC. AFG's rail column marks 3 rows as x402 settlements that AFG identified and the other 837 as \`usdc_transfer\`. AFG calls 840 a lower bound. The newest row is dated 23 October 2026.
+
+## Who rates whom
+
+In the file, 23 raters wrote 840 rows about 75 agents.
+
+- The largest rater is behind 444 rows, 52.9 percent.
+- The three largest raters are behind 742 rows, 88.3 percent.
+- 68 of the 75 agents have one rater.
+- The median payment behind a row is 0.03 USD, counted per row. Counted per payment transaction, 189 in all, the median is 0.02 USD.
+
+The medians differ because 840 rows rest on 189 payment transactions: a payment behind several rows counts several times in the per-row figure. A score that simply adds up these rows would mostly reflect three raters.
+
+## What a stranger can recompute
+
+Every figure about the rows can be recomputed from the public file alone, with no network and no key. Download it at commit 7b3763d, check that its sha256 starts with f38882fbfdad, and run either script. Ours is \`independence-signals.mjs\`, in [the results folder of holistis/bug-bounty-intelligence-mcp](https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture) (MIT). In that folder:
+
+\`\`\`
+curl -sO https://raw.githubusercontent.com/AgenticFinanceGraph/agentic-finance-graph-spec/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.csv
+node independence-signals.mjs erc8004-base-grounded-feedback-2026-11-01.csv
+\`\`\`
+
+The output should equal \`signals-2026-11-01.json\`. AFG's checker, \`check-fixture.mjs\`, prints the same counts and the 189 payment transactions, and it checks that every payment is dated before its rating. Two figures need a few lines of your own. 742 is the sum of the rows of the three largest raters. 0.02 USD is the median of amount_usd over the 189 distinct payment_tx values.
+
+On 3 November 2026 AFG, the publisher of the file, wrote in the public thread that our numbers recount exactly from it. [Its comment](https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-6599222186) names 23 raters, 52.9 percent, 88.3 percent, 68 of 75 agents with one rater and a median payment of 0.03 USD. That checks our arithmetic. It does not check AFG's selection of the 840, because AFG made the file.
+
+## What a stranger cannot recompute
+
+- That these 840 are all the payment-grounded entries among the 631,230. That selection comes from AFG's own ledger, and the 23 raters are only those the ledger can see.
+- The totals for Base: 631,230 entries, 133,840 raters and 150,079 agents. They are AFG's ledger figures, not our count.
+- The cutoff and the build time. They are AFG's statements.
+- The first funder values, which AFG read from Base history, and rule v2, which needs registry history.
+
+What a stranger can do instead is spot-check single rows on chain, because \`feedback_tx\` and \`payment_tx\` are columns in the file, or build an indexer of their own.` },
+      { type: "md", text: `## The December run, in the same thread
+
+On 1 December 2026 AFG published a December run in the same public thread. It uses a stricter rule, v2, in use since 16 November 2026, and counts 861 entries from 45 raters on 113 agents. The file adds four columns that describe who rates: \`agent_raters\`, \`agent_largest_rater_share\`, \`rater_first_funder\` and \`raters_sharing_first_funder\`. The count does not use them. The 1 November file stays published as it was. Because the rule differs, do not read 861 as the next step after 840.
+
+We recounted the December file, whose sha256 starts with 203e00f7f1ef. Our comment on that recount had a mistake. It reported a mismatch for one figure, the count of raters first funded by an address they also paid. That was our error: the figure matches once the prefix \`eip155:8453:\` is stripped from the payee column. Compared as it stands, the field gives 0 raters; with the prefix removed it gives 5 raters and 51 entries, the figure AFG gave. We struck the paragraph through in [the comment](https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-7324619058), kept the old text visible and said so in [a new comment](https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-7351223214). Every other figure in our comment matched. We did not recompute rule v2, which needs registry history.` },
+      { type: "md", text: `## What the numbers do not say
+
+They describe the payment-grounded entries, not all ERC-8004 feedback on Base. The 23 raters are 23 of the 133,840 raters that AFG's ledger counts on Base.
+
+A payment before a rating shows that two addresses transacted. It does not show what the payment was for. We do not judge any row, and concentration is not proof of anything: one rater behind 444 rows tells you who wrote the rows, not why.
+
+The four columns that describe who rates do not define anyone's claim.` },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the file, the script or the comment behind the number.",
+        items: [
+          { value: "840, 23, 75", label: "Rows, raters and agents in AFG's public file at commit 7b3763d. Both scripts print all three.", href: "https://raw.githubusercontent.com/AgenticFinanceGraph/agentic-finance-graph-spec/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.csv", hrefLabel: "The file at commit 7b3763d" },
+          { value: "52.9 and 88.3 percent", label: "Share of the rows behind the largest rater (444 rows) and behind the three largest (742 rows). Our result file holds both shares.", href: "https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture", hrefLabel: "signals-2026-11-01.json" },
+          { value: "0.03 USD per row", label: "Median payment behind a row, counted per row. Our script prints it, and so does AFG's checker.", href: "https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture", hrefLabel: "independence-signals.mjs" },
+          { value: "0.02 USD per transaction", label: "Median over the 189 payment transactions. Neither script prints it: take amount_usd once per distinct payment_tx.", href: "https://raw.githubusercontent.com/AgenticFinanceGraph/agentic-finance-graph-spec/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.csv", hrefLabel: "payment_tx and amount_usd in the file" },
+          { value: "3 November 2026", label: "The day AFG, the publisher of the file, wrote that our numbers recount exactly. It checks our arithmetic, not AFG's selection.", href: "https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-6599222186", hrefLabel: "AFG's recount comment" },
+          { value: "check-fixture.mjs", label: "AFG's own checker. It recounts the figures from the CSV alone and checks every row.", href: "https://github.com/AgenticFinanceGraph/agentic-finance-graph-spec/blob/main/fixtures/check-fixture.mjs", hrefLabel: "check-fixture.mjs" },
+          { value: "861, 45, 113", label: "Entries, raters and agents in AFG's December run under rule v2, published on 1 December 2026.", href: "https://github.com/AgenticFinanceGraph/agentic-finance-graph-spec/blob/db881e84e9554f2c83974cac9310fcb49496e6f2/fixtures/erc8004-base-grounded-feedback-v2-2026-12-01.md", hrefLabel: "The v2 fixture note" },
+          { value: "eip155:8453:", label: "The prefix before every address in the payee column. Strip it before you compare payee with a plain address. Our comment holds the correction.", href: "https://github.com/erc-8004/erc-8004-contracts/issues/99#issuecomment-7324619058", hrefLabel: "Our comment with the correction" },
+        ],
+      },
+      { type: "md", text: `## What we do not claim
+
+- We did not spot-check single rows on chain.
+- We did not recompute which entries AFG's ledger selected, or its totals.
+- We did not re-derive the first funders.
+- The 840 are one file at one cutoff, 1 November 2026, and say nothing about other dates.
+- We are Tokenizen (tokenizen.nl) and we build tools that read payment data, so we are not neutral here.
+
+## Work with us
+
+If you build AI agents that pay or get paid, someone will ask what a rating or a receipt rests on. A receipt check replays your signed receipts and payment records with our open-source checkers and tells you which claims a stranger can verify and which are only your word. A failure review walks through what happens when a payment response is lost, repeated or disputed. Tell us where you stand at info@tokenizen.nl. We reply within two working days with a scoped proposal and a fixed price. No paying customers yet, we say so, and we show our work.` },
+      {
+        type: "cta",
+        heading: "Recompute it",
+        text: "Download the file at commit 7b3763d, run our script or AFG's check-fixture.mjs, and compare with signals-2026-11-01.json in the results folder. If a figure does not reproduce, write to info@tokenizen.nl or reply in the public thread. We correct in the open and keep the old text visible.",
+        links: [
+          { label: "The file at commit 7b3763d", href: "https://raw.githubusercontent.com/AgenticFinanceGraph/agentic-finance-graph-spec/7b3763d/fixtures/erc8004-base-grounded-feedback-2026-11-01.csv" },
+          { label: "Our script and result", href: "https://github.com/holistis/bug-bounty-intelligence-mcp/tree/main/results/2026-11-02-independence-signals-afg-fixture" },
+          { label: "AFG's check-fixture.mjs", href: "https://github.com/AgenticFinanceGraph/agentic-finance-graph-spec/blob/main/fixtures/check-fixture.mjs" },
+          { label: "The public thread", href: "https://github.com/erc-8004/erc-8004-contracts/issues/99" },
+          { label: "Work with us: info@tokenizen.nl", href: "https://tokenizen.nl" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function postPath(slug: string): string {
