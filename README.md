@@ -43,9 +43,9 @@ dig +short TXT _controllers.tokenizen.nl
 
 Same key. Two commands, no trust in us required.
 
-It runs on Base Sepolia, so the money is test money and the cryptography is not. If you are implementing the client side of that extension, this gives you a live signed artifact instead of a fixture you wrote yourself and therefore cannot be surprised by.
+It offers two networks: Base Sepolia, where the money is test money, and Base mainnet, where a call costs 0.001 USDC of real money. The cryptography is the same on both. If you are implementing the client side of that extension, this gives you a live signed artifact instead of a fixture you wrote yourself and therefore cannot be surprised by.
 
-Two honest limits. The `transaction` field in those receipts is empty, so a receipt cannot name its own settlement; that is an upstream bug we traced and filed, with the fix open as [x402#3826](https://github.com/x402-foundation/x402/pull/3826). And every payment through it so far has been ours on both sides, which proves the chain runs and proves nothing about adoption.
+Two honest limits. The `transaction` field in those receipts is empty, so a receipt cannot name its own settlement; that is an upstream bug we traced and filed, fixed in [x402#3826](https://github.com/x402-foundation/x402/pull/3826) (merged 22 October 2026). And every payment through it so far has been ours, apart from three of 0.001 USDC from one outside wallet that behaves like a scanner (counted on 4 December 2026), which proves the chain runs and proves nothing about adoption.
 
 ## Checked by others, and what you can check yourself
 
@@ -79,7 +79,7 @@ Separate from that table, because it is not third-party review: we ran our own a
 
 The chain of an agent buying or selling something has six links: agent, identity, rights, asset, payment, settlement. The buyer side of that chain is already under heavy development: wallets, payment protocols like x402, agent identity. What's missing is the seller side: how do you record what you, as an agent, claim to have delivered, what you own, and what the rights to it are, in a way another agent can verify without a human in the loop. That's a signed trail, not independent proof of the underlying reality.
 
-Tokenizen builds that object, not the buyer side. Three independent tracks converged on the same conclusion: a formal internal review of what is and isn't permissible in agent-to-agent commerce, market research into what already exists in this space and what's missing, and an inventory of our own code that had been running into similar problems for years. All three pointed at the same gap: verification and settlement on the seller side, without financial constructs that aren't permissible.
+Tokenizen builds that object, not the buyer side. Three separate internal tracks converged on the same conclusion: a formal internal review of what is and isn't permissible in agent-to-agent commerce, market research into what already exists in this space and what's missing, and an inventory of our own code that had been running into similar problems for years. All three pointed at the same gap: verification and settlement on the seller side, without financial constructs that aren't permissible.
 
 ## The design boundary
 
