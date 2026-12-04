@@ -25,11 +25,11 @@ export interface VerifiedFinding {
 export const VERIFIED_FINDS: VerifiedFinding[] = [
   {
     id: "pydantic-ai-2026-11-25",
-    tier: "gold",
+    tier: "silver",
     featured: true,
     project: "pydantic-ai",
     date: "2026-11-25",
-    facts: ["CVE-2026-136642","GHSA-gm2p-369w-rcgv","Severity Medium, CVSS 6.5","Published 25 November 2026"],
+    facts: ["GHSA-gm2p-369w-rcgv","Severity Low, CVSS 2.7","No CVE assigned","Published 25 November 2026"],
     href: "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-gm2p-369w-rcgv",
   },
   {
@@ -103,14 +103,6 @@ export const VERIFIED_FINDS: VerifiedFinding[] = [
     date: "2026-11-21",
     facts: ["GHSA-599m-2rw9-c28w","Severity Low","Published 21 November 2026","Fixed in 0.70.3"],
     href: "https://github.com/langroid/langroid/security/advisories/GHSA-599m-2rw9-c28w",
-  },
-  {
-    id: "velocity-2026-11-22",
-    tier: "bronze",
-    project: "Velocity",
-    date: "2026-11-22",
-    facts: ["Broken UK sanctions source, issue 119","Fixed, pull request 126","Thanked in the v1.3.0 release notes","693 ships now matched, up from 81"],
-    href: "https://github.com/AndrewCTF/velocity/releases/tag/v1.3.0",
   },
   {
     id: "shell-mcp-2026-09-18",
