@@ -1,0 +1,387 @@
+{
+  "updated": "2026-12-05",
+  "readings": [
+    {
+      "id": "ed25519-corpus",
+      "date": "2026-12-05",
+      "subject": "Ed25519 verifier divergence corpus (DSHCorrectover)",
+      "did": "We offered to run the corpus and the maker accepted. We recomputed the 10 vectors with our own Ed25519 arithmetic, written from RFC 8032, and replayed every recorded verifier verdict on noble, tweetnacl, node:crypto, the OpenSSL command line and pyca/cryptography.",
+      "result": "The arithmetic of all 10 vectors holds and the recorded verdicts reproduce. The README disagreed with the corpus files in four places (vector count, the description of one class, the verifier table and a lock hash). The maker corrected them in commit f52a86f and later pinned the README to the commit we checked. Their test harness crashed at the pinned commit and passes at the newest one.",
+      "notShown": "One party's run, free of charge, on the files at the commit we pinned. It is not a review of the maker's service, and it covers nothing that changed after that commit.",
+      "links": [
+        {
+          "label": "Our result",
+          "href": "https://github.com/holistis/divergence-corpus-outside-run/blob/main/RESULT.md"
+        },
+        {
+          "label": "Our post in the AAIF thread",
+          "href": "https://github.com/aaif/working-group-proposals/issues/6#issuecomment-7435464619"
+        },
+        {
+          "label": "The maker's answer",
+          "href": "https://github.com/aaif/working-group-proposals/issues/6#issuecomment-7435699040"
+        }
+      ],
+      "quotes": [
+        {
+          "by": "DSHCorrectover",
+          "on": "2026-12-05",
+          "text": "all 10 vectors hold with your own arithmetic",
+          "href": "https://github.com/aaif/working-group-proposals/issues/6#issuecomment-7435699040",
+          "api": "repos/aaif/working-group-proposals/issues/comments/7435699040"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/aaif/working-group-proposals/issues/comments/7435464619",
+          "login": "holistis",
+          "contains": "10 vectors"
+        },
+        {
+          "api": "repos/aaif/working-group-proposals/issues/comments/7437473028",
+          "login": "DSHCorrectover",
+          "contains": "c377001"
+        }
+      ],
+      "kind": "Recomputation and replay"
+    },
+    {
+      "id": "oxdeai-go",
+      "date": "2026-12-04",
+      "subject": "OxDeAI authorization spec (AuthorizationV1), Go track",
+      "did": "We wrote a verifier in Go from the spec text and the locked test vectors only, and ran it on the OxDeAI vectors. The maintainer asked us to repeat the run on the new base commit.",
+      "result": "48 of 48 vectors match at base commit 65719d4. The first run, at base commit e288167, gave 47 of 48; the one difference was settled in the spec by the maintainers (decision SG-013), not in either implementation. Between the two runs we fixed one gap of our own in the verifier (commit ee48004, deny a boundary that presents neither an action nor a state snapshot); the new base needed no further code change. We also reported a coverage gap, G-16: no vector covers the flat form of expiry rules 3 and 5. The maintainer called it a real gap.",
+      "notShown": "We wrote this verifier ourselves, so read it as our account and check it against the commits. How the Java and Go tracks were kept apart was an agreement, not something a tool enforces. Whether the two tracks together amount to cross-language conformance is the maintainers' call, and we make no such claim.",
+      "links": [
+        {
+          "label": "Our result in the OxDeAI thread",
+          "href": "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7409675578"
+        },
+        {
+          "label": "The verifier and its README",
+          "href": "https://github.com/holistis/oxdeai-go-verifier"
+        },
+        {
+          "label": "Our write-up",
+          "href": "https://tokenizen.nl/notes/we-wrote-a-verifier-from-the-spec"
+        }
+      ],
+      "quotes": [
+        {
+          "by": "AngeYobo",
+          "on": "2026-12-05",
+          "text": "spotting G-16 when you could have stopped at 48/48 is the kind of review this issue exists for",
+          "href": "https://github.com/oxdeai/oxdeai/issues/426#issuecomment-7436253295",
+          "api": "repos/oxdeai/oxdeai/issues/comments/7436253295"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/oxdeai/oxdeai/issues/comments/7409675578",
+          "login": "holistis",
+          "contains": "48 of 48"
+        },
+        {
+          "api": "repos/oxdeai/oxdeai/issues/comments/7436253295",
+          "login": "AngeYobo",
+          "contains": "48/48 at 65719d4"
+        },
+        {
+          "api": "repos/holistis/oxdeai-go-verifier/commits/ee48004",
+          "field": "commit.message",
+          "contains": "Deny a boundary"
+        }
+      ],
+      "kind": "Second implementation, run on the maker's vectors"
+    },
+    {
+      "id": "hil-attest",
+      "date": "2026-12-04",
+      "subject": "hil-attest, in-toto test result attestations (maker: Jay Panchal)",
+      "did": "We read how hil-attest maps skipped tests onto the in-toto Test Result spec and told the maker in the CNCF Slack.",
+      "result": "The maker opened an issue crediting the feedback and released v0.2.0 with an option that keeps skipped tests out of all three result lists.",
+      "notShown": "A reading of one mapping, from the spec and the documentation. We did not run the project's own test suite.",
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/jay28panchal/hil-attest/issues/1"
+        },
+        {
+          "label": "The release",
+          "href": "https://github.com/jay28panchal/hil-attest/releases/tag/v0.2.0"
+        }
+      ],
+      "quotes": [],
+      "evidence": [
+        {
+          "api": "repos/jay28panchal/hil-attest/issues/1",
+          "field": "body",
+          "contains": "thanks @holistis"
+        },
+        {
+          "api": "repos/jay28panchal/hil-attest/releases/tags/v0.2.0",
+          "field": "body",
+          "contains": "skipped-as"
+        }
+      ],
+      "kind": "Reading of a mapping against a spec"
+    },
+    {
+      "id": "run-index",
+      "date": "2026-12-04",
+      "subject": "Outside runs posted in x402 TSC issue 4",
+      "did": "We built an index of the runs people posted in the thread, with a script that re-reads every row from GitHub, and published it with its rule.",
+      "result": "Runners checked their own rows and sent corrections and links, and the index took them in. The row count keeps changing, so read the repository for the current number. StillOSdev wrote a second reader of our index rule from the README alone and found no row that fails the mechanical clauses.",
+      "notShown": "A list of what people posted, not a ranking and not a judgement of any run. The first version was incomplete, see the list of our mistakes below.",
+      "links": [
+        {
+          "label": "The index",
+          "href": "https://github.com/holistis/x402-run-index"
+        },
+        {
+          "label": "Our post in the thread",
+          "href": "https://github.com/x402-foundation/tsc/issues/4#issuecomment-7411566775"
+        },
+        {
+          "label": "The second reader",
+          "href": "https://github.com/StillOSdev/tsc4-runs/blob/main/RUN-INDEX-COLD-READ.md"
+        }
+      ],
+      "quotes": [
+        {
+          "by": "StillOSdev",
+          "on": "",
+          "text": "No row of the 90 fails the mechanical clauses",
+          "href": "https://github.com/StillOSdev/tsc4-runs/blob/main/RUN-INDEX-COLD-READ.md",
+          "api": "repos/StillOSdev/tsc4-runs/contents/RUN-INDEX-COLD-READ.md",
+          "raw": true
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/x402-foundation/tsc/issues/comments/7411566775",
+          "login": "holistis",
+          "contains": "github.com/holistis/x402-run-index"
+        }
+      ],
+      "kind": "Index of other people's runs"
+    },
+    {
+      "id": "w3c-pq",
+      "date": "2026-12-03",
+      "subject": "W3C vc-di-quantum-resistant, pull request 51 (ML-DSA and SLH-DSA test vectors)",
+      "did": "We checked the six signed vectors in the pull request at commit 34a4484 with two implementations, node:crypto and @noble/post-quantum 0.7.1.",
+      "result": "Every signature verifies in both. The pull request was merged on 4 December 2026 with 34a4484 as its head, so the check describes the merged vectors.",
+      "notShown": "It does not show that the suites are complete or that the specification is right. For the three jcs suites we recomputed the canonical bytes and hashes with our own code; for the three rdfc suites we did not recompute the canonicalization, we only compared the published canonical text with the published hashes. The reviewers approved the pull request before our check. We also sent editorial fixes, which are still open as pull request 54.",
+      "links": [
+        {
+          "label": "Our check on the pull request",
+          "href": "https://github.com/w3c/vc-di-quantum-resistant/pull/51#issuecomment-7390671678"
+        },
+        {
+          "label": "The check and its README",
+          "href": "https://github.com/holistis/w3c-pq-check"
+        },
+        {
+          "label": "Editorial fixes, open",
+          "href": "https://github.com/w3c/vc-di-quantum-resistant/pull/54"
+        }
+      ],
+      "quotes": [],
+      "evidence": [
+        {
+          "api": "repos/w3c/vc-di-quantum-resistant/issues/comments/7390671678",
+          "login": "holistis",
+          "contains": "every signature verifies"
+        }
+      ],
+      "kind": "Recomputation (JCS) and consistency check (RDFC)"
+    },
+    {
+      "id": "pqam",
+      "date": "2026-12-03",
+      "subject": "pqam, post-quantum receipts for AP2 (maker: eltociear)",
+      "did": "We ran our open test vectors for post-quantum receipts on pqam's public verifier and posted what differed in the AP2 thread.",
+      "result": "The maker confirmed two findings as real bugs and fixed both in commit 8baf560 on 3 December 2026: a signature text with spare bits set in its last character verified, and a lone surrogate in a payment reason made the verifier throw.",
+      "notShown": "Two findings in one verifier, on the cases our vectors reach. It says nothing about the rest of the project.",
+      "links": [
+        {
+          "label": "The thread",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-7384232573"
+        },
+        {
+          "label": "The fix",
+          "href": "https://github.com/eltociear/pqam/commit/8baf560"
+        },
+        {
+          "label": "Our test vectors",
+          "href": "https://github.com/holistis/pq-receipt-vectors"
+        }
+      ],
+      "quotes": [
+        {
+          "by": "eltociear",
+          "on": "2026-12-03",
+          "text": "Row 35 is a real bug, and so is the throw. Both are fixed.",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/250#issuecomment-7384232573",
+          "api": "repos/google-agentic-commerce/AP2/issues/comments/7384232573"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/eltociear/pqam/commits/8baf560",
+          "field": "commit.message",
+          "contains": "non-canonical base64url"
+        }
+      ],
+      "kind": "Replay of our vectors on their verifier"
+    }
+  ],
+  "others": [
+    {
+      "id": "ofac-sdn",
+      "date": "2026-11-13",
+      "text": "qvapay/ofac-sdn: we measured that their UK sanctions source was dead and said so in an issue. The maker fixed the import.",
+      "quote": {
+        "by": "n3omaster",
+        "on": "2026-11-13",
+        "text": "this report was spot on and saved us a lot of digging",
+        "href": "https://github.com/qvapay/ofac-sdn/issues/10#issuecomment-6857165208",
+        "api": "repos/qvapay/ofac-sdn/issues/comments/6857165208"
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/qvapay/ofac-sdn/issues/10"
+        },
+        {
+          "label": "The fix",
+          "href": "https://github.com/qvapay/ofac-sdn/pull/12"
+        }
+      ]
+    },
+    {
+      "id": "ei-digitalassets",
+      "date": "2026-11-20",
+      "text": "Ethereum-Institutional/ei-digitalassets: we published a census of key control in one token standard and raised a point in an issue. The maintainers changed their entry. They did not take over our census figures, because their maps do not track key-holding metrics.",
+      "quote": {
+        "by": "benjaminchodroff",
+        "on": "2026-11-20",
+        "text": "We agree with the point: the controls the T-REX entry describes are only as strong as the way the owner and agent keys are held.",
+        "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30#issuecomment-7045706914",
+        "api": "repos/Ethereum-Institutional/ei-digitalassets/issues/comments/7045706914"
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30"
+        },
+        {
+          "label": "The change",
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/commit/431d4b7"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "x402-lint-body-only",
+      "date": "2026-10-24",
+      "text": "Up to and including version 0.1.0 our x402-lint tool read only the body of a payment request. A working seller, whose requirements sit in a header, was reported as broken. We found it on our own live route. The README carries the erratum.",
+      "links": [
+        {
+          "label": "The erratum",
+          "href": "https://github.com/holistis/tokenizen/blob/main/packages/x402-lint/README.md"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/holistis/tokenizen/contents/packages/x402-lint/README.md",
+          "raw": true,
+          "contains": "Erratum (found 2026-10-24)"
+        }
+      ]
+    },
+    {
+      "id": "index-first-list",
+      "date": "2026-12-03",
+      "text": "Our first list of outside runs in x402 TSC issue 4 came from a script. A wider search found more candidates than the script did, so the list was incomplete. We said so in the thread and changed the method: runners add their own rows and we check each link, author, date and result.",
+      "links": [
+        {
+          "label": "Our correction in the thread",
+          "href": "https://github.com/x402-foundation/tsc/issues/4#issuecomment-7392206519"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/x402-foundation/tsc/issues/comments/7392206519",
+          "login": "holistis",
+          "contains": "A wider search than our script found more candidates"
+        }
+      ]
+    },
+    {
+      "id": "word-independent",
+      "date": "2026-12-04",
+      "text": "We had described our own checks with the word 'independent'. That word claims more than we can show, because we wrote the things we checked. On 4 December 2026 we removed it from the READMEs of six of our repositories.",
+      "links": [
+        {
+          "label": "tokenizen",
+          "href": "https://github.com/holistis/tokenizen/pull/301"
+        },
+        {
+          "label": "confirm-check",
+          "href": "https://github.com/holistis/confirm-check/pull/5"
+        },
+        {
+          "label": "x402-receipt-matrix",
+          "href": "https://github.com/holistis/x402-receipt-matrix/pull/3"
+        },
+        {
+          "label": "agent-receipt-verify",
+          "href": "https://github.com/holistis/agent-receipt-verify/pull/137"
+        },
+        {
+          "label": "oxdeai-go-verifier",
+          "href": "https://github.com/holistis/oxdeai-go-verifier/pull/3"
+        },
+        {
+          "label": "w3c-pq-check",
+          "href": "https://github.com/holistis/w3c-pq-check/pull/1"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/holistis/tokenizen/pulls/301",
+          "field": "title",
+          "contains": "independent"
+        },
+        {
+          "api": "repos/holistis/confirm-check/pulls/5",
+          "field": "title",
+          "contains": "independent"
+        },
+        {
+          "api": "repos/holistis/x402-receipt-matrix/pulls/3",
+          "field": "title",
+          "contains": "independent"
+        },
+        {
+          "api": "repos/holistis/agent-receipt-verify/pulls/137",
+          "field": "title",
+          "contains": "independent"
+        },
+        {
+          "api": "repos/holistis/oxdeai-go-verifier/pulls/3",
+          "field": "title",
+          "contains": "independent"
+        },
+        {
+          "api": "repos/holistis/w3c-pq-check/pulls/1",
+          "field": "title",
+          "contains": "independent"
+        }
+      ]
+    }
+  ]
+}

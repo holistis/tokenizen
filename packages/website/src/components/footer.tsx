@@ -70,6 +70,7 @@ export function Footer() {
             <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
               {[
                 { href: "/signal-log", label: t.footer.signalLogLabel },
+                { href: "/track-record", label: t.footer.trackRecordLabel },
                 { href: "/terms", label: t.footer.termsLabel },
                 { href: "/privacy", label: t.footer.privacyLabel },
               ].map((l) => (

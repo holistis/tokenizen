@@ -114,6 +114,19 @@ export function oordeelLlms(ant) {
   return uitslag("llms", "website", GROEN);
 }
 
+/** security.txt (RFC 9116). The site answers 200 with its start page for any address, so the status alone proves nothing: the answer must hold a Contact
+ *  line and a readable Expires line, and Expires must be at least `minimaalDagen` away. A file that is about to lapse turns red before it lapses. */
+export function oordeelSecurityTxt(ant, nu = Date.now(), minimaalDagen = 30) {
+  if (ant.fout) return uitslag("security-txt", "website", ONBEKEND, "niet bereikbaar om te meten");
+  if (ant.status !== 200 || !/^Contact:[ \t]*\S+/im.test(ant.tekst)) return uitslag("security-txt", "website", ROOD, "security.txt is weg, of het adres geeft een webpagina in plaats van het bestand");
+  const m = ant.tekst.match(/^Expires:[ \t]*(\S+)[ \t]*$/im);
+  const einde = m ? Date.parse(m[1]) : NaN;
+  if (Number.isNaN(einde)) return uitslag("security-txt", "website", ROOD, "security.txt heeft geen leesbare Expires-regel");
+  const dagen = Math.floor((einde - nu) / 86400000);
+  if (dagen < minimaalDagen) return uitslag("security-txt", "website", ROOD, dagen < 0 ? "security.txt is verlopen" : `security.txt verloopt over ${dagen} dagen`);
+  return uitslag("security-txt", "website", GROEN);
+}
+
 export function oordeelApi(ant) {
   if (ant.fout) return uitslag("api-gezondheid", "checks", ONBEKEND, "niet bereikbaar om te meten");
   let ok = false;
@@ -215,6 +228,7 @@ export async function eenRonde(config, { haal: lees = (u) => haal(u, { token: pr
   r.push(oordeelOmleiding(await lees("https://tokenizen.nl/en/checks"), "https://tokenizen.nl/checks"));
   r.push(oordeelSitemap(await lees("https://tokenizen.nl/sitemap.xml")));
   r.push(oordeelLlms(await lees("https://tokenizen.nl/llms.txt")));
+  r.push(oordeelSecurityTxt(await lees("https://tokenizen.nl/.well-known/security.txt")));
   r.push(oordeelApi(await lees(config.api.gezondheid)));
   r.push(oordeelBetaalroute(await lees(config.x402.url), config.x402));
   if (config.uitrol) r.push(oordeelUitrol(await lees(config.uitrol.adres), config.uitrol.controle));

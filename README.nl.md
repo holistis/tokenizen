@@ -1,6 +1,10 @@
 # tokenizen
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17511/badge)](https://www.bestpractices.dev/projects/17511) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/holistis/tokenizen/badge)](https://scorecard.dev/viewer/?uri=github.com/holistis/tokenizen)
+
 *[English version: README.md](README.md)*
+
+De badges zijn zelf ingevulde controlelijsten, geen beoordelingen. Wat we nagekeken hebben en waar we ons vergisten: [track record](https://tokenizen.nl/track-record).
 
 Open-source infrastructuur voor de verkoperskant van agent-commerce: ondertekende, content-geadresseerde vastleggingen van wat een agent werkelijk geleverd heeft, wat hij beheert, en onder welke voorwaarden, controleerbaar door een andere agent zonder mens ertussen.
 

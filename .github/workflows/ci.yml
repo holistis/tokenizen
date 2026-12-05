@@ -64,6 +64,9 @@ jobs:
       - name: Test the site watcher
         run: npm run site-wacht-test
 
+      - name: Test the track record checker (planted faults, no network)
+        run: npm run track-record-check-test
+
       - name: Test the own-dependency guard
         run: npm run check-own-deps-test
 

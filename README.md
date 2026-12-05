@@ -1,6 +1,10 @@
 # tokenizen
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17511/badge)](https://www.bestpractices.dev/projects/17511) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/holistis/tokenizen/badge)](https://scorecard.dev/viewer/?uri=github.com/holistis/tokenizen)
+
 *[Nederlandse versie / Dutch version: README.nl.md](README.nl.md)*
+
+The badges are self-reported checklists, not reviews. What we checked and where we were wrong: [track record](https://tokenizen.nl/track-record).
 
 Signed, content-addressed records of what an agent delivered, checkable by another agent without a human in the loop. Two of the packages here are MCP servers, so an agent can write and read these records as tools.
 

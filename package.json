@@ -19,6 +19,8 @@
     "scoreboard-regel": "node scripts/scoreboard-regel.mjs",
     "site-wacht": "node scripts/site-wacht.mjs",
     "site-wacht-test": "node --test scripts/site-wacht.test.mjs",
+    "track-record-check": "node scripts/track-record-check.mjs",
+    "track-record-check-test": "node --test scripts/track-record-check.test.mjs",
     "publish-order": "node scripts/publish-order.mjs",
     "publish-order-dry": "node scripts/publish-order.mjs --dry-run"
   }

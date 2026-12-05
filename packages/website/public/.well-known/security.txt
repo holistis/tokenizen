@@ -1,0 +1,6 @@
+Contact: https://github.com/holistis/tokenizen/security/advisories/new
+Contact: mailto:info@holistischadviseur.nl
+Expires: 2027-06-05T00:00:00.000Z
+Preferred-Languages: en, nl
+Canonical: https://tokenizen.nl/.well-known/security.txt
+Policy: https://github.com/holistis/tokenizen/blob/main/SECURITY.md

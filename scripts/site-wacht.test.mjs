@@ -21,6 +21,7 @@ import {
   oordeelKanarie,
   oordeelNpm,
   oordeelOmleiding,
+  oordeelSecurityTxt,
   oordeelSitemap,
   oordeelStartpagina,
   oordeelTls,
@@ -29,6 +30,11 @@ import {
 
 const config = JSON.parse(readFileSync(new URL("./diensten.json", import.meta.url), "utf8"));
 const WORTEL = fileURLToPath(new URL("..", import.meta.url));
+
+const SEC_ADRES = "https://tokenizen.nl/.well-known/security.txt";
+const overDagen = (d) => new Date(Date.now() + d * 86400000).toISOString();
+const secTekst = (expires, contact = "Contact: mailto:info@example.org\n") => `${contact}Expires: ${expires}\nPreferred-Languages: en\n`;
+const secAnt = (tekst, status = 200) => ({ status, location: "", paymentRequired: "", tekst });
 
 // A small world of answers. Every test starts from the good one and breaks one thing.
 function wereld(wijziging = {}) {
@@ -39,6 +45,7 @@ function wereld(wijziging = {}) {
     "https://tokenizen.nl/en/checks": { status: 301, location: "https://tokenizen.nl/checks", paymentRequired: "", tekst: "" },
     "https://tokenizen.nl/sitemap.xml": { status: 200, location: "", paymentRequired: "", tekst: '<?xml version="1.0"?><urlset><url><loc>https://tokenizen.nl/checks</loc></url><url><loc>https://tokenizen.nl/nl/checks</loc></url></urlset>' },
     "https://tokenizen.nl/llms.txt": { status: 200, location: "", paymentRequired: "", tekst: "# tokenizen\n" },
+    [SEC_ADRES]: secAnt(secTekst(overDagen(200))),
     [config.api.gezondheid]: { status: 200, location: "", paymentRequired: "", tekst: '{"ok":true}' },
     [config.x402.url]: {
       status: 402,
@@ -76,6 +83,13 @@ const DEFECTEN = [
   ["de sitemap is een webpagina", { "https://tokenizen.nl/sitemap.xml": { status: 200, location: "", paymentRequired: "", tekst: "<html>geen xml" } }, "sitemap"],
   ["de sitemap mist de Nederlandse checks", { "https://tokenizen.nl/sitemap.xml": { status: 200, location: "", paymentRequired: "", tekst: '<?xml version="1.0"?><urlset><url><loc>https://tokenizen.nl/checks</loc></url></urlset>' } }, "sitemap"],
   ["llms.txt is een webpagina", { "https://tokenizen.nl/llms.txt": { status: 200, location: "", paymentRequired: "", tekst: "<!doctype html>" } }, "llms"],
+  ["security.txt geeft de startpagina (het bestand is weg)", { [SEC_ADRES]: secAnt("<!doctype html><html></html>") }, "security-txt"],
+  ["security.txt geeft 404", { [SEC_ADRES]: secAnt("not found", 404) }, "security-txt"],
+  ["security.txt heeft geen Contact-regel", { [SEC_ADRES]: secAnt(secTekst(overDagen(200), "")) }, "security-txt"],
+  ["security.txt heeft geen Expires-regel", { [SEC_ADRES]: secAnt("Contact: mailto:info@example.org\n") }, "security-txt"],
+  ["security.txt heeft een onleesbare Expires-regel", { [SEC_ADRES]: secAnt(secTekst("ooit")) }, "security-txt"],
+  ["security.txt is verlopen", { [SEC_ADRES]: secAnt(secTekst(overDagen(-3))) }, "security-txt"],
+  ["security.txt verloopt over 10 dagen", { [SEC_ADRES]: secAnt(secTekst(overDagen(10))) }, "security-txt"],
   ["de gezondheidsroute zegt niet ok", { [config.api.gezondheid]: { status: 200, location: "", paymentRequired: "", tekst: '{"ok":false}' } }, "api-gezondheid"],
   ["de betaalde route geeft geen 402", { [config.x402.url]: { status: 200, location: "", paymentRequired: "", tekst: "{}" } }, "scan-betaalverzoek"],
   ["het betaaladres is veranderd", { [config.x402.url]: { status: 402, location: "", paymentRequired: "x", tekst: JSON.stringify({ accepts: [{ network: config.x402.netwerk, amount: config.x402.bedrag, payTo: "0x0000000000000000000000000000000000000001" }] }) } }, "scan-betaalverzoek"],
@@ -247,3 +261,29 @@ test("the token goes to api.github.com only and to no other host", async () => {
   assert.deepEqual(gezien, [["api.github.com", "Bearer geheim"], ["tokenizen.nl", null], ["registry.npmjs.org", null]]);
 });
 
+
+// The real file in the repository: it has to say what SECURITY.md says and be well formed. The expiry date is not tested here on purpose:
+// the watcher turns red 30 days before it lapses, which is the reminder to renew, and a unit test that fails on a calendar date would only be noise.
+test("the security.txt in the website folder is well formed and points at the real policy", () => {
+  const tekst = readFileSync(join(WORTEL, "packages/website/public/.well-known/security.txt"), "utf8");
+  assert.ok(!/[^\x09\x0a\x20-\x7e]/.test(tekst), "plain ASCII only");
+  assert.ok(!/\r/.test(tekst), "unix line endings");
+  const regels = tekst.trim().split("\n");
+  assert.ok(regels.every((r) => /^[A-Za-z-]+: \S.*$/.test(r)), "every line is Field: value");
+  assert.ok(regels.some((r) => r.startsWith("Contact: https://github.com/holistis/tokenizen/security/advisories/new")), "the private reporting page is the first contact");
+  assert.ok(regels.some((r) => r === "Canonical: https://tokenizen.nl/.well-known/security.txt"));
+  assert.ok(regels.some((r) => r === "Policy: https://github.com/holistis/tokenizen/blob/main/SECURITY.md"));
+  assert.equal(regels.filter((r) => r.startsWith("Expires:")).length, 1, "exactly one Expires line");
+  const policy = readFileSync(join(WORTEL, "SECURITY.md"), "utf8");
+  assert.ok(policy.includes("security/advisories/new"), "SECURITY.md still names the page the file points at");
+  const mail = regels.find((r) => r.startsWith("Contact: mailto:")).slice("Contact: mailto:".length);
+  assert.ok(policy.includes(mail), "the mail address in security.txt is the one in SECURITY.md");
+  // the file itself passes the watcher's own judgement when its expiry is far enough away
+  assert.equal(oordeelSecurityTxt({ status: 200, tekst }, Date.parse("2027-01-01T00:00:00Z")).stand, GROEN);
+});
+
+test("the security.txt judge never says green on the start page of the single-page app", () => {
+  const spa = '<!doctype html><html lang="en"><head><title>x</title></head><body>Contact: nobody</body></html>';
+  assert.equal(oordeelSecurityTxt({ status: 200, tekst: spa }).stand, ROOD);
+  assert.equal(oordeelSecurityTxt({ fout: "timeout" }).stand, ONBEKEND);
+});
