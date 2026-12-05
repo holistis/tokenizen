@@ -318,6 +318,7 @@ export const nl: Dictionary = {
     githubLabel: "github.com/holistis/tokenizen",
     signalLogLabel: "Signal log",
     termsLabel: "Voorwaarden",
+    trackRecordLabel: "Track record",
     privacyLabel: "Privacy",
     copyright: "© 2026 tokenizen. Open source, MIT-licentie.",
     legend: [

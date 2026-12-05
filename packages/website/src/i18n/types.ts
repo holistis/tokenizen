@@ -141,6 +141,7 @@ export interface Dictionary {
     githubLabel: string;
     signalLogLabel: string;
     termsLabel: string;
+    trackRecordLabel: string;
     privacyLabel: string;
     copyright: string;
     legend: Array<{ dot: string; label: string }>;

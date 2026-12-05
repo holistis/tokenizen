@@ -13,6 +13,7 @@ import { CraCheckPage } from "@/components/pages/cra-check-page";
 import { DeepScanTermsPage, PrivacyPage, SignalLogPage, TermsPage } from "@/components/pages/legal-page";
 import { DeepScanPage, DeepScanStatusPage } from "@/components/pages/deep-scan-page";
 import { ScoreboardPage } from "@/components/pages/scoreboard-page";
+import { TrackRecordPage } from "@/components/pages/track-record-page";
 import { BlogIndex, NotesIndex } from "@/components/pages/notes-index";
 import { ZeroOf600Article } from "@/components/pages/zero-of-600-article";
 import { ReceiptCannotNameArticle } from "@/components/pages/receipt-cannot-name-article";
@@ -40,6 +41,7 @@ const ARTICLES: Record<string, () => JSX.Element> = {
   "/terms": TermsPage,
   "/privacy": PrivacyPage,
   "/scoreboard": ScoreboardPage,
+  "/track-record": TrackRecordPage,
   "/checks": ChecksPage,
   "/security": SecurityPage,
   "/scan": ScanPage,

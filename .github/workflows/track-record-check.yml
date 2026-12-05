@@ -1,0 +1,39 @@
+name: Track record check
+
+# Re-reads every source behind packages/website/src/data/track-record.json from GitHub itself (a quote, a number, an author, a pull request title).
+# Read only: GET requests to api.github.com with the read-only token every run gets. A red run means a source no longer says what the page says,
+# and GitHub emails the owner. Weekly, and on every change to the page data.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "packages/website/src/data/track-record.json"
+      - "scripts/track-record-check.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: track-record-check
+  cancel-in-progress: false
+
+jobs:
+  lees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+
+      - name: Read every source again
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/track-record-check.mjs

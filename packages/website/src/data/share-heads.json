@@ -1300,6 +1300,19 @@
         }
       ]
     },
+    "/track-record": {
+      "lang": "en",
+      "title": "Track record | tokenizen",
+      "description": "What we checked, what the makers said about it in public, where we were wrong, and the rule we work under. Every row links to something you can open and recount.",
+      "canonical": "https://tokenizen.nl/track-record",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/track-record",
+      "ogTitle": "Track record | tokenizen",
+      "ogDescription": "What we checked, what the makers said about it in public, where we were wrong, and the rule we work under. Every row links to something you can open and recount.",
+      "twitterTitle": "Track record | tokenizen",
+      "twitterDescription": "What we checked, what the makers said about it in public, where we were wrong, and the rule we work under. Every row links to something you can open and recount.",
+      "alternates": []
+    },
     "/x402-check": {
       "lang": "en",
       "title": "Free x402 endpoint check | tokenizen",
