@@ -20,8 +20,8 @@ interface Link {
 
 function ourOwnText(): string[] {
   const out: string[] = [];
-  for (const r of record.readings) out.push(r.subject, r.did, r.result, r.notShown, ...r.links.map((l) => l.label));
-  for (const o of record.others) out.push(o.text);
+  for (const r of record.readings) out.push(r.subject, r.kind, r.did, r.result, r.notShown, ...r.links.map((l) => l.label));
+  for (const o of record.others) out.push(o.text, ...o.links.map((l) => l.label));
   for (const m of record.mistakes) out.push(m.text, ...m.links.map((l) => l.label));
   return out;
 }
@@ -29,7 +29,7 @@ function ourOwnText(): string[] {
 function allLinks(): Link[] {
   return [
     ...record.readings.flatMap((r) => [...r.links, ...r.quotes.map((q) => ({ label: q.by, href: q.href }))]),
-    ...record.others.map((o) => ({ label: o.id, href: o.quote.href })),
+    ...record.others.flatMap((o) => [...o.links, { label: o.id, href: o.quote.href }]),
     ...record.mistakes.flatMap((m) => m.links),
   ];
 }
@@ -44,6 +44,7 @@ describe("track-record.json", () => {
   it("gives every reading a date, a result, a 'does not show' line and at least two public links", () => {
     for (const r of record.readings) {
       expect(r.date, r.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(r.kind.length, r.id).toBeGreaterThan(10);
       expect(r.result.length, r.id).toBeGreaterThan(40);
       expect(r.notShown.length, r.id).toBeGreaterThan(40);
       expect(r.links.length, r.id).toBeGreaterThanOrEqual(2);
@@ -77,6 +78,10 @@ describe("track-record.json", () => {
       expect(t).not.toMatch(/[^\x20-\x7e]/);
       expect(t).not.toContain("**");
     }
+  });
+
+  it("gives every fix by a maker a source for the issue and for the change", () => {
+    for (const o of record.others) expect(o.links.length, o.id).toBeGreaterThanOrEqual(2);
   });
 
   it("lists readings newest first or equal, so the page does not hide a recent miss under old wins", () => {

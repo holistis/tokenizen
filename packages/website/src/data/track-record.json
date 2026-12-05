@@ -5,7 +5,7 @@
       "id": "ed25519-corpus",
       "date": "2026-12-05",
       "subject": "Ed25519 verifier divergence corpus (DSHCorrectover)",
-      "did": "At the maker's invitation we recomputed the 10 vectors with our own Ed25519 arithmetic, written from RFC 8032, and replayed every recorded verifier verdict on noble, tweetnacl, node:crypto, the OpenSSL command line and pyca/cryptography.",
+      "did": "We offered to run the corpus and the maker accepted. We recomputed the 10 vectors with our own Ed25519 arithmetic, written from RFC 8032, and replayed every recorded verifier verdict on noble, tweetnacl, node:crypto, the OpenSSL command line and pyca/cryptography.",
       "result": "The arithmetic of all 10 vectors holds and the recorded verdicts reproduce. The README disagreed with the corpus files in four places (vector count, the description of one class, the verifier table and a lock hash). The maker corrected them in commit f52a86f and later pinned the README to the commit we checked. Their test harness crashed at the pinned commit and passes at the newest one.",
       "notShown": "One party's run, free of charge, on the files at the commit we pinned. It is not a review of the maker's service, and it covers nothing that changed after that commit.",
       "links": [
@@ -42,14 +42,15 @@
           "login": "DSHCorrectover",
           "contains": "c377001"
         }
-      ]
+      ],
+      "kind": "Recomputation and replay"
     },
     {
       "id": "oxdeai-go",
       "date": "2026-12-04",
       "subject": "OxDeAI authorization spec (AuthorizationV1), Go track",
       "did": "We wrote a verifier in Go from the spec text and the locked test vectors only, and ran it on the OxDeAI vectors. The maintainer asked us to repeat the run on the new base commit.",
-      "result": "48 of 48 vectors match at base commit 65719d4, with no change to our code. At the first base commit, e288167, it was 47 of 48. The one difference was settled in the spec by the maintainers (decision SG-013), not in either implementation. We also reported a coverage gap, G-16: no vector covers the flat form of expiry rules 3 and 5. The maintainer called it a real gap.",
+      "result": "48 of 48 vectors match at base commit 65719d4. The first run, at base commit e288167, gave 47 of 48; the one difference was settled in the spec by the maintainers (decision SG-013), not in either implementation. Between the two runs we fixed one gap of our own in the verifier (commit ee48004, deny a boundary that presents neither an action nor a state snapshot); the new base needed no further code change. We also reported a coverage gap, G-16: no vector covers the flat form of expiry rules 3 and 5. The maintainer called it a real gap.",
       "notShown": "We wrote this verifier ourselves, so read it as our account and check it against the commits. How the Java and Go tracks were kept apart was an agreement, not something a tool enforces. Whether the two tracks together amount to cross-language conformance is the maintainers' call, and we make no such claim.",
       "links": [
         {
@@ -84,8 +85,14 @@
           "api": "repos/oxdeai/oxdeai/issues/comments/7436253295",
           "login": "AngeYobo",
           "contains": "48/48 at 65719d4"
+        },
+        {
+          "api": "repos/holistis/oxdeai-go-verifier/commits/ee48004",
+          "field": "commit.message",
+          "contains": "Deny a boundary"
         }
-      ]
+      ],
+      "kind": "Second implementation, run on the maker's vectors"
     },
     {
       "id": "hil-attest",
@@ -116,7 +123,8 @@
           "field": "body",
           "contains": "skipped-as"
         }
-      ]
+      ],
+      "kind": "Reading of a mapping against a spec"
     },
     {
       "id": "run-index",
@@ -155,15 +163,16 @@
           "login": "holistis",
           "contains": "github.com/holistis/x402-run-index"
         }
-      ]
+      ],
+      "kind": "Index of other people's runs"
     },
     {
       "id": "w3c-pq",
       "date": "2026-12-03",
       "subject": "W3C vc-di-quantum-resistant, pull request 51 (ML-DSA and SLH-DSA test vectors)",
       "did": "We checked the six signed vectors in the pull request at commit 34a4484 with two implementations, node:crypto and @noble/post-quantum 0.7.1.",
-      "result": "Every signature verifies in both. The pull request was merged on 4 December 2026 at exactly that commit, so the check describes the merged vectors.",
-      "notShown": "It does not show that the suites are complete or that the specification is right. The reviewers approved the pull request before our check, so the editors did not rely on it. We also sent editorial fixes, which are still open as pull request 54.",
+      "result": "Every signature verifies in both. The pull request was merged on 4 December 2026 with 34a4484 as its head, so the check describes the merged vectors.",
+      "notShown": "It does not show that the suites are complete or that the specification is right. For the three jcs suites we recomputed the canonical bytes and hashes with our own code; for the three rdfc suites we did not recompute the canonicalization, we only compared the published canonical text with the published hashes. The reviewers approved the pull request before our check. We also sent editorial fixes, which are still open as pull request 54.",
       "links": [
         {
           "label": "Our check on the pull request",
@@ -185,7 +194,8 @@
           "login": "holistis",
           "contains": "every signature verifies"
         }
-      ]
+      ],
+      "kind": "Recomputation (JCS) and consistency check (RDFC)"
     },
     {
       "id": "pqam",
@@ -223,7 +233,8 @@
           "field": "commit.message",
           "contains": "non-canonical base64url"
         }
-      ]
+      ],
+      "kind": "Replay of our vectors on their verifier"
     }
   ],
   "others": [
@@ -237,19 +248,39 @@
         "text": "this report was spot on and saved us a lot of digging",
         "href": "https://github.com/qvapay/ofac-sdn/issues/10#issuecomment-6857165208",
         "api": "repos/qvapay/ofac-sdn/issues/comments/6857165208"
-      }
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/qvapay/ofac-sdn/issues/10"
+        },
+        {
+          "label": "The fix",
+          "href": "https://github.com/qvapay/ofac-sdn/pull/12"
+        }
+      ]
     },
     {
       "id": "ei-digitalassets",
       "date": "2026-11-20",
-      "text": "Ethereum-Institutional/ei-digitalassets: we published a census of key control in one token standard and raised a point in an issue. The maintainers changed their entry.",
+      "text": "Ethereum-Institutional/ei-digitalassets: we published a census of key control in one token standard and raised a point in an issue. The maintainers changed their entry. They did not take over our census figures, because their maps do not track key-holding metrics.",
       "quote": {
         "by": "benjaminchodroff",
         "on": "2026-11-20",
         "text": "We agree with the point: the controls the T-REX entry describes are only as strong as the way the owner and agent keys are held.",
         "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30#issuecomment-7045706914",
         "api": "repos/Ethereum-Institutional/ei-digitalassets/issues/comments/7045706914"
-      }
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30"
+        },
+        {
+          "label": "The change",
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/commit/431d4b7"
+        }
+      ]
     }
   ],
   "mistakes": [

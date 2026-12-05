@@ -90,7 +90,7 @@ export function TrackRecordPage() {
 
         <Section title="How we work">
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            <li>A reading recomputes a published claim from the public files, with our own code, and says next to the result what it does not show.</li>
+            <li>A reading recomputes or reads a published claim from public files, with our own code, and says next to the result what kind of work it was, what we ran and what it does not show.</li>
             <li>We call our own checks outside checks by one party. We do not call them independent, neutral or certified.</li>
             <li>We correct our mistakes in public, with the date, and list them below.</li>
             <li>
@@ -105,6 +105,9 @@ export function TrackRecordPage() {
               <li key={r.id} className="rounded-lg border border-border bg-card p-5">
                 <p className="font-mono text-xs text-muted-foreground">{r.date}</p>
                 <h3 className="mt-1 font-display text-lg font-semibold leading-snug">{r.subject}</h3>
+                <p className="mt-2 text-sm leading-relaxed">
+                  <span className="font-medium">Kind of work.</span> {r.kind}
+                </p>
                 <p className="mt-3 text-sm leading-relaxed">
                   <span className="font-medium">What we did.</span> {r.did}
                 </p>
@@ -130,6 +133,7 @@ export function TrackRecordPage() {
                 <p className="font-mono text-xs text-muted-foreground">{o.date}</p>
                 <p className="mt-2 text-sm leading-relaxed">{o.text}</p>
                 <QuoteLine q={o.quote} />
+                <Links links={o.links} />
               </li>
             ))}
           </ul>
@@ -156,7 +160,7 @@ export function TrackRecordPage() {
             <CardContent>
               <ul className="list-disc space-y-2 pl-5">
                 <li>These are our own checks. No outside security review of our code has been done; see SECURITY.md in the repository.</li>
-                <li>Work that is under an agreement, or whose maker has not answered yet, is not listed.</li>
+                <li>Work that is under an agreement, or whose maker has not answered yet, is not listed. That statement, and the statement that there are no paid reports yet, are ours; no outside source backs them.</li>
                 <li>A row stays on this page when it stops being flattering. The script that re-reads every source is in the repository: scripts/track-record-check.mjs.</li>
               </ul>
             </CardContent>
