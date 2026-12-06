@@ -1144,6 +1144,19 @@
         }
       ]
     },
+    "/recount": {
+      "lang": "en",
+      "title": "A recount of your records | tokenizen",
+      "description": "We recount a slice of your receipts, decisions or test vectors from your own documentation, with our own code, and hand you the totals, the scripts and what the recount does not show.",
+      "canonical": "https://tokenizen.nl/recount",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/recount",
+      "ogTitle": "A recount of your records | tokenizen",
+      "ogDescription": "We recount a slice of your receipts, decisions or test vectors from your own documentation, with our own code, and hand you the totals, the scripts and what the recount does not show.",
+      "twitterTitle": "A recount of your records | tokenizen",
+      "twitterDescription": "We recount a slice of your receipts, decisions or test vectors from your own documentation, with our own code, and hand you the totals, the scripts and what the recount does not show.",
+      "alternates": []
+    },
     "/scan": {
       "lang": "en",
       "title": "Smart contract scan | tokenizen",
