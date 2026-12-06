@@ -15,8 +15,9 @@ const FORBIDDEN = /\b(independent|independently|neutral|certif\w*|guarantee\w*|a
 const NEGATION = "We do not call it neutral or certified.";
 
 function visibleText(html: string): string {
+  // The page has no script of its own; if one ever appears in the markup, this test should stop and say so instead of reading its code as text.
+  if (/<script/i.test(html)) throw new Error("the page markup holds a script element");
   return html
-    .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&ldquo;|&rdquo;|“|”/g, '"')
     .replace(/&#x27;/g, "'")
