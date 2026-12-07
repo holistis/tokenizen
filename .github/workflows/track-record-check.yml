@@ -11,6 +11,8 @@ on:
     paths:
       - "packages/website/src/data/track-record.json"
       - "scripts/track-record-check.mjs"
+      - "scripts/openssf-badge-check.mjs"
+      - "packages/website/public/badges/**"
   workflow_dispatch:
 
 permissions:
@@ -37,3 +39,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/track-record-check.mjs
+
+      # The footer shows the OpenSSF badge from a copy on our own host. Red when the official page or badge no longer says passing.
+      - name: Check the OpenSSF badge against the official page
+        run: node scripts/openssf-badge-check.mjs

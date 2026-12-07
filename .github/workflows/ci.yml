@@ -67,6 +67,9 @@ jobs:
       - name: Test the track record checker (planted faults, no network)
         run: npm run track-record-check-test
 
+      - name: Test the OpenSSF badge checker (planted faults, no network)
+        run: npm run openssf-badge-check-test
+
       - name: Test the own-dependency guard
         run: npm run check-own-deps-test
 
