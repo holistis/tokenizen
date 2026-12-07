@@ -143,8 +143,7 @@ export interface Dictionary {
     termsLabel: string;
     trackRecordLabel: string;
     privacyLabel: string;
-    badgeAlt: string;
-    badgeNote: string;
+    badgeText: string;
     copyright: string;
     legend: Array<{ dot: string; label: string }>;
   };

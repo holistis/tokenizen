@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// openssf-badge-check: the footer of tokenizen.nl shows the OpenSSF Best Practices badge from a copy kept on our own host. This check reads the
-// official project page and the official badge and goes red when the copy would say something the official badge no longer says.
-// Read only: two GET requests to www.bestpractices.dev, nothing is sent, no token.
+// openssf-badge-check: the footer of tokenizen.nl shows the OpenSSF Best Practices logo next to the words "Badge level for project 17511 is passing".
+// This check reads the official project page and goes red when those words would no longer be true: the level is not passing any more, or the
+// page belongs to another repository. Read only: one GET request to www.bestpractices.dev, nothing is sent, no token.
 //
-// Three outcomes per check: groen (read and right), rood (read and wrong), onbekend (could not be read; never counted as green).
+// Three outcomes: groen (read and right), rood (read and wrong), onbekend (could not be read; never counted as green).
 //
-//   node scripts/openssf-badge-check.mjs        exit 0 when nothing is red, 1 when something is red, 2 when the local copy cannot be read
+//   node scripts/openssf-badge-check.mjs        exit 0 when nothing is red, 1 when something is red
 
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const GROEN = "groen";
@@ -15,17 +14,9 @@ export const ROOD = "rood";
 export const ONBEKEND = "onbekend";
 
 export const PROJECT_JSON = "https://www.bestpractices.dev/en/projects/17511.json";
-export const BADGE_URL = "https://www.bestpractices.dev/projects/17511/badge";
 export const REPO_URL = "https://github.com/holistis/tokenizen";
-export const LABEL = "openssf best practices: passing";
-export const LOCAL_COPY = "packages/website/public/badges/openssf-best-practices-passing.svg";
 
 const uitslag = (id, stand, reden = "") => ({ id, stand, reden });
-
-/** The label a badge says about itself (its aria-label), or "" when it has none. */
-export function labelVan(svg) {
-  return /<svg\b[^>]*\baria-label="([^"]*)"/i.exec(String(svg ?? ""))?.[1]?.trim().toLowerCase() ?? "";
-}
 
 /** Judges the answer of the official project page. `ant` is { status, tekst } or { fout }. */
 export function oordeelProject(ant) {
@@ -43,17 +34,6 @@ export function oordeelProject(ant) {
   return uitslag("project", GROEN);
 }
 
-/** Judges the official badge image against our copy: both must say the same words, and those must be the words the footer promises. */
-export function oordeelPlaatje(live, lokaal) {
-  if (!live || live.fout) return uitslag("plaatje", ONBEKEND, "niet te lezen");
-  if (live.status !== 200) return uitslag("plaatje", ONBEKEND, `status ${live.status}`);
-  const officieel = labelVan(live.tekst);
-  const eigen = labelVan(lokaal);
-  if (officieel !== LABEL) return uitslag("plaatje", ROOD, `het officiele plaatje zegt "${officieel || "niets"}"`);
-  if (eigen !== LABEL) return uitslag("plaatje", ROOD, `onze kopie zegt "${eigen || "niets"}"`);
-  return uitslag("plaatje", GROEN);
-}
-
 export async function haal(url, { fetcher = fetch } = {}) {
   try {
     const res = await fetcher(url, { signal: AbortSignal.timeout(20000), headers: { "user-agent": "tokenizen-openssf-badge-check (read only)" } });
@@ -63,20 +43,13 @@ export async function haal(url, { fetcher = fetch } = {}) {
   }
 }
 
-export async function pruef(lokaal, deps = {}) {
+export async function pruef(deps = {}) {
   const lees = deps.haal ?? haal;
-  return [oordeelProject(await lees(PROJECT_JSON)), oordeelPlaatje(await lees(BADGE_URL), lokaal)];
+  return [oordeelProject(await lees(PROJECT_JSON))];
 }
 
 async function main() {
-  let lokaal;
-  try {
-    lokaal = readFileSync(fileURLToPath(new URL(`../${LOCAL_COPY}`, import.meta.url)), "utf8");
-  } catch {
-    console.error("STOP: the local badge copy is not readable.");
-    process.exit(2);
-  }
-  const uit = await pruef(lokaal);
+  const uit = await pruef();
   for (const u of uit) console.log(`${u.stand.toUpperCase()}  ${u.id}${u.reden ? `  ${u.reden}` : ""}`);
   process.exit(uit.some((u) => u.stand === ROOD) ? 1 : 0);
 }

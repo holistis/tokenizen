@@ -7,11 +7,11 @@ import { resolveNavHref } from "@/components/header";
 const GITHUB_URL = "https://github.com/holistis/tokenizen";
 const MAINTAINER_URL = "https://github.com/holistis";
 const CONTACT_EMAIL = "info@tokenizen.nl";
-// The OpenSSF Best Practices badge of this project. The image is a copy kept on our own host (the page policy allows images from our own host only,
-// and a visitor should not be sent to a third party just to see a badge). scripts/openssf-badge-check.mjs reads the official page and goes red when
-// the badge is no longer "passing" or the copy no longer says what the official badge says.
+// The OpenSSF Best Practices logo of this project, next to the words of the official badge. The logo is a copy kept on our own host (the page policy
+// allows images from our own host only, and a visitor should not be sent to a third party just to see a logo). scripts/openssf-badge-check.mjs reads
+// the official project page and goes red when the level is no longer "passing", so the words next to the logo stay true.
 export const OPENSSF_PROJECT_URL = "https://www.bestpractices.dev/projects/17511";
-export const OPENSSF_BADGE_SRC = "/badges/openssf-best-practices-passing.svg";
+export const OPENSSF_BADGE_SRC = "/badges/openssf-best-practices.svg";
 // The trader behind the paid service, shown on every page (a webshop must show it). The same data is in the terms and the privacy statement.
 export const BUSINESS_LINE = "AO Services · KvK 86816632 · BTW NL004319767B61 · Eindhoven, Nederland · tel +31 6 40840108";
 
@@ -72,12 +72,16 @@ export function Footer() {
           <div className="space-y-2">
             <p className="font-mono text-xs text-muted-foreground">{t.footer.copyright}</p>
             <p className="break-words font-mono text-xs text-muted-foreground" data-testid="business-line">{BUSINESS_LINE}</p>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground" data-testid="openssf-badge">
-              <a href={OPENSSF_PROJECT_URL} target="_blank" rel="noreferrer noopener" className="inline-flex shrink-0">
-                <img src={OPENSSF_BADGE_SRC} width={184} height={20} alt={t.footer.badgeAlt} loading="lazy" decoding="async" />
-              </a>
-              <span className="max-w-md">{t.footer.badgeNote}</span>
-            </p>
+            <a
+              href={OPENSSF_PROJECT_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="flex w-fit items-center gap-4 font-mono text-sm text-foreground hover:text-primary"
+              data-testid="openssf-badge"
+            >
+              <img src={OPENSSF_BADGE_SRC} width={64} height={64} alt="" aria-hidden="true" loading="lazy" decoding="async" className="size-16 shrink-0" />
+              <span className="min-w-0">{t.footer.badgeText}</span>
+            </a>
             <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
               {[
                 { href: "/signal-log", label: t.footer.signalLogLabel },
