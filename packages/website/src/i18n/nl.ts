@@ -320,7 +320,7 @@ export const nl: Dictionary = {
     termsLabel: "Voorwaarden",
     trackRecordLabel: "Track record",
     privacyLabel: "Privacy",
-    badgeText: "Badge level for project 17511 is passing",
+    badgeText: "Badge level for project Tokenizen (17511) is passing",
     copyright: "© 2026 tokenizen. Open source, MIT-licentie.",
     legend: [
       { dot: "bg-rule-green", label: "wel: bouwen we" },

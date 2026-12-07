@@ -10,7 +10,7 @@ import { en } from "@/i18n/en";
 import { nl } from "@/i18n/nl";
 
 const PUBLIC = fileURLToPath(new URL("../../public/", import.meta.url));
-const WORDS = "Badge level for project 17511 is passing";
+const WORDS = "Badge level for project Tokenizen (17511) is passing";
 
 describe("the OpenSSF badge in the footer", () => {
   const g = globalThis as unknown as { window?: unknown };

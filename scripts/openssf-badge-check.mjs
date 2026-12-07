@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// openssf-badge-check: the footer of tokenizen.nl shows the OpenSSF Best Practices logo next to the words "Badge level for project 17511 is passing".
+// openssf-badge-check: the footer of tokenizen.nl shows the OpenSSF Best Practices logo next to the words "Badge level for project Tokenizen (17511) is passing".
 // This check reads the official project page and goes red when those words would no longer be true: the level is not passing any more, or the
 // page belongs to another repository. Read only: one GET request to www.bestpractices.dev, nothing is sent, no token.
 //
