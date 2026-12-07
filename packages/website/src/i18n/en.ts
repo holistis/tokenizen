@@ -324,6 +324,8 @@ export const en: Dictionary = {
     "termsLabel": "Terms",
     "trackRecordLabel": "Track record",
     "privacyLabel": "Privacy",
+    "badgeAlt": "OpenSSF Best Practices badge: passing",
+    "badgeNote": "A checklist we filled in ourselves, not a review by others. Two criteria are marked not met.",
     "copyright": "© 2026 tokenizen. Open source, MIT license.",
     "legend": [
       {

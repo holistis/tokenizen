@@ -21,6 +21,8 @@
     "site-wacht-test": "node --test scripts/site-wacht.test.mjs",
     "track-record-check": "node scripts/track-record-check.mjs",
     "track-record-check-test": "node --test scripts/track-record-check.test.mjs",
+    "openssf-badge-check": "node scripts/openssf-badge-check.mjs",
+    "openssf-badge-check-test": "node --test scripts/openssf-badge-check.test.mjs",
     "publish-order": "node scripts/publish-order.mjs",
     "publish-order-dry": "node scripts/publish-order.mjs --dry-run"
   }

@@ -320,6 +320,8 @@ export const nl: Dictionary = {
     termsLabel: "Voorwaarden",
     trackRecordLabel: "Track record",
     privacyLabel: "Privacy",
+    badgeAlt: "OpenSSF Best Practices badge: passing",
+    badgeNote: "Een checklist die we zelf invulden, geen beoordeling door anderen. Twee criteria staan op niet gehaald.",
     copyright: "© 2026 tokenizen. Open source, MIT-licentie.",
     legend: [
       { dot: "bg-rule-green", label: "wel: bouwen we" },
