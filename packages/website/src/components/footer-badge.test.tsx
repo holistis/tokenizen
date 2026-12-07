@@ -1,4 +1,4 @@
-// The footer shows the OpenSSF Best Practices badge from a copy on our own host, next to a line that says what the badge is and is not.
+// The footer shows the OpenSSF Best Practices logo from a copy on our own host, next to the words of the official badge.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { en } from "@/i18n/en";
 import { nl } from "@/i18n/nl";
 
 const PUBLIC = fileURLToPath(new URL("../../public/", import.meta.url));
-const FORBIDDEN = /\b(independent|independently|neutral|certif\w*|guarantee\w*|audit\w*|proves?|proven|secure|verified by)\b/i;
+const WORDS = "Badge level for project 17511 is passing";
 
 describe("the OpenSSF badge in the footer", () => {
   const g = globalThis as unknown as { window?: unknown };
@@ -27,33 +27,31 @@ describe("the OpenSSF badge in the footer", () => {
     );
   };
 
-  it("links the image to the official project page, opening safely, and loads it from our own host", () => {
+  it("links the logo and the words to the official project page, opening safely, and loads the logo from our own host", () => {
     expect(OPENSSF_PROJECT_URL).toBe("https://www.bestpractices.dev/projects/17511");
     expect(OPENSSF_BADGE_SRC.startsWith("/")).toBe(true);
     for (const locale of ["en", "nl"] as const) {
       const html = render(locale);
-      const link = html.match(/<a [^>]*href="https:\/\/www\.bestpractices\.dev\/projects\/17511"[^>]*>/)?.[0] ?? "";
+      const link = html.match(/<a [^>]*href="https:\/\/www\.bestpractices\.dev\/projects\/17511"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
       expect(link, locale).toContain('rel="noreferrer noopener"');
       expect(link, locale).toContain('target="_blank"');
-      expect(html, locale).toContain(`src="${OPENSSF_BADGE_SRC}"`);
+      expect(link, locale).toContain(`src="${OPENSSF_BADGE_SRC}"`);
+      expect(link, locale).toContain(WORDS);
       expect(html, locale).not.toMatch(/<img[^>]*src="https?:/);
     }
   });
 
-  it("serves a real badge file that says passing, so the page policy (images from our own host) is enough", () => {
-    const svg = readFileSync(`${PUBLIC}${OPENSSF_BADGE_SRC.slice(1)}`, "utf8");
-    expect(svg).toMatch(/aria-label="openssf best practices: passing"/i);
-    expect(svg).not.toMatch(/<script|href="http|xlink:href="http/i);
+  it("uses the words of the official badge in both languages", () => {
+    expect(en.footer.badgeText).toBe(WORDS);
+    expect(nl.footer.badgeText).toBe(WORDS);
   });
 
-  it("says in both languages that it is a self-filled checklist, and uses none of the words we keep out of our own text", () => {
-    expect(render("en")).toContain(en.footer.badgeNote);
-    expect(render("nl")).toContain(nl.footer.badgeNote.replace(/'/g, "&#x27;"));
-    expect(en.footer.badgeNote).toMatch(/ourselves/);
-    expect(nl.footer.badgeNote).toMatch(/zelf/);
-    for (const t of [en.footer.badgeNote, en.footer.badgeAlt, nl.footer.badgeNote, nl.footer.badgeAlt]) {
-      expect(FORBIDDEN.test(t), t).toBe(false);
-      expect(t).not.toMatch(/[^\x20-\x7e]/);
-    }
+  it("serves the logo as a plain picture with a see-through background: no script, no outside address, no white page behind it", () => {
+    const svg = readFileSync(`${PUBLIC}${OPENSSF_BADGE_SRC.slice(1)}`, "utf8");
+    expect(svg).toMatch(/<svg\b/);
+    expect(svg).not.toMatch(/<script|<image|href="http|xlink:href="http|<foreignObject/i);
+    expect(svg.length).toBeLessThan(200_000);
+    // a white page behind the logo would be a rectangle that covers the whole picture
+    expect(svg).not.toMatch(/<rect[^>]*width="1000"[^>]*height="1000"[^>]*fill="#?(fff|ffffff)"/i);
   });
 });
