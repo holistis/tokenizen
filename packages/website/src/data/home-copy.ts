@@ -413,6 +413,7 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
         { name: "Receipt check.", text: "We replay your signed receipts and payment records with our open-source checkers and tell you which claims a stranger can verify and which are only your word." },
         { name: "Failure review.", text: "We walk through what happens when a payment response is lost, repeated or disputed, and list what your records can and cannot prove." },
         { name: "Repository check.", text: "We run our eight security signals over your public repositories and explain what each result does and does not say about the EU Cyber Resilience Act." },
+        { name: "Implementation check.", text: "We take your implementation of a published specification and an independent, from-scratch reimplementation of the same text, and publish exactly where the two agree and where they do not." },
       ],
       othersLead: "What others wrote about our work:",
       others: [
@@ -496,6 +497,7 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
         { name: "Bonnetjescontrole.", text: "We spelen je getekende bonnetjes en betaalgegevens opnieuw af met onze openbare controleprogramma's en vertellen welke beweringen een vreemde kan nagaan en welke alleen jouw woord zijn." },
         { name: "Foutenonderzoek.", text: "We lopen na wat er gebeurt als een betaalantwoord zoekraakt, dubbel komt of betwist wordt, en zetten op een rij wat je gegevens wel en niet bewijzen." },
         { name: "Repositorycontrole.", text: "We laten onze acht beveiligingssignalen over je openbare repositories lopen en leggen uit wat elk resultaat wel en niet zegt over de Europese Cyber Resilience Act." },
+        { name: "Implementatiecontrole.", text: "We nemen jouw implementatie van een gepubliceerde specificatie en een onafhankelijke, vanaf-nul herbouwde versie van dezelfde tekst, en publiceren precies waar de twee overeenkomen en waar niet." },
       ],
       othersLead: "Wat anderen over ons werk schreven:",
       others: [
