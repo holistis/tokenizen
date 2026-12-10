@@ -276,14 +276,14 @@ describe("the homepage", () => {
       title: "Work with us",
       button: "Contact us",
       reply: "We reply within two working days with a scoped proposal and a fixed price.",
-      steps: ["Receipt check.", "Failure review.", "Repository check."],
+      steps: ["Receipt check.", "Failure review.", "Repository check.", "Implementation check."],
     },
     {
       locale: "nl" as const,
       title: "Werk met ons",
       button: "Neem contact op",
       reply: "Binnen twee werkdagen krijg je een afgebakend voorstel met een vaste prijs.",
-      steps: ["Bonnetjescontrole.", "Foutenonderzoek.", "Repositorycontrole."],
+      steps: ["Bonnetjescontrole.", "Foutenonderzoek.", "Repositorycontrole.", "Implementatiecontrole."],
     },
   ];
 
@@ -300,7 +300,7 @@ describe("the homepage", () => {
     expect(JSON.stringify(ownText)).not.toMatch(/\d|€|\beuro\b|dollar/i);
     expect(JSON.stringify([others, othersLead, othersOpen, othersNote])).not.toMatch(/€|\beuro\b|dollar|\bprice\b|\bprijs\b/i);
     expect(others).toHaveLength(3);
-    expect(CINEMA[locale].workWithUs.steps).toHaveLength(3);
+    expect(CINEMA[locale].workWithUs.steps).toHaveLength(4);
   });
 
   // The proof matrix replaced the five tiles of the hero. The words below are typed by hand: they must not be read back from the data file.
