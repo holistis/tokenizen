@@ -2228,6 +2228,59 @@ If you build AI agents that pay or get paid, someone will ask what a rating or a
       },
     ],
   },
+  {
+    slug: "a-checker-we-did-not-write-had-two-crashes-and-a-silent-gap",
+    kind: "note",
+    date: "2026-12-10",
+    title: "A test checker we did not write had two crashes and a silent gap. An outside engineer rebuilt the fix from scratch.",
+    dek: "Two crashes and a number that silently formatted two different ways in two languages, found while extending our own test vectors. Someone outside our project reproduced every fixed value independently, including a separate implementation of the number formatting.",
+    description:
+      "We found two crashes and a silent number bug in a third party's test checker, fixed all three, and an outside engineer reproduced the fix from scratch.",
+    tags: ["Tools", "Measurements"],
+    readMinutes: 3,
+    blocks: [
+      {
+        type: "md",
+        text: `Our 73 test vectors for section 5.5 of the x402 specification are checked by two separately written implementations: our own, and a Python checker that reads nothing but the standard library, written by Rachel (ruiruii) and used by this repository since October. Two people agreeing is only worth something if both sides are actually correct, so on 10 December 2026 we tried to extend the vectors to a gap neither side had covered: what happens to raw JSON bytes before anything parses them, not to an object that is already parsed.
+
+Three new test values, each one broke something. A string holding a lone UTF-16 surrogate crashed the Python checker with an encoding error. A number large enough to overflow to Infinity crashed it with a different error. A plain integer one step past the largest value a double can hold exactly did not crash anything, but the two checkers quietly disagreed: ours rounds it the way the specification's own number rules require, the Python side kept the exact digits instead.
+
+None of this is a flaw in Rachel's checker as a whole, it is one function that nobody had fed these specific inputs before. We fixed all three in the same pull request: the missing escaping rule for a lone surrogate, the missing case for a non-finite number, and a rewrite of the number formatter that follows the specification's own algorithm instead of a shortcut that happened to work for smaller numbers. Before trusting that rewrite we checked it against the real output of a JavaScript engine on 370 generated values spanning the full range a number can take. Zero differences.
+
+An engineer outside our project, zambodotdev, who had already rebuilt our 22 known-answer vectors from scratch in a separate round, reproduced all of this independently: the same two crashes, with their own plain serializer, and the same large-number divergence, checked directly in Node. Then they wrote a second, separate implementation of the number formatting and checked it against 309 of their own generated values. Zero differences there too.`,
+      },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the place where a stranger can look.",
+        items: [
+          { value: "4 of 4", label: "new raw-byte test pairs reproduced from scratch by an outside engineer, right values and wrong values both", href: "https://github.com/x402-foundation/wg-identity/issues/61#issuecomment-7594713810", hrefLabel: "The outside reproduction" },
+          { value: "370 values", label: "our own check of the rewritten number formatter against a real JavaScript engine before we trusted it, zero differences", href: "https://github.com/holistis/agent-receipt-verify/tree/main/vectors/attempt-identity-parse-boundary", hrefLabel: "The vectors and the README" },
+          { value: "309 values", label: "a second, separately written check of the same formatter, by the outside engineer, against their own generated values, zero differences", href: "https://github.com/x402-foundation/wg-identity/issues/61#issuecomment-7594713810", hrefLabel: "Their comment" },
+          { value: "Pull request 147", label: "both crash fixes and the number-formatter rewrite, merged, with the full test run attached", href: "https://github.com/holistis/agent-receipt-verify/pull/147", hrefLabel: "Pull request 147" },
+        ],
+      },
+      {
+        type: "md",
+        text: `## What we do not claim
+
+Two of the four new test pairs, the lone surrogate and the overflowing number, show what our own code actually does with input the specification does not require anyone to support: it defines canonical numbers over ordinary double-precision values and canonical strings without stray surrogates. We do not read those two pairs as proof of specification conformance, only as an honest record of our own behaviour on input outside its scope, and we say so in each file.
+
+Fixing a crash in someone else's checker says nothing about the rest of that checker, or about the author's other work, which we have not reviewed. One outside engineer reproducing our numbers, twice now, is real and independent, but it is one person's own code, not a working group decision and not a specification review.
+
+We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are not neutral here.`,
+      },
+      {
+        type: "cta",
+        heading: "Run it yourself",
+        text: "Clone the repository, run npm run interop-parse-boundary, then feed the number formatter a value we did not think of.",
+        links: [
+          { label: "agent-receipt-verify on GitHub", href: "https://github.com/holistis/agent-receipt-verify" },
+          { label: "The parse-boundary vectors", href: "https://github.com/holistis/agent-receipt-verify/tree/main/vectors/attempt-identity-parse-boundary" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function postPath(slug: string): string {

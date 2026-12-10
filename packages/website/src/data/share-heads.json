@@ -780,6 +780,19 @@
       "twitterDescription": "840 payment-grounded ERC-8004 feedback rows on Base as of 1 November 2026: 23 raters, 75 agents, one rater behind 52.9 percent. Recount from the public file.",
       "alternates": []
     },
+    "/notes/a-checker-we-did-not-write-had-two-crashes-and-a-silent-gap": {
+      "lang": "en",
+      "title": "A test checker we did not write had two crashes and a silent gap. An outside engineer rebuilt the fix from scratch. | tokenizen",
+      "description": "We found two crashes and a silent number bug in a third party's test checker, fixed all three, and an outside engineer reproduced the fix from scratch.",
+      "canonical": "https://tokenizen.nl/notes/a-checker-we-did-not-write-had-two-crashes-and-a-silent-gap",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/a-checker-we-did-not-write-had-two-crashes-and-a-silent-gap",
+      "ogTitle": "A test checker we did not write had two crashes and a silent gap. An outside engineer rebuilt the fix from scratch. | tokenizen",
+      "ogDescription": "We found two crashes and a silent number bug in a third party's test checker, fixed all three, and an outside engineer reproduced the fix from scratch.",
+      "twitterTitle": "A test checker we did not write had two crashes and a silent gap. An outside engineer rebuilt the fix from scratch. | tokenizen",
+      "twitterDescription": "We found two crashes and a silent number bug in a third party's test checker, fixed all three, and an outside engineer reproduced the fix from scratch.",
+      "alternates": []
+    },
     "/notes/a-signed-receipt-for-every-name": {
       "lang": "en",
       "title": "A signed receipt for every name in the battery chain | tokenizen",
