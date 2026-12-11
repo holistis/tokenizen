@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { Hero, ProofTeaser, TalkScene, WhatWeDo } from "@/components/home/home-sections";
+import { Hero, ProofTeaser, TalkScene, VerifiedFindsScene, WhatWeDo } from "@/components/home/home-sections";
 import { useLocale } from "@/i18n/context";
 import { localePath } from "@/lib/locale-paths";
 
@@ -20,7 +20,6 @@ const MOVED_ANCHORS: Record<string, string> = {
   betrouwbaarheid: "/proof",
   onbekend: "/proof#onbekend",
   beveiliging: "/security",
-  bevestigd: "/security#bevestigd",
   missie: "/about#missie",
   nagaan: "/cra-check",
 };
@@ -32,7 +31,7 @@ export function movedAnchorTarget(hash: string, locale: "en" | "nl"): string | n
   return `${localePath(locale, path)}${anchor ? `#${anchor}` : ""}`;
 }
 
-/** The homepage, one screen at a time: what we do, the numbers you can check, and who to talk to. The rest is one click away. */
+/** The homepage, one screen at a time: what we do, who checked our work and the numbers you can check, the coins of the confirmed findings, and who to talk to. The rest is one click away. */
 export function HomePage() {
   const { locale } = useLocale();
   const loc = locale === "nl" ? "nl" : "en";
@@ -47,6 +46,7 @@ export function HomePage() {
       <Hero locale={loc} />
       <WhatWeDo locale={loc} />
       <ProofTeaser locale={loc} />
+      <VerifiedFindsScene locale={loc} />
       <TalkScene locale={loc} />
     </div>
   );

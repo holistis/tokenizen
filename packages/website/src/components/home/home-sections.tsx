@@ -1,12 +1,17 @@
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaHero, Scene, Tilt, useReveal } from "@/components/home/cinema";
+import { FindingCoins } from "@/components/pages/verified-finds-block";
+import { CheckedByCount } from "@/components/proof/checked-by-count";
 import { ProofBy, ProofCheckLink, ProofFigure, ProofWhen } from "@/components/proof/proof-parts";
 import { CINEMA, CONTACT_EMAIL, HOME, OFFERS, type Locale, type Offer } from "@/data/home-copy";
 import { highlightRows, PROOF_COPY, PROOF_ROWS } from "@/data/proof-matrix";
+import { VERIFIED_FINDS_COPY } from "@/data/verified-finds";
+import { CHECKED_LIST_URL } from "@/lib/evidence";
 import { localePath } from "@/lib/locale-paths";
 
-// The homepage answers four questions in this order: what do they do, what can I do right now, can I trust them, how do I reach them.
+// The homepage answers four questions in this order: what do they do, what can I do right now, can I trust them, how do I reach them. The trust
+// part has two blocks: who checked our work and the numbers we publish, then the coins of the findings others confirmed.
 // Everything else lives one click away: the whole table of numbers on the proof page, security research on its own page, who we are on the about page.
 
 const eyebrow = "mb-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-[color:var(--glow)]";
@@ -112,7 +117,22 @@ export function ProofTeaser({ locale }: { locale: Locale }) {
           <h2 className={title}>{t.heading}</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[color:var(--soft)]">{t.intro}</p>
         </div>
-        <div className="proof-cards mt-10">
+        <div className="mt-10">
+          <CheckedByCount c={t.checked} size="medium" />
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[color:var(--soft)]">{t.checked.source}</p>
+          <p className="mt-3">
+            <a
+              href={CHECKED_LIST_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline"
+            >
+              {t.checked.listLink}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </p>
+        </div>
+        <div className="proof-cards mt-12">
           {highlightRows().map((row) => (
             <article key={row.id} className="proof-card">
               <p className="proof-number">
@@ -139,6 +159,21 @@ export function ProofTeaser({ locale }: { locale: Locale }) {
         </p>
       </div>
     </section>
+  );
+}
+
+/** The coins of the findings that others confirmed in public: the ten newest, and one last coin to the full list. Click a coin to turn it. */
+export function VerifiedFindsScene({ locale }: { locale: Locale }) {
+  const c = VERIFIED_FINDS_COPY[locale];
+  return (
+    <Scene id="bevestigd" image="kluisdeur" side="left" label={c.heading} wide>
+      <p className={eyebrow}>{c.eyebrow}</p>
+      <h2 className={title}>{c.heading}</h2>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-[color:var(--soft)]">{c.intro}</p>
+      <div className="mt-4">
+        <FindingCoins locale={locale} />
+      </div>
+    </Scene>
   );
 }
 
