@@ -136,6 +136,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* A long word with no space in it (an address, a hash, a path) breaks at the edge of its box instead of running out of the screen.
+       The page edge is clipped, so on a phone such a word was cut off and could not be read. */
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -1112,6 +1115,9 @@
 /* De tekstblokken van een subpagina: glas, om en om links en rechts, zoals op de hoofdpagina. */
 .cinema-body {
   display: grid;
+  /* One column that may be narrower than its content. With the default (auto) a wide code block stretched the column to 822 px on a
+     390 px phone, and the page edge cut the text off. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 .cinema-body > * {

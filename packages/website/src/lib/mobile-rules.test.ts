@@ -60,6 +60,19 @@ function smallLabelsAre12px(text: string): boolean {
   return blocks(text, TOUCH).some((b) => /\.proof-flag,\s*\.coin-featured-label,\s*\.coin-face--back\s*{\s*font-size:\s*0\.75rem/.test(b));
 }
 
+// The page edge of the cinema pages is clipped (overflow-x: clip), so whatever sticks out on the right is cut off and cannot be reached:
+// the page does not scroll sideways, the text is just gone. Two things made text stick out on a phone, both seen on the live site:
+// a wide code block stretched the single grid column of the text blocks to 822 px (the agents page), and a 42 character address without a
+// space ran out of its paragraph (a note page). The column may now be narrower than its content, and a long word breaks at the box edge.
+function textColumnCanShrink(text: string): boolean {
+  const b = block(text, ".cinema-body {");
+  return b !== null && /grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(b);
+}
+
+function longWordsBreak(text: string): boolean {
+  return /body\s*{[^}]*overflow-wrap:\s*break-word/.test(text);
+}
+
 function noTextUnder12px(files: Record<string, string>): string[] {
   return Object.entries(files)
     .filter(([name]) => !name.includes(".test."))
@@ -97,6 +110,20 @@ describe("the phone rules of the stylesheet", () => {
     expect(phone).toBeDefined();
     expect(phone).toMatch(/backdrop-filter:\s*none/);
     expect(phone).toMatch(/\.hero-media\s*{\s*animation:\s*none/);
+  });
+});
+
+describe("text that must not run off the screen", () => {
+  it("lets the column of the text blocks be narrower than a wide code block inside it", () => {
+    expect(textColumnCanShrink(css)).toBe(true);
+    expect(textColumnCanShrink(css.replace("grid-template-columns: minmax(0, 1fr);", "grid-template-columns: auto;"))).toBe(false);
+    expect(textColumnCanShrink(css.replace(".cinema-body {", ".cinema-body-x {"))).toBe(false);
+  });
+
+  it("breaks a long word that has no space in it at the edge of its box", () => {
+    expect(longWordsBreak(css)).toBe(true);
+    expect(longWordsBreak(css.replace("overflow-wrap: break-word;", "overflow-wrap: normal;"))).toBe(false);
+    expect(longWordsBreak(css.replace("overflow-wrap: break-word;", ""))).toBe(false);
   });
 });
 
