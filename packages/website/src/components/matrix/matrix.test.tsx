@@ -4,15 +4,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUSINESS_LINE } from "@/components/footer";
-import { HomePage, legacyAnchorTarget } from "@/components/home/home-page";
+import { HomePage, legacyAnchorTarget, movedAnchorTarget } from "@/components/home/home-page";
+import { offerHref, WhatWeDo } from "@/components/home/home-sections";
 import { chainHashes, DEMO_LINES, firstBreak } from "@/components/matrix/chain-demo";
 import { gridCells, visibleShare } from "@/components/matrix/measure-grid";
 import { SCAN_FOUND, SCAN_KNOWN } from "@/components/matrix/miss-strip";
 import { repoFromHash } from "@/components/pages/cra-check-page";
 import { AboutPage, ChecksPage, ConsultancyPage, ScanPage, SecurityPage, ToolsPage } from "@/components/pages/offer-pages";
+import { ProofPage } from "@/components/pages/proof-page";
 import { BENCHMARK_REPOSITORIES, BENCHMARK_SIGNALS } from "@/data/cra-benchmark";
 import { findPostByPath } from "@/data/blog-posts";
-import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, HOME, OFFERS } from "@/data/home-copy";
+import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, HOME, MERGED_NOTE_PATH, MERGED_PR_URL, OFFERS } from "@/data/home-copy";
+import { highlightRows, PROOF_HIGHLIGHTS } from "@/data/proof-matrix";
 import { SCORE_RUNS } from "@/data/scoreboard";
 import { LocaleProvider, type Locale } from "@/i18n/context";
 import { readableText } from "@/test-utils/readable-text";
@@ -238,110 +241,175 @@ describe("the words", () => {
   });
 });
 
+// The numbers are typed by hand: they must not be read back from the data file. Rows 0, 3 and 6 of the table are the three on the homepage.
+const MATRIX = [
+  {
+    locale: "en" as const,
+    heading: "What we measured, and how you can check it",
+    numbers: ["7 audits", "3 of 3", "2 of 2", "109", "0 of 600", "1 payment", "97 of 105"],
+    dates: ["Measured 2 Nov 2026", "Measured 17 Oct 2026", "Measured 18 Nov 2026", "Measured 28 Oct 2026", "Measured 15 Oct 2026", "Measured 23 Oct 2026", "Measured 25 Oct 2026"],
+    chips: ["Our own measurement", "Checked by someone outside our team", "On-chain", "A limit we publish", "Test network", "Our own test"],
+    columns: ["Number", "What it says", "Checked by", "Measured", "Check"],
+    check: "Check it yourself",
+    stale: "Older than 60 days: due for a new measurement",
+    all: "All 7 numbers, with their sources",
+    proofHref: "/proof",
+  },
+  {
+    locale: "nl" as const,
+    heading: "Wat we maten, en hoe je het zelf nagaat",
+    numbers: ["7 audits", "3 van 3", "2 van 2", "109", "0 van 600", "1 betaling", "97 van 105"],
+    dates: ["Gemeten 2 nov 2026", "Gemeten 17 okt 2026", "Gemeten 18 nov 2026", "Gemeten 28 okt 2026", "Gemeten 15 okt 2026", "Gemeten 23 okt 2026", "Gemeten 25 okt 2026"],
+    chips: ["Eigen meting", "Nagekeken door iemand buiten ons team", "Op de keten", "Een grens die we zelf publiceren", "Testnetwerk", "Eigen test"],
+    columns: ["Getal", "Wat het zegt", "Nagekeken door", "Gemeten", "Check"],
+    check: "Ga het zelf na",
+    stale: "Ouder dan 60 dagen: tijd voor een nieuwe meting",
+    all: "Alle 7 getallen, met hun bronnen",
+    proofHref: "/nl/proof",
+  },
+];
+const ON_HOME = [0, 3, 6];
+
+// The homepage answers four questions: what do they do, what can I do right now, can I trust them, how do I reach them. It stays short. The check
+// below counts the blocks and the characters, and a planted extra block or wall of text must fail it: a check that cannot fail would say nothing.
+const MAX_HOME_BLOCKS = 4;
+const MAX_HOME_CHARACTERS = 3000; // measured on 11 December 2026: 2,100 in English, 2,300 in Dutch
+
+function homeStaysShort(html: string): boolean {
+  const blocks = html.match(/<section/g)?.length ?? 0;
+  return blocks <= MAX_HOME_BLOCKS && readableText(html).length <= MAX_HOME_CHARACTERS;
+}
+
 describe("the homepage", () => {
-  it.each(["en", "nl"] as const)("renders in %s with one h1, the seven offers and the reliability section", (locale) => {
+  it.each(["en", "nl"] as const)("renders in %s with one h1 and the four blocks in order: introduction, what we do, the numbers, the conversation", (locale) => {
     const html = page(locale, <HomePage />);
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html.match(/id="aanbod-/g)).toHaveLength(7);
     expect(html).toContain(HOME[locale].hero.h1a);
-    expect(html).toContain(ADVISORY_URL);
-    for (const pillar of CINEMA[locale].pillars) {
-      expect(html, pillar.id).toContain(pillar.title);
-      for (const point of pillar.points) expect(html, point).toContain(point.replace(/'/g, "&#x27;"));
-      if (pillar.source) {
-        expect(html, pillar.id).toContain(`href="${pillar.source.href}"`);
-        expect(html, pillar.id).toContain(pillar.source.label);
-        expect(findPostByPath(pillar.source.href.replace(/^\/nl/, "")), pillar.source.href).toBeDefined();
-      }
-    }
-    expect(CINEMA[locale].pillars.filter((p) => p.source).length, "the reliability pillar links the ERC-3643 note").toBe(1);
-    expect(html).not.toContain('action="/en/cra-check"');
-    expect(html).not.toMatch(LONG_DASH);
-  });
-
-  // The visitor asked for: reliability, technique, what is unique, mission and vision, all on the homepage, each with its own picture.
-  it("shows the pillars, security, mission and vision in order, between the offers and the conversation", () => {
-    const html = page("en", <HomePage />);
-    const at = ["top", "aanbod", "bewijs", "betrouwbaarheid", "beveiliging", "missie", "nagaan", "onbekend", "praat"].map((id) => html.indexOf(`id="${id}"`));
+    const at = ["top", "aanbod", "bewijs", "praat"].map((id) => html.indexOf(`id="${id}"`));
     expect(at.every((i) => i > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect(html).toContain(CINEMA.en.mission.mission.title);
-    expect(html).toContain(CINEMA.en.mission.vision.title);
+    expect(html).not.toMatch(LONG_DASH);
+    expect(html).not.toContain("**");
   });
 
-  // The block that replaced the conversation card. The words below are typed by hand on purpose: they must not be read back from the copy file.
-  const WORK_WITH_US = [
-    {
-      locale: "en" as const,
-      title: "Work with us",
-      button: "Contact us",
-      reply: "We reply within two working days with a scoped proposal and a fixed price.",
-      steps: ["Receipt check.", "Failure review.", "Repository check.", "Implementation check."],
-    },
-    {
-      locale: "nl" as const,
-      title: "Werk met ons",
-      button: "Neem contact op",
-      reply: "Binnen twee werkdagen krijg je een afgebakend voorstel met een vaste prijs.",
-      steps: ["Bonnetjescontrole.", "Foutenonderzoek.", "Repositorycontrole.", "Implementatiecontrole."],
-    },
+  it("stays short, and the check that says so fails on a planted extra block and on a planted wall of text", () => {
+    for (const locale of ["en", "nl"] as const) expect(homeStaysShort(page(locale, <HomePage />)), locale).toBe(true);
+    const html = page("en", <HomePage />);
+    expect(homeStaysShort(`${html}<section>one more block</section>`)).toBe(false);
+    expect(homeStaysShort(html.replace("</section>", `<p>${"word ".repeat(900)}</p></section>`))).toBe(false);
+  });
+
+  // The words below are typed by hand on purpose: they must not be read back from the copy file.
+  const HERO = [
+    { locale: "en" as const, primary: "Check your repository, free", secondary: "Talk to us", primaryHref: "/cra-check" },
+    { locale: "nl" as const, primary: "Check jouw repository, gratis", secondary: "Praat met ons", primaryHref: "/nl/cra-check" },
   ];
 
-  it.each(WORK_WITH_US)("replaces the conversation card with the work-with-us block in $locale", ({ locale, title, button, reply, steps }) => {
+  it.each(HERO)("offers the free check first and the conversation second in the introduction, in $locale", ({ locale, primary, secondary, primaryHref }) => {
     const html = page(locale, <HomePage />);
-    for (const text of [title, button, reply, ...steps]) expect(html, text).toContain(text);
-    expect(html).toContain(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(title)}`);
-    expect(html.match(/id="aanbod-talk"/g)).toHaveLength(1);
-    // The old card's price line is gone; the Security research card keeps its own sentence.
-    expect(html.match(/No fixed offer yet|Nog geen vast aanbod/g)).toHaveLength(1);
-    // No price in the block. The three pages that others wrote about our work carry numbers of their own (cases, pull requests, a date), so for
-    // them only the words for money are barred; every other part of the block stays free of any digit.
-    const { others, othersLead, othersOpen, othersNote, ...ownText } = CINEMA[locale].workWithUs;
-    expect(JSON.stringify(ownText)).not.toMatch(/\d|€|\beuro\b|dollar/i);
-    expect(JSON.stringify([others, othersLead, othersOpen, othersNote])).not.toMatch(/€|\beuro\b|dollar|\bprice\b|\bprijs\b/i);
-    expect(others).toHaveLength(3);
-    expect(CINEMA[locale].workWithUs.steps).toHaveLength(4);
+    const intro = html.slice(html.indexOf('id="top"'), html.indexOf('id="aanbod"'));
+    expect(readableText(intro)).toContain(primary);
+    expect(readableText(intro)).toContain(secondary);
+    expect(intro).toContain(`href="${primaryHref}"`);
+    expect(intro).toContain('href="#praat"');
+    expect(intro.indexOf(primary)).toBeLessThan(intro.indexOf(secondary));
   });
 
-  // The proof matrix replaced the five tiles of the hero. The words below are typed by hand: they must not be read back from the data file.
-  const MATRIX = [
-    {
-      locale: "en" as const,
-      heading: "What we measured, and how you can check it",
-      numbers: ["7 audits", "3 of 3", "2 of 2", "109", "0 of 600", "1 payment", "97 of 105"],
-      dates: ["Measured 2 Nov 2026", "Measured 17 Oct 2026", "Measured 18 Nov 2026", "Measured 28 Oct 2026", "Measured 15 Oct 2026", "Measured 23 Oct 2026", "Measured 25 Oct 2026"],
-      chips: ["Our own measurement", "Checked by someone outside our team", "On-chain", "A limit we publish", "Test network", "Our own test"],
-      columns: ["Number", "What it says", "Checked by", "Measured", "Check"],
-      check: "Check it yourself",
-      stale: "Older than 60 days: due for a new measurement",
-    },
-    {
-      locale: "nl" as const,
-      heading: "Wat we maten, en hoe je het zelf nagaat",
-      numbers: ["7 audits", "3 van 3", "2 van 2", "109", "0 van 600", "1 betaling", "97 van 105"],
-      dates: ["Gemeten 2 nov 2026", "Gemeten 17 okt 2026", "Gemeten 18 nov 2026", "Gemeten 28 okt 2026", "Gemeten 15 okt 2026", "Gemeten 23 okt 2026", "Gemeten 25 okt 2026"],
-      chips: ["Eigen meting", "Nagekeken door iemand buiten ons team", "Op de keten", "Een grens die we zelf publiceren", "Testnetwerk", "Eigen test"],
-      columns: ["Getal", "Wat het zegt", "Nagekeken door", "Gemeten", "Check"],
-      check: "Ga het zelf na",
-      stale: "Ouder dan 60 dagen: tijd voor een nieuwe meting",
-    },
-  ];
+  it.each(["en", "nl"] as const)("shows three things we do, each offer in exactly one of them and one click from the homepage, in %s", (locale) => {
+    const html = page(locale, <HomePage />);
+    const groups = CINEMA[locale].whatWeDo.groups;
+    expect(groups).toHaveLength(3);
+    for (const g of groups) expect(html, g.id).toContain(`id="aanbod-${g.id}"`);
+    expect(groups.flatMap((g) => g.items).sort()).toEqual(OFFERS[locale].map((o) => o.id).sort());
+    for (const offer of OFFERS[locale]) {
+      const href = offerHref(offer, locale);
+      expect(html, offer.id).toContain(`href="${href}"`);
+      expect(html, offer.id).toContain(CINEMA[locale].tilePrice[offer.id]);
+      const path = href.replace(/^\/nl(?=\/)/, "");
+      if (path.startsWith("/notes/")) expect(findPostByPath(path), path).toBeDefined();
+      else expect(sitemap, path).toContain(`<loc>https://tokenizen.nl${path}</loc>`);
+    }
+  });
+
+  it("names the group of an offer that does not exist as an error, not as a silent gap", () => {
+    expect(() => page("en", <WhatWeDo locale="en" />)).not.toThrow();
+    const groups = CINEMA.en.whatWeDo.groups;
+    const real = groups[0].items;
+    groups[0].items = ["nope" as never];
+    try {
+      expect(() => page("en", <WhatWeDo locale="en" />)).toThrow(/does not exist/);
+    } finally {
+      groups[0].items = real;
+    }
+  });
+
 
   afterEach(() => vi.useRealTimers());
 
-  it.each(MATRIX)("shows the proof matrix as a table with a caption, headers, seven rows and a check link in $locale", (m) => {
+  it.each(MATRIX)("shows three of the numbers as cards, each with its date, who checked it and a link to run it again, and no table, in $locale", (m) => {
     const html = page(m.locale, <HomePage />);
     const text = readableText(html);
-    expect(html.match(/<table/g)).toHaveLength(1);
-    expect(html).toMatch(/<caption[^>]*>/);
-    expect(html.match(/scope="col"/g)).toHaveLength(5);
-    expect(html.match(/scope="row"/g)).toHaveLength(7);
-    expect(html.match(/class="proof-row"/g)).toHaveLength(7);
-    for (const piece of [m.heading, ...m.numbers, ...m.dates, ...m.chips, ...m.columns]) expect(text, piece).toContain(piece);
+    expect(html).not.toContain("<table");
+    expect(html.match(/class="proof-card"/g)).toHaveLength(3);
+    for (const i of ON_HOME) {
+      expect(text, m.numbers[i]).toContain(m.numbers[i]);
+      expect(text, m.dates[i]).toContain(m.dates[i]);
+    }
+    for (const i of [1, 2, 4, 5]) expect(text, m.numbers[i]).not.toContain(m.numbers[i]);
+    expect(text).toContain(m.chips[1]);
+    expect(text).toContain(m.chips[0]);
+    expect(text).toContain(m.chips[3]);
     const links = [...html.matchAll(/<a [^>]*class="proof-link"[^>]*>([\s\S]*?)<\/a>/g)].map((x) => readableText(x[1], { gap: "" }).trim());
-    expect(links).toEqual(Array(7).fill(m.check));
-    // The days since the measurement are worked out by the page: a number, not a word.
-    expect(html.match(/\(\d+ (days|dagen) (ago|geleden)\)/g)).toHaveLength(7);
+    expect(links).toEqual(Array(3).fill(m.check));
+    expect(html.match(/\(\d+ (days|dagen) (ago|geleden)\)/g)).toHaveLength(3);
+    expect(text).toContain(m.all);
+    expect(html).toContain(`href="${m.proofHref}"`);
+  });
+
+  it.each(MATRIX)("says on the homepage too which of the three numbers are old, and only those, in $locale", (m) => {
+    // 10 January 2027: the three numbers are 69, 74 and 77 days old, all past their limit of 60. On 18 November 2026 none of them is.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-10T09:00:00Z"));
+    expect(page(m.locale, <HomePage />).match(new RegExp(m.stale, "g"))).toHaveLength(3);
+    vi.setSystemTime(new Date("2026-11-18T09:00:00Z"));
+    expect(page(m.locale, <HomePage />)).not.toContain(m.stale);
+  });
+
+  it("takes the three numbers from the rows of the table, and an id that is not a row is an error", () => {
+    expect(highlightRows().map((r) => r.id)).toEqual(PROOF_HIGHLIGHTS.slice());
+    expect(highlightRows(["recount", "payment"]).map((r) => r.id)).toEqual(["recount", "payment"]);
+    expect(() => highlightRows(["recount", "no-such-row"])).toThrow(/not a row/);
+  });
+
+  // The words below are typed by hand on purpose: they must not be read back from the copy file.
+  const PEOPLE_ON_HOME = [
+    {
+      locale: "en" as const,
+      names: ["Abdellah Ouadoudi", "Ahmed Ouadoudi"],
+      roles: ["Founder and director", "Co-director, management"],
+      alts: ["Portrait of Abdellah Ouadoudi", "Portrait of Ahmed Ouadoudi"],
+      button: "Write to us",
+      subject: "A conversation",
+    },
+    {
+      locale: "nl" as const,
+      names: ["Abdellah Ouadoudi", "Ahmed Ouadoudi"],
+      roles: ["Oprichter en directeur", "Co-directeur, management"],
+      alts: ["Portret van Abdellah Ouadoudi", "Portret van Ahmed Ouadoudi"],
+      button: "Schrijf ons",
+      subject: "Een gesprek",
+    },
+  ];
+
+  it.each(PEOPLE_ON_HOME)("shows the two people with their photographs, their roles and a way to write to us, in $locale", ({ locale, names, roles, alts, button, subject }) => {
+    const html = page(locale, <HomePage />);
+    const text = readableText(html);
+    for (const piece of [...names, ...roles, button]) expect(text, piece).toContain(piece);
+    for (const alt of alts) expect(html, alt).toContain(`alt="${alt}"`);
+    expect(html).toContain('src="/media/site/people/abdellah-ouadoudi.webp"');
+    expect(html).toContain('src="/media/site/people/ahmed-ouadoudi.webp"');
+    expect(html).toContain(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`);
+    expect(html).toContain(`href="${locale === "nl" ? "/nl" : ""}/about"`);
   });
 
   // The hero heading is one heading in one serif, in the colour of the page text: no gradient, no capitals, no second typeface. Its sizes live in the stylesheet.
@@ -371,47 +439,46 @@ describe("the homepage", () => {
     for (const banned of ["gradient", "text-transform", "font-family", "font-weight", "letter-spacing", "color", "background"]) expect(own, banned).not.toContain(banned);
   });
 
-  it("puts the proof matrix between the seven offers and the reliability section, and keeps the five tiles out of the hero", () => {
-    for (const locale of ["en", "nl"] as const) {
-      const html = page(locale, <HomePage />);
-      expect(html.indexOf('id="aanbod-talk"'), locale).toBeLessThan(html.indexOf('id="bewijs"'));
-      expect(html.indexOf('id="bewijs"'), locale).toBeLessThan(html.indexOf('id="betrouwbaarheid"'));
-      expect(html, locale).not.toContain("chip-glass");
-      expect("chips" in HOME[locale].hero, locale).toBe(false);
-    }
+  // The three cards of the homepage must look like a row of the table on a phone, and the rules that only belong to the table must stay with the table.
+  function tableRulesStayWithTable(text: string): boolean {
+    // The last rule is the one that let the link run 6 px over the edge of a card from 1180 px: a link that may not wrap needs the room of a table cell.
+    const scoped = [".proof-table .proof-measured-word {", ".proof-table .proof-check {", ".proof-table .proof-by {", ".proof-table .proof-by > * {", ".proof-table .proof-link {"].every((r) => text.includes(r));
+    const leaked = /\n  \.proof-by \{\n    display: table-cell;|\n  \.proof-check \{\n    max-width: none;|\n  \.proof-measured-word \{\n    display: none;|\n  \.proof-link \{\n    white-space: nowrap;/.test(text);
+    return scoped && !leaked;
+  }
+
+  // Measured on the live site: from 960 to 1180 px the big figures ("0 of 600", "97 of 105") ran 20 to 29 px over their column into the text beside
+  // them. The figures of the table now scale with the width of the panel they sit in, and the first column has room for the widest one.
+  function figuresScaleWithTheirPanel(text: string): boolean {
+    const scales = /\.proof-table \.proof-number\s*\{\s*font-size:\s*clamp\([^;]*cqw[^;]*\)/.test(text);
+    const panel = /\.proof-panel\s*\{[^}]*container-type:\s*inline-size/.test(text);
+    const firstColumn = /\.proof-head th:nth-child\(1\)\s*\{\s*width:\s*(\d+)%/.exec(text)?.[1];
+    return scales && panel && Number(firstColumn) >= 20;
+  }
+
+  it("scales the figures of the table with their panel so a wide figure never runs into the text beside it", () => {
+    expect(figuresScaleWithTheirPanel(css)).toBe(true);
+    expect(figuresScaleWithTheirPanel(css.replace(/\.proof-table \.proof-number\s*\{\s*font-size:\s*clamp\([^;]*\);/, ".proof-table .proof-number {\n    font-size: 3.6rem;"))).toBe(false);
+    expect(figuresScaleWithTheirPanel(css.replace("container-type: inline-size;\n    border-radius: 1.25rem;", "border-radius: 1.25rem;"))).toBe(false);
+    expect(figuresScaleWithTheirPanel(css.replace(/(\.proof-head th:nth-child\(1\)\s*\{\s*width:\s*)20%/, "$116%"))).toBe(false);
   });
 
-  it.each(MATRIX)("says which rows are older than their limit, and only those, in $locale", (m) => {
-    // 20 December 2026: the sample (15 Oct) is 66 days old and the second checker (17 Oct) 64; the others are 48 to 58.
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-20T09:00:00Z"));
-    const html = page(m.locale, <HomePage />);
-    expect(html.match(new RegExp(m.stale, "g"))).toHaveLength(2);
-    expect(html).toContain(m.locale === "en" ? "(66 days ago)" : "(66 dagen geleden)");
-    expect(html).toContain(m.locale === "en" ? "(48 days ago)" : "(48 dagen geleden)");
-    // Today, nothing is old yet.
-    vi.setSystemTime(new Date("2026-11-18T09:00:00Z"));
-    expect(page(m.locale, <HomePage />)).not.toContain(m.stale);
-    expect(page(m.locale, <HomePage />)).toContain(m.locale === "en" ? "(21 days ago)" : "(21 dagen geleden)");
-  });
-
-  // Who we are belongs on the About page. The homepage does not name the owners and shows no portrait.
-  it("does not name the two owners or show their portraits", () => {
-    for (const locale of ["en", "nl"] as const) {
-      const html = page(locale, <HomePage />);
-      expect(html, locale).not.toContain("Ouadoudi");
-      expect(html, locale).not.toContain("Abdellah");
-      expect(html, locale).not.toContain("Ahmed");
-      expect(html, locale).not.toContain("twee broers");
-      expect(html, locale).not.toContain("two brothers");
-    }
-    expect(page("en", <AboutPage />)).toContain("Ouadoudi");
+  it("keeps the table rules for the table and gives the cards of the homepage their own", () => {
+    expect(css).toMatch(/\.proof-row,\s*\.proof-card\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/\.proof-cards\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/@media \(min-width: 960px\)\s*\{\s*\.proof-cards\s*\{[^}]*repeat\(3/);
+    expect(tableRulesStayWithTable(css)).toBe(true);
+    expect(tableRulesStayWithTable(css.replace(".proof-table .proof-by {", ".proof-by {"))).toBe(false);
+    expect(tableRulesStayWithTable(css.replace(".proof-table .proof-check {", ".proof-check {"))).toBe(false);
+    expect(tableRulesStayWithTable(css.replace(".proof-table .proof-measured-word {", ".proof-measured-word {"))).toBe(false);
+    expect(tableRulesStayWithTable(css.replace(".proof-table .proof-link {", ".proof-link {"))).toBe(false);
+    expect(css.replace(".proof-row,\n.proof-card {", ".proof-row {")).not.toMatch(/\.proof-row,\s*\.proof-card\s*\{/);
   });
 
   it("uses only the pictures that exist, with a size, an empty alt, and the first one loaded at once", () => {
     const html = page("en", <HomePage />);
-    const imgs = html.match(/<img [^>]*>/g) ?? [];
-    expect(imgs.length).toBeGreaterThanOrEqual(6);
+    const imgs = (html.match(/<img [^>]*>/g) ?? []).filter((tag) => !tag.includes("/media/site/people/"));
+    expect(imgs.length).toBeGreaterThanOrEqual(2);
     imgs.forEach((tag, i) => {
       expect(tag).toContain('alt=""');
       expect(tag).toContain('width="1376"');
@@ -423,6 +490,9 @@ describe("the homepage", () => {
       expect(file, tag).toBeTruthy();
       expect(existsSync(fileURLToPath(new URL(`../../../public/media/site/${file}`, import.meta.url))), `${file} exists`).toBe(true);
     });
+    for (const photo of ["abdellah-ouadoudi", "ahmed-ouadoudi"]) {
+      expect(existsSync(fileURLToPath(new URL(`../../../public/media/site/people/${photo}.webp`, import.meta.url))), photo).toBe(true);
+    }
   });
 
   it("says that the pictures are illustrations made with AI, in both languages", () => {
@@ -433,6 +503,97 @@ describe("the homepage", () => {
   it("keeps the moving parts behind the reduced-motion setting", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.hero-media[\s\S]*animation: none/);
     expect(css).toMatch(/prefers-reduced-motion: no-preference\)[\s\S]*\.tilt/);
+  });
+});
+
+// What left the homepage must still be on the site. The words below are typed by hand: they must not be read back from the copy file.
+describe("the proof page, and the pages that took over what left the homepage", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each(MATRIX)("shows the whole proof matrix as a table with a caption, headers, seven rows and a check link in $locale", (m) => {
+    const html = page(m.locale, <ProofPage />);
+    const text = readableText(html);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html.match(/<table/g)).toHaveLength(1);
+    expect(html).toMatch(/<caption[^>]*>/);
+    expect(html.match(/scope="col"/g)).toHaveLength(5);
+    expect(html.match(/scope="row"/g)).toHaveLength(7);
+    expect(html.match(/class="proof-row"/g)).toHaveLength(7);
+    for (const piece of [m.heading, ...m.numbers, ...m.dates, ...m.chips, ...m.columns]) expect(text, piece).toContain(piece);
+    const links = [...html.matchAll(/<a [^>]*class="proof-link"[^>]*>([\s\S]*?)<\/a>/g)].map((x) => readableText(x[1], { gap: "" }).trim());
+    expect(links).toEqual(Array(7).fill(m.check));
+    // The days since the measurement are worked out by the page: a number, not a word.
+    expect(html.match(/\(\d+ (days|dagen) (ago|geleden)\)/g)).toHaveLength(7);
+    expect(html).not.toMatch(LONG_DASH);
+  });
+
+  it.each(MATRIX)("says which rows are older than their limit, and only those, in $locale", (m) => {
+    // 20 December 2026: the sample (15 Oct) is 66 days old and the second checker (17 Oct) 64; the others are 48 to 58.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-20T09:00:00Z"));
+    const html = page(m.locale, <ProofPage />);
+    expect(html.match(new RegExp(m.stale, "g"))).toHaveLength(2);
+    expect(html).toContain(m.locale === "en" ? "(66 days ago)" : "(66 dagen geleden)");
+    expect(html).toContain(m.locale === "en" ? "(48 days ago)" : "(48 dagen geleden)");
+    // On 18 November nothing is old yet.
+    vi.setSystemTime(new Date("2026-11-18T09:00:00Z"));
+    expect(page(m.locale, <ProofPage />)).not.toContain(m.stale);
+    expect(page(m.locale, <ProofPage />)).toContain(m.locale === "en" ? "(21 days ago)" : "(21 dagen geleden)");
+  });
+
+  it.each(["en", "nl"] as const)("holds the misses, how a number is made checkable and what others wrote, in %s", (locale) => {
+    const html = page(locale, <ProofPage />);
+    const text = readableText(html);
+    expect(html).toContain('id="onbekend"');
+    for (const piece of [HOME[locale].unknowns.heading, HOME[locale].unknowns.scan, HOME[locale].unknowns.pinned, HOME[locale].unknowns.warnings]) expect(text, piece).toContain(piece);
+    for (const pillar of CINEMA[locale].pillars) {
+      expect(text, pillar.id).toContain(pillar.title);
+      for (const point of pillar.points) expect(text, point).toContain(point);
+      if (pillar.source) {
+        expect(html, pillar.id).toContain(`href="${pillar.source.href}"`);
+        expect(findPostByPath(pillar.source.href.replace(/^\/nl/, "")), pillar.source.href).toBeDefined();
+      }
+    }
+    expect(CINEMA[locale].pillars.filter((p) => p.source).length, "the reliability pillar links the ERC-3643 note").toBe(1);
+    expect(text).toContain(CINEMA[locale].others.lead);
+  });
+
+  it.each(["en", "nl"] as const)("holds the coins of the confirmed findings on the security page and mission and vision on the about page, in %s", (locale) => {
+    const security = page(locale, <SecurityPage />);
+    expect(security).toContain('id="bevestigd"');
+    expect(security).toContain("coin");
+    expect(security).toContain(ADVISORY_URL);
+    const about = page(locale, <AboutPage />);
+    expect(about).toContain('id="missie"');
+    expect(readableText(about)).toContain(CINEMA[locale].mission.mission.title);
+    expect(readableText(about)).toContain(CINEMA[locale].mission.vision.title);
+  });
+
+  it.each(["en", "nl"] as const)("keeps the merged pull request on the proof page with its caveat and a link to the original and to the note, in %s", (locale) => {
+    const html = page(locale, <ProofPage />);
+    const text = readableText(html);
+    // typed by hand: the sentence that used to sit in the introduction of the homepage, now with the limit that the note names
+    expect(text).toMatch(locale === "nl" ? /20 van de 68 gevallen naar 4/ : /20 of 68 cases to 4/);
+    expect(text).toMatch(locale === "nl" ? /alleen de functie die sleutels verbergt/ : /only the function that hides keys/);
+    expect(text).toMatch(locale === "nl" ? /AWS-sleutel van 40 tekens/ : /40-character AWS key/);
+    expect(html).toContain('href="https://github.com/tigerless-labs/autoharness/pull/278"');
+    expect(html).toContain(`href="${locale === "nl" ? "/nl" : ""}/notes/check-pay-prove"`);
+    // the homepage no longer carries it
+    expect(readableText(page(locale, <HomePage />))).not.toMatch(/20 (of|van de) 68/);
+    // the address is the one the note links, so the two cannot drift apart
+    expect(blogPosts).toContain(MERGED_PR_URL);
+    expect(MERGED_PR_URL).toBe("https://github.com/tigerless-labs/autoharness/pull/278");
+    expect(findPostByPath(MERGED_NOTE_PATH)).toBeDefined();
+  });
+
+  it("sends an old link to a block that moved to the page that holds it now, and leaves the other anchors alone", () => {
+    expect(movedAnchorTarget("#beveiliging", "en")).toBe("/security");
+    expect(movedAnchorTarget("#bevestigd", "nl")).toBe("/nl/security#bevestigd");
+    expect(movedAnchorTarget("#missie", "en")).toBe("/about#missie");
+    expect(movedAnchorTarget("#onbekend", "nl")).toBe("/nl/proof#onbekend");
+    expect(movedAnchorTarget("#betrouwbaarheid", "en")).toBe("/proof");
+    expect(movedAnchorTarget("#nagaan", "en")).toBe("/cra-check");
+    for (const hash of ["", "#", "#top", "#aanbod", "#bewijs", "#praat", "#unknown", "#repo=a/b"]) expect(movedAnchorTarget(hash, "en"), hash).toBeNull();
   });
 });
 
@@ -465,6 +626,7 @@ describe("the offer pages", () => {
     ["tools", ToolsPage],
     ["consultancy", ConsultancyPage],
     ["about", AboutPage],
+    ["proof", ProofPage],
   ];
 
   it.each(pages)("%s renders with one h1 and without long dashes", (_name, Page) => {
@@ -492,7 +654,7 @@ describe("the offer pages", () => {
   });
 
   it("lists every new page in the sitemap and in llms.txt", () => {
-    for (const slug of ["checks", "security", "scan", "tools", "consultancy", "about"]) {
+    for (const slug of ["checks", "security", "scan", "tools", "consultancy", "about", "proof"]) {
       expect(sitemap, slug).toContain(`<loc>https://tokenizen.nl/${slug}</loc>`);
       expect(sitemap, `${slug} in Dutch`).toContain(`<loc>https://tokenizen.nl/nl/${slug}</loc>`);
       expect(llms, slug).toContain(`https://tokenizen.nl/${slug}`);
@@ -518,13 +680,14 @@ describe("the Dutch site", () => {
   const internalHrefs = (html: string) => [...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
 
   const dutch: Array<[string, () => JSX.Element, string[], string[]]> = [
-    ["home", HomePage, ["Wat wij doen.", "Betrouwbaarheid", "Missie en visie"], ["What we do.", "Reliability", "Mission and vision"]],
+    ["home", HomePage, ["Wat wij doen.", "Getallen die je kunt nagaan.", "Praat met ons"], ["What we do.", "Numbers you can check.", "Talk to us"]],
+    ["proof", ProofPage, ["Onze getallen, en hoe je ze nagaat", "Wat we niet weten, en waar we misten", "Wat anderen over ons werk schreven"], ["Our numbers, and how to check them", "What we do not know", "What others wrote about our work"]],
     ["checks", ChecksPage, ["De drie checks", "Wat we maten", "Wat ze niet zijn"], ["The three checks", "What we measured", "What they are not"]],
     ["security", SecurityPage, ["Wat we doen", "Het hele dossier", "Schrijf ons"], ["What we do", "The whole record", "Write to us"]],
     ["scan", ScanPage, ["Wat je krijgt", "Zo ga je het na", "Open het scorebord"], ["What you get", "How you check it", "Open the scoreboard"]],
     ["tools", ToolsPage, ["Het gereedschap", "Op npm", "Geen score, geen oordeel"], ["The tools", "On npm", "No score, no verdict"]],
     ["consultancy", ConsultancyPage, ["Praat met ons", "Schrijf ons", "Zo ga je het na"], ["Talk to us", "Write to us", "How you check it"]],
-    ["about", AboutPage, ["Twee broers, één bedrijf", "Oprichter en directeur", "Voorwaarden"], ["Two brothers, one company", "Founder and director", "Terms:"]],
+    ["about", AboutPage, ["Twee broers, één bedrijf", "Oprichter en directeur", "Missie en visie", "Voorwaarden"], ["Two brothers, one company", "Founder and director", "Mission and vision", "Terms:"]],
   ];
 
   it.each(dutch)("%s speaks Dutch: Dutch headings, no English ones left, one h1, no long dashes", (_name, Page, inDutch, notInDutch) => {

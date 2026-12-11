@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
-import { CheckScene, Hero, MissionScene, OfferTiles, PillarScene, ProofMatrix, SecurityScene, TalkScene, Unknowns, VerifiedFindsScene } from "@/components/home/home-sections";
-import { CINEMA } from "@/data/home-copy";
+import { Hero, ProofTeaser, TalkScene, WhatWeDo } from "@/components/home/home-sections";
 import { useLocale } from "@/i18n/context";
 import { localePath } from "@/lib/locale-paths";
 
@@ -15,32 +14,39 @@ export function legacyAnchorTarget(hash: string, locale: "en" | "nl"): string | 
   return `${localePath(locale, "/tools")}#${id}`;
 }
 
-// The photograph behind the reliability section.
-const PILLAR_STAGE = [{ image: "kluis", side: "left" }] as const;
+// The sections that used to sit on the homepage and now have a page of their own. An old link to one of these anchors lands on the page that holds
+// the content now (with the anchor where the new page has one).
+const MOVED_ANCHORS: Record<string, string> = {
+  betrouwbaarheid: "/proof",
+  onbekend: "/proof#onbekend",
+  beveiliging: "/security",
+  bevestigd: "/security#bevestigd",
+  missie: "/about#missie",
+  nagaan: "/cra-check",
+};
 
-/** The homepage, one screen at a time: what we do, why you can check it, security, mission and vision, the free check, the misses, a conversation. */
+export function movedAnchorTarget(hash: string, locale: "en" | "nl"): string | null {
+  const target = MOVED_ANCHORS[hash.replace(/^#/, "")];
+  if (!target) return null;
+  const [path, anchor] = target.split("#");
+  return `${localePath(locale, path)}${anchor ? `#${anchor}` : ""}`;
+}
+
+/** The homepage, one screen at a time: what we do, the numbers you can check, and who to talk to. The rest is one click away. */
 export function HomePage() {
   const { locale } = useLocale();
   const loc = locale === "nl" ? "nl" : "en";
 
   useEffect(() => {
-    const target = legacyAnchorTarget(window.location.hash, loc);
+    const target = legacyAnchorTarget(window.location.hash, loc) ?? movedAnchorTarget(window.location.hash, loc);
     if (target) window.location.replace(target);
   }, [loc]);
 
   return (
     <div className="cinema">
       <Hero locale={loc} />
-      <OfferTiles locale={loc} />
-      <ProofMatrix locale={loc} />
-      {CINEMA[loc].pillars.map((pillar, i) => (
-        <PillarScene key={pillar.id} pillar={pillar} image={PILLAR_STAGE[i].image} side={PILLAR_STAGE[i].side} />
-      ))}
-      <SecurityScene locale={loc} />
-      <VerifiedFindsScene locale={loc} />
-      <MissionScene locale={loc} />
-      <CheckScene locale={loc} />
-      <Unknowns locale={loc} />
+      <WhatWeDo locale={loc} />
+      <ProofTeaser locale={loc} />
       <TalkScene locale={loc} />
     </div>
   );
