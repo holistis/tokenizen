@@ -12,6 +12,7 @@
 - [Deep scan](https://tokenizen.nl/deep-scan): name a public GitHub repository, see the price before you pay (0.02 euro per line of Solidity, minimum 2 euro, VAT included), pay by card or iDEAL, and get a report of hypotheses to check by hand; a full refund if the scan fails or finds nothing. Not an audit. Terms: https://tokenizen.nl/deep-scan-terms
 - [For AI agents](https://tokenizen.nl/agents): the two MCP endpoints you can call today (a free read-only check of eight security signals in a public GitHub repository, and a paid ownership check at 0.001 dollar per call over x402), one example call, and the two packages in the official MCP registry
 - [Talk to Ahmed](https://tokenizen.nl/consultancy): a conversation about security, the EU Cyber Resilience Act or payments between agents
+- [Work with us](https://tokenizen.nl/work-with-us): what we do, what we are working on, how we keep ourselves honest, and a live count of the engineers who checked our work, with a link to every one
 - [Two brothers, one company](https://tokenizen.nl/about): Abdellah Ouadoudi does the technical work and the measuring, Ahmed Ouadoudi does the consultancy and communication
 
 The site is in English, and every page also exists in Dutch under /nl. Source, package documentation and the specification are in a mix of Dutch and English. This file is English so agents can read it without translation.

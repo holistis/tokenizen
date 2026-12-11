@@ -341,6 +341,7 @@ export interface CinemaCopy {
     othersOpen: string;
     othersNote: string;
     closing: string;
+    more: string;
     button: string;
     subject: string;
   };
@@ -427,7 +428,8 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       ],
       othersOpen: "Open the original",
       othersNote: "Facts from their own pages, not recommendations. Each link opens without a login. We checked all three on 21 November 2026.",
-      closing: "Tell us where you stand. We reply within two working days with a scoped proposal and a fixed price. No paying customers yet, we say so, and we show our work.",
+      closing: "Tell us where you stand. We reply within two working days with a scoped proposal and a fixed price. We show our work.",
+      more: "How we work, and the engineers who checked it",
       button: "Contact us",
       subject: "Work with us",
     },
@@ -511,7 +513,8 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       ],
       othersOpen: "Open het origineel",
       othersNote: "Feiten uit hun eigen pagina's, geen aanbevelingen. Elke link opent zonder inlog. We hebben alle drie gecontroleerd op 21 november 2026.",
-      closing: "Vertel ons waar je staat. Binnen twee werkdagen krijg je een afgebakend voorstel met een vaste prijs. We hebben nog geen betalende klanten, dat zeggen we er gewoon bij, en we laten ons werk zien.",
+      closing: "Vertel ons waar je staat. Binnen twee werkdagen krijg je een afgebakend voorstel met een vaste prijs. We laten ons werk zien.",
+      more: "Hoe we werken, en de engineers die het nakeken",
       button: "Neem contact op",
       subject: "Werk met ons",
     },

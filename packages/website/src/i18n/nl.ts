@@ -5,11 +5,11 @@ export const nl: Dictionary = {
   meta: {
     title: "tokenizen | Bewijs van wat AI-agents echt afleverden",
     description:
-      "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven. Nog geen betalende klanten, dat zeggen we er gewoon bij.",
+      "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven.",
     ogLocale: "nl_NL",
     ogTitle: "tokenizen | Bewijs van wat AI-agents echt afleverden",
     ogDescription:
-      "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven. Nog geen betalende klanten, dat zeggen we er gewoon bij.",
+      "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven.",
     twitterTitle: "tokenizen | Bewijs van wat AI-agents echt afleverden",
     twitterDescription:
       "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is en wat een inspectie vond. Twee broers in Eindhoven.",
@@ -249,13 +249,6 @@ export const nl: Dictionary = {
           "een storing bij de controleur.",
       },
       {
-        date: "stand van nu",
-        title: "Nog geen betalende klant",
-        body:
-          "Nul. Er is buiten dit project nog niemand die hiervoor betaalt. Dat schrijven we liever zelf op " +
-          "dan dat iemand het ontdekt.",
-      },
-      {
         date: "laatste veertien dagen",
         title: "Honderd mensen keken, niemand installeerde",
         body:
@@ -272,8 +265,8 @@ export const nl: Dictionary = {
   },
   status: {
     eyebrow: "Status",
-    h2: "Geen betalende klanten. Wel drie externe partijen die op het formaat bouwen, en werk dat anderen zelf hebben nagerekend.",
-    body: "Tokenizen is open source en in actieve ontwikkeling. Er zijn geen betalende klanten en geen samenwerkingen. Wat er wel is: drie partijen buiten dit project bouwen inmiddels op het claimformaat. Een van hen heeft onze verifier van de grond af opnieuw gebouwd in een andere taal en levert hem mee in zijn eigen pakket. Een ander noemt het measured-blok de bron van waarheid voor gemeten levering in zijn eigen conceptspecificatie, vastgepind op een commit van deze repo. Het volgende dat telt is de ondertekende testvectoren in een officiële conformance-set krijgen, zodat iedereen die later meedoet er langs moet.",
+    h2: "Drie externe partijen die op het formaat bouwen, en werk dat anderen zelf hebben nagerekend.",
+    body: "Tokenizen is open source en in actieve ontwikkeling. Drie partijen buiten dit project bouwen inmiddels op het claimformaat. Een van hen heeft onze verifier van de grond af opnieuw gebouwd in een andere taal en levert hem mee in zijn eigen pakket. Een ander noemt het measured-blok de bron van waarheid voor gemeten levering in zijn eigen conceptspecificatie, vastgepind op een commit van deze repo. Het volgende dat telt is de ondertekende testvectoren in een officiële conformance-set krijgen, zodat iedereen die later meedoet er langs moet.",
     checkpoints: [
       {
         title: "npm-publicatie",

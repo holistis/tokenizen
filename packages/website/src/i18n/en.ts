@@ -4,10 +4,10 @@ export const en: Dictionary = {
   "htmlLang": "en",
   "meta": {
     "title": "tokenizen | Proof of what AI agents actually delivered",
-    "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+    "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
     "ogLocale": "en_US",
     "ogTitle": "tokenizen | Proof of what AI agents actually delivered",
-    "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+    "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
     "twitterTitle": "tokenizen | Proof of what AI agents actually delivered",
     "twitterDescription": "Signed receipts for AI agent payments: proof of what was delivered and what an inspection found. Two brothers in Eindhoven."
   },
@@ -262,11 +262,6 @@ export const en: Dictionary = {
         "body": "In the public discussions about these agreements, four people adopted our breakdown. The one that matters most is the difference between this is wrong and I could not check this. That sounds small and it is not: anyone who merges those two blames an honest seller for a failure at the checker end."
       },
       {
-        "date": "as of today",
-        "title": "No paying customer yet",
-        "body": "Zero. Nobody outside this project pays for this yet. We would rather write that down ourselves than have someone find it out."
-      },
-      {
         "date": "last fourteen days",
         "title": "A hundred people looked, nobody installed",
         "body": "A hundred and two people pulled the code to look at it. The install count is zero. That means we are being found and not convincing anyone, which is a different problem from being unknown."
@@ -276,8 +271,8 @@ export const en: Dictionary = {
   },
   "status": {
     "eyebrow": "Status",
-    "h2": "No paying customers. Three outside parties building on the format, and work others checked themselves.",
-    "body": "Tokenizen is open source and in active development. There are no paying customers and no partnerships. What does exist: three parties outside this project now build on the claim format. One of them rebuilt our verifier from scratch in another language and ships it inside their own package. Another cites the measured block as the source of truth for metered delivery in their own draft specification, pinned to a commit of this repo. The next thing that counts is getting the signed test vectors into an official conformance set, so that anyone joining later has to pass them.",
+    "h2": "Three outside parties building on the format, and work others checked themselves.",
+    "body": "Tokenizen is open source and in active development. Three parties outside this project now build on the claim format. One of them rebuilt our verifier from scratch in another language and ships it inside their own package. Another cites the measured block as the source of truth for metered delivery in their own draft specification, pinned to a commit of this repo. The next thing that counts is getting the signed test vectors into an official conformance set, so that anyone joining later has to pass them.",
     "checkpoints": [
       {
         "title": "npm publication",

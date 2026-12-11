@@ -24,6 +24,7 @@ export const BILINGUAL_PATHS = [
   "/deep-scan",
   "/deep-scan-terms",
   "/consultancy",
+  "/work-with-us",
   "/about",
   "/cra-check",
   "/x402-check",

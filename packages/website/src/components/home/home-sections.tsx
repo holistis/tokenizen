@@ -131,6 +131,9 @@ function WorkWithUsTile({ locale }: { locale: Locale }) {
           <Mail className="size-4" aria-hidden="true" />
           {c.button}
         </a>
+        <a href={localePath(locale, "/work-with-us")} className="font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
+          {c.more}
+        </a>
       </div>
     </Tilt>
   );
