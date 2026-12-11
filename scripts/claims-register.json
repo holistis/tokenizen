@@ -191,8 +191,8 @@
   },
   {
     "id": "matrix-x402-receipts",
-    "text": "The proof matrix on the home page says 0 of 600 sampled x402 catalogue records declare the offer-receipt extension, measured 15 October 2026",
-    "pages": ["/", "/nl"],
+    "text": "The proof matrix on the proof page says 0 of 600 sampled x402 catalogue records declare the offer-receipt extension, measured 15 October 2026",
+    "pages": ["/proof", "/nl/proof"],
     "mustContain": [{ "regex": "\\b0 (of|van) 600\\b" }, { "regex": "(Measured |Gemeten )?(15 Oct|15 okt) 2026" }],
     "source": [
       { "file": "packages/website/src/data/proof-matrix.ts", "kind": "contains", "expected": "id: \"x402-receipts\"" },
@@ -202,7 +202,7 @@
   {
     "id": "matrix-repositories",
     "text": "The proof matrix says 109 public repositories were measured on eight security signals, measured 28 October 2026",
-    "pages": ["/", "/nl"],
+    "pages": ["/", "/nl", "/proof", "/nl/proof"],
     "mustContain": [{ "regex": "\\b109 (Public repositories in ten EU countries|Openbare repositories in tien EU-landen)" }, { "regex": "(Measured |Gemeten )?(28 Oct|28 okt) 2026" }],
     "source": [
       { "file": "packages/website/src/data/cra-benchmark.ts", "kind": "contains", "expected": "BENCHMARK_REPOSITORIES = 109" },
@@ -212,7 +212,7 @@
   {
     "id": "matrix-recount",
     "text": "The proof matrix says our research scan runs on 7 audits can be recounted, measured 2 November 2026",
-    "pages": ["/", "/nl"],
+    "pages": ["/", "/nl", "/proof", "/nl/proof"],
     "mustContain": [{ "regex": "\\b7 audits\\b" }, { "regex": "(Measured |Gemeten )?(2 Nov|2 nov) 2026" }],
     "source": [
       { "file": "packages/website/src/data/scoreboard.ts", "kind": "contains", "expected": "7 audits of the public EVMbench detect set" }
@@ -221,7 +221,7 @@
   {
     "id": "matrix-second-checker",
     "text": "The proof matrix says a second checker reached the same result on 3 of 3 test receipts, on a test network, measured 17 October 2026",
-    "pages": ["/", "/nl"],
+    "pages": ["/proof", "/nl/proof"],
     "mustContain": [{ "regex": "\\b3 (of|van) 3\\b" }, { "regex": "(Test network|Testnetwerk)" }, { "regex": "(Measured |Gemeten )?(17 Oct|17 okt) 2026" }],
     "source": [
       { "file": "packages/website/src/data/proof-matrix.ts", "kind": "contains", "expected": "id: \"second-checker\"" },
@@ -232,8 +232,8 @@
     "id": "matrix-countersigned",
     "text": "The proof matrix says one receipt for a paid call on a test network was signed by us and countersigned by the party that paid, with its id and both signatures recomputed by a second implementer, and that the check the call ran came back as not passed, measured 18 November 2026",
     "pages": [
-      "/",
-      "/nl"
+      "/proof",
+      "/nl/proof"
     ],
     "mustContain": [
       {
@@ -262,7 +262,7 @@
   {
     "id": "matrix-payment",
     "text": "The proof matrix says one real payment was made on Base mainnet from a test agent of ours to our own service, measured 23 October 2026",
-    "pages": ["/", "/nl"],
+    "pages": ["/proof", "/nl/proof"],
     "mustContain": [{ "regex": "\\b1 (payment|betaling)\\b" }, { "regex": "(Our own test|Eigen test)" }, { "regex": "(Measured |Gemeten )?(23 Oct|23 okt) 2026" }],
     "source": [
       { "file": "packages/website/src/data/proof-matrix.ts", "kind": "contains", "expected": "id: \"payment\"" },
@@ -272,7 +272,7 @@
   {
     "id": "matrix-scan-misses",
     "text": "The proof matrix publishes that our scan missed 97 of 105 known findings, measured 25 October 2026, as a limit",
-    "pages": ["/", "/nl"],
+    "pages": ["/", "/nl", "/proof", "/nl/proof"],
     "mustContain": [{ "regex": "(Our scan missed|Onze scan miste) 97 (of|van de) 105\\b" }, { "regex": "(A limit we publish|Een grens die we zelf publiceren)" }, { "regex": "(Measured |Gemeten )?(25 Oct|25 okt) 2026" }],
     "source": [
       { "file": "packages/website/src/data/scoreboard.ts", "kind": "contains", "expected": "97 of 105 known findings were still not found" },
@@ -280,9 +280,9 @@
     ]
   },
   {
-    "id": "home-autoharness-20-to-4",
-    "text": "The home page says our merged pull request cut the leaks of fake secret keys in an open-source AI tool's test from 20 of 68 cases to 4 (public in the pull request: 68 cases, 20 on main, 4 after)",
-    "pages": ["/", "/nl"],
+    "id": "proof-autoharness-20-to-4",
+    "text": "The proof page says our merged pull request cut the leaks of fake secret keys in an open-source AI tool's test from 20 of 68 cases to 4 (public in the pull request: 68 cases, 20 on main, 4 after)",
+    "pages": ["/proof", "/nl/proof"],
     "mustContain": [{ "regex": "20 (of|van de) 68 (cases|gevallen) (to|naar) 4\\b" }, { "regex": "(fake secret keys|nepsleutels)" }],
     "source": [
       { "file": "packages/website/src/data/home-copy.ts", "kind": "contains", "expected": "from 20 of 68 cases to 4." },

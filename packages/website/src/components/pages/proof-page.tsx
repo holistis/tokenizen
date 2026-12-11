@@ -4,7 +4,7 @@ import { CinemaPage, useReveal } from "@/components/home/cinema";
 import { Block } from "@/components/pages/offer-pages";
 import { useMeta } from "@/components/pages/legal-page";
 import { ProofBy, ProofCheckLink, ProofFigure, ProofWhen } from "@/components/proof/proof-parts";
-import { CINEMA, HOME, type Locale } from "@/data/home-copy";
+import { CINEMA, HOME, MERGED_NOTE_PATH, MERGED_PR_URL, type Locale } from "@/data/home-copy";
 import { PROOF_COPY, PROOF_ROWS } from "@/data/proof-matrix";
 import { useLocale } from "@/i18n/context";
 import { localePath } from "@/lib/locale-paths";
@@ -140,6 +140,27 @@ function Others({ locale }: { locale: Locale }) {
   );
 }
 
+/** Our own pull request that the maintainers merged: what the test shows, what it does not cover, and where to read the original. */
+function Merged({ locale }: { locale: Locale }) {
+  const c = CINEMA[locale].merged;
+  return (
+    <Block label={c.label}>
+      <p className="max-w-3xl">{c.text}</p>
+      <p className="max-w-3xl text-sm">{c.caveat}</p>
+      <p className="flex flex-wrap gap-x-6 gap-y-2">
+        <a href={MERGED_PR_URL} className={link}>
+          {c.pr}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
+        <a href={localePath(locale, MERGED_NOTE_PATH)} className={link}>
+          {c.note}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
+      </p>
+    </Block>
+  );
+}
+
 /** How a number comes to be checkable: the points that used to sit in the reliability scene of the homepage. */
 function How({ locale }: { locale: Locale }) {
   return (
@@ -177,6 +198,7 @@ export function ProofPage() {
       <ProofMatrix locale={loc} />
       <Unknowns locale={loc} />
       <Others locale={loc} />
+      <Merged locale={loc} />
       <How locale={loc} />
     </CinemaPage>
   );

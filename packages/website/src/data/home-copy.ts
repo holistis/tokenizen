@@ -6,6 +6,9 @@ export type Locale = "en" | "nl";
 
 export const ADVISORY_URL = "https://github.com/pymc-labs/pymc-marketing/security/advisories/GHSA-72xh-gfpr-v9hx";
 export const GITHUB_URL = "https://github.com/holistis/tokenizen";
+/** The merged pull request that the note "Check. Pay. Prove." links. A test checks that the note still links the same address. */
+export const MERGED_PR_URL = "https://github.com/tigerless-labs/autoharness/pull/278";
+export const MERGED_NOTE_PATH = "/notes/check-pay-prove";
 export const CONTACT_EMAIL = "info@tokenizen.nl";
 
 export interface Offer {
@@ -278,6 +281,8 @@ export interface CinemaCopy {
     open: string;
     note: string;
   };
+  /** Our own pull request that others merged, with what the test covers and what still leaks (the words of the note). Shown on the proof page. */
+  merged: { label: string; text: string; caveat: string; pr: string; note: string };
   note: string;
 }
 
@@ -367,6 +372,13 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       open: "Open the original",
       note: "Facts from their own pages, not recommendations. Each link opens without a login. We checked all three on 21 November 2026.",
     },
+    merged: {
+      label: "Merged into someone else's project",
+      text: "Our pull request to an open-source AI coding tool with more than 10,000 stars was merged. In its test, the leaks of fake secret keys went from 20 of 68 cases to 4.",
+      caveat: "The test covers only the function that hides keys. Still leaking: a bare 40-character AWS key and a password in plain words.",
+      pr: "Open the pull request",
+      note: "Read the note",
+    },
     note: "The photographs on this page are illustrations made with AI.",
   },
   nl: {
@@ -452,6 +464,13 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       ],
       open: "Open het origineel",
       note: "Feiten uit hun eigen pagina's, geen aanbevelingen. Elke link opent zonder inlog. We hebben alle drie gecontroleerd op 21 november 2026.",
+    },
+    merged: {
+      label: "Opgenomen in andermans project",
+      text: "Ons pull request voor een open-source AI-codeertool met meer dan 10.000 sterren is samengevoegd. In zijn test gingen de lekken van nepsleutels van 20 van de 68 gevallen naar 4.",
+      caveat: "De test dekt alleen de functie die sleutels verbergt. Wat nog lekt: een kale AWS-sleutel van 40 tekens en een wachtwoord in gewone woorden.",
+      pr: "Open het pull request",
+      note: "Lees de notitie (Engels)",
     },
     note: "De foto's op deze pagina zijn illustraties, met AI gemaakt.",
   },

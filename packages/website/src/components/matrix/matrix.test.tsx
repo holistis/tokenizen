@@ -14,7 +14,7 @@ import { AboutPage, ChecksPage, ConsultancyPage, ScanPage, SecurityPage, ToolsPa
 import { ProofPage } from "@/components/pages/proof-page";
 import { BENCHMARK_REPOSITORIES, BENCHMARK_SIGNALS } from "@/data/cra-benchmark";
 import { findPostByPath } from "@/data/blog-posts";
-import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, HOME, OFFERS } from "@/data/home-copy";
+import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, HOME, MERGED_NOTE_PATH, MERGED_PR_URL, OFFERS } from "@/data/home-copy";
 import { highlightRows, PROOF_HIGHLIGHTS } from "@/data/proof-matrix";
 import { SCORE_RUNS } from "@/data/scoreboard";
 import { LocaleProvider, type Locale } from "@/i18n/context";
@@ -567,6 +567,23 @@ describe("the proof page, and the pages that took over what left the homepage", 
     expect(about).toContain('id="missie"');
     expect(readableText(about)).toContain(CINEMA[locale].mission.mission.title);
     expect(readableText(about)).toContain(CINEMA[locale].mission.vision.title);
+  });
+
+  it.each(["en", "nl"] as const)("keeps the merged pull request on the proof page with its caveat and a link to the original and to the note, in %s", (locale) => {
+    const html = page(locale, <ProofPage />);
+    const text = readableText(html);
+    // typed by hand: the sentence that used to sit in the introduction of the homepage, now with the limit that the note names
+    expect(text).toMatch(locale === "nl" ? /20 van de 68 gevallen naar 4/ : /20 of 68 cases to 4/);
+    expect(text).toMatch(locale === "nl" ? /alleen de functie die sleutels verbergt/ : /only the function that hides keys/);
+    expect(text).toMatch(locale === "nl" ? /AWS-sleutel van 40 tekens/ : /40-character AWS key/);
+    expect(html).toContain('href="https://github.com/tigerless-labs/autoharness/pull/278"');
+    expect(html).toContain(`href="${locale === "nl" ? "/nl" : ""}/notes/check-pay-prove"`);
+    // the homepage no longer carries it
+    expect(readableText(page(locale, <HomePage />))).not.toMatch(/20 (of|van de) 68/);
+    // the address is the one the note links, so the two cannot drift apart
+    expect(blogPosts).toContain(MERGED_PR_URL);
+    expect(MERGED_PR_URL).toBe("https://github.com/tigerless-labs/autoharness/pull/278");
+    expect(findPostByPath(MERGED_NOTE_PATH)).toBeDefined();
   });
 
   it("sends an old link to a block that moved to the page that holds it now, and leaves the other anchors alone", () => {
