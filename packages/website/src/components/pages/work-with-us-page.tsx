@@ -184,7 +184,7 @@ export const COPY: Record<Locale, Copy> = {
         },
         {
           name: "Seller check for AWS Marketplace Agentic Commerce.",
-          text: "Before you submit your listing, we check your x402 endpoint against the AWS requirements (quote signing and claims, replay protection, DPoP, unpaid requests, expiry) and give you a report with the date and the SDK versions used.",
+          text: "Before you submit your listing, we check your x402 endpoint against the AWS requirements (signing and claims of the signed offer, replay protection, DPoP, unpaid requests, expiry) and give you a report with the date and the SDK versions used.",
         },
         {
           name: "Security review.",
