@@ -45,7 +45,9 @@ describe("public/_headers", () => {
   });
 
   it("allows only the outside addresses index.html and the app really use", () => {
-    expect(directive("connect-src")).toBe("'self' https://api.tokenizen.nl https://x402.tokenizen.nl https://scan.tokenizen.nl");
+    expect(directive("connect-src")).toBe("'self' https://api.tokenizen.nl https://x402.tokenizen.nl https://scan.tokenizen.nl https://raw.githubusercontent.com");
+    // raw.githubusercontent.com is there for one reason: the work-with-us page reads the public evidence file of our GitHub profile to show how many
+    // engineers checked our work (lib/evidence.ts). It is a read of a public file, with no cookies and no referrer, and it is listed here on purpose.
     expect(directive("style-src")).toContain("https://fonts.googleapis.com");
     expect(directive("font-src")).toContain("https://fonts.gstatic.com");
     // Things the page loads, not links a reader can follow.

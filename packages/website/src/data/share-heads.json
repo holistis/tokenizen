@@ -185,14 +185,14 @@
     "/deep-scan": {
       "lang": "en",
       "title": "Deep scan of a smart contract repository | tokenizen",
-      "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "canonical": "https://tokenizen.nl/deep-scan",
       "ogLocale": "en_US",
       "ogUrl": "https://tokenizen.nl/deep-scan",
       "ogTitle": "Deep scan of a smart contract repository | tokenizen",
-      "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "twitterTitle": "Deep scan of a smart contract repository | tokenizen",
-      "twitterDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "twitterDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "alternates": [
         {
           "hreflang": "en",
@@ -237,12 +237,12 @@
     "/nl": {
       "lang": "nl",
       "title": "tokenizen | Bewijs van wat AI-agents echt afleverden",
-      "description": "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven. Nog geen betalende klanten, dat zeggen we er gewoon bij.",
+      "description": "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven.",
       "canonical": "https://tokenizen.nl/nl",
       "ogLocale": "nl_NL",
       "ogUrl": "https://tokenizen.nl/nl",
       "ogTitle": "tokenizen | Bewijs van wat AI-agents echt afleverden",
-      "ogDescription": "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven. Nog geen betalende klanten, dat zeggen we er gewoon bij.",
+      "ogDescription": "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is, en bewijs van wat een inspectie vond. Gebouwd door twee broers uit Eindhoven.",
       "twitterTitle": "tokenizen | Bewijs van wat AI-agents echt afleverden",
       "twitterDescription": "Getekende bonnetjes voor betalingen tussen AI-agents: bewijs van wat geleverd is en wat een inspectie vond. Twee broers in Eindhoven.",
       "alternates": [
@@ -445,14 +445,14 @@
     "/nl/deep-scan": {
       "lang": "nl",
       "title": "Diepe scan van een smart-contractrepository | tokenizen",
-      "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "description": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "canonical": "https://tokenizen.nl/nl/deep-scan",
       "ogLocale": "nl_NL",
       "ogUrl": "https://tokenizen.nl/nl/deep-scan",
       "ogTitle": "Diepe scan van een smart-contractrepository | tokenizen",
-      "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "ogDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "twitterTitle": "Diepe scan van een smart-contractrepository | tokenizen",
-      "twitterDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven. No paying customers yet, we say so.",
+      "twitterDescription": "Signed receipts for AI agent payments: proof of what was delivered, and proof of what an inspection found. Built by two brothers in Eindhoven.",
       "alternates": [
         {
           "hreflang": "en",
@@ -699,6 +699,32 @@
         {
           "hreflang": "x-default",
           "href": "https://tokenizen.nl/tools"
+        }
+      ]
+    },
+    "/nl/work-with-us": {
+      "lang": "nl",
+      "title": "Werk met ons | tokenizen",
+      "description": "Twee broers uit Eindhoven die open gereedschap bouwen om AI-agents, betalingen en software na te gaan, en ons werk eerst door andere engineers laten nakijken. Zie wie ons werk nakeek.",
+      "canonical": "https://tokenizen.nl/nl/work-with-us",
+      "ogLocale": "nl_NL",
+      "ogUrl": "https://tokenizen.nl/nl/work-with-us",
+      "ogTitle": "Werk met ons | tokenizen",
+      "ogDescription": "Twee broers uit Eindhoven die open gereedschap bouwen om AI-agents, betalingen en software na te gaan, en ons werk eerst door andere engineers laten nakijken. Zie wie ons werk nakeek.",
+      "twitterTitle": "Werk met ons | tokenizen",
+      "twitterDescription": "Twee broers uit Eindhoven die open gereedschap bouwen om AI-agents, betalingen en software na te gaan, en ons werk eerst door andere engineers laten nakijken. Zie wie ons werk nakeek.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/work-with-us"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/work-with-us"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/work-with-us"
         }
       ]
     },
@@ -1338,6 +1364,32 @@
       "twitterTitle": "Track record | tokenizen",
       "twitterDescription": "What we checked, what the makers said about it in public, where we were wrong, and the rule we work under. Every row links to something you can open and recount.",
       "alternates": []
+    },
+    "/work-with-us": {
+      "lang": "en",
+      "title": "Work with us | tokenizen",
+      "description": "Two brothers in Eindhoven who build open tools that check AI agents, payments and software, and let other engineers check them first. See who checked our work.",
+      "canonical": "https://tokenizen.nl/work-with-us",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/work-with-us",
+      "ogTitle": "Work with us | tokenizen",
+      "ogDescription": "Two brothers in Eindhoven who build open tools that check AI agents, payments and software, and let other engineers check them first. See who checked our work.",
+      "twitterTitle": "Work with us | tokenizen",
+      "twitterDescription": "Two brothers in Eindhoven who build open tools that check AI agents, payments and software, and let other engineers check them first. See who checked our work.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/work-with-us"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/work-with-us"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/work-with-us"
+        }
+      ]
     },
     "/x402-check": {
       "lang": "en",
