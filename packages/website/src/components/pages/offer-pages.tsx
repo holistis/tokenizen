@@ -8,7 +8,9 @@ import { MeasureGrids } from "@/components/matrix/measure-grid";
 import { MissStrip } from "@/components/matrix/miss-strip";
 import { useMeta } from "@/components/pages/legal-page";
 import { REPO_CHECK_COPY, RepoPriceCheck } from "@/components/pages/repo-price-check";
-import { ADVISORY_URL, CONTACT_EMAIL, GITHUB_URL, HOME, type Locale } from "@/data/home-copy";
+import { VerifiedFinds } from "@/components/pages/verified-finds-block";
+import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, GITHUB_URL, HOME, type Locale } from "@/data/home-copy";
+import { VERIFIED_FINDS_COPY } from "@/data/verified-finds";
 import { Problem } from "@/components/sections/problem";
 import { WhyNow } from "@/components/sections/why-now";
 import { Product } from "@/components/sections/product";
@@ -27,9 +29,9 @@ function useLang(): Locale {
   return useLocale().locale === "nl" ? "nl" : "en";
 }
 
-export function Block({ label, children }: { label: string; children: ReactNode }) {
+export function Block({ label, children, id }: { label: string; children: ReactNode; id?: string }) {
   return (
-    <section className="pane">
+    <section id={id} className={`pane${id ? " scroll-mt-16" : ""}`}>
       <h2 className="mb-5 border-l-2 border-[color:var(--glow)] pl-3 font-display text-2xl leading-tight md:text-3xl">{label}</h2>
       <div className="space-y-4 text-base leading-relaxed text-[color:var(--soft)]">{children}</div>
     </section>
@@ -274,6 +276,9 @@ export function SecurityPage() {
         <p>
           <LinkOut href={ADVISORY_URL}>{c.advisory}</LinkOut>
         </p>
+      </Block>
+      <Block id="bevestigd" label={VERIFIED_FINDS_COPY[loc].heading}>
+        <VerifiedFinds locale={loc} />
       </Block>
       <Block label={c.recordLabel}>
         <p>{c.recordText}</p>
@@ -994,6 +999,17 @@ export function AboutPage() {
   return (
     <CinemaPage image="werkbank" chip={c.chip} title={b.heading} lead={b.body}>
       <Brothers locale={loc} intro={false} />
+      <Block id="missie" label={CINEMA[loc].mission.label}>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {[CINEMA[loc].mission.mission, CINEMA[loc].mission.vision].map((m) => (
+            <div key={m.label}>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/70">{m.label}</p>
+              <h3 className="mt-3 font-display text-2xl leading-tight sm:text-3xl">{m.title}</h3>
+              <p className="mt-4 text-sm leading-relaxed text-[color:var(--soft)]">{m.text}</p>
+            </div>
+          ))}
+        </div>
+      </Block>
       <section className="mt-12 border-t border-white/10 pt-8">
         <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-[color:var(--soft)]">
           <p>

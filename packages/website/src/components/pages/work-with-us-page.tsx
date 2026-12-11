@@ -139,6 +139,11 @@ export const COPY: Record<Locale, Copy> = {
           href: "https://github.com/holistis/agent-receipt-verify/tree/main/vectors/attempt-identity",
         },
         {
+          name: "Checks for AWS Marketplace x402",
+          text: "A test implementation of Amazon's Agentic Commerce x402 rules, run against AWS's shared fixtures, with 27 extra negative test vectors.",
+          href: "https://github.com/holistis/agentic-commerce-check",
+        },
+        {
           name: "muraqib",
           text: "Nightly website tests that tell you when they stop watching, and open their own fix pull requests.",
           href: "https://github.com/holistis/muraqib",
@@ -176,6 +181,10 @@ export const COPY: Record<Locale, Copy> = {
         {
           name: "Implementation check.",
           text: "We read a published specification, write a second implementation from the text alone, and publish exactly where the two agree and where they do not.",
+        },
+        {
+          name: "Seller check for AWS Marketplace Agentic Commerce.",
+          text: "Before you submit your listing, we check your x402 endpoint against the AWS requirements (signing and claims of the signed offer, replay protection, DPoP, unpaid requests, expiry) and give you a report with the date and the SDK versions used.",
         },
         {
           name: "Security review.",
@@ -283,6 +292,11 @@ export const COPY: Record<Locale, Copy> = {
           href: "https://github.com/holistis/agent-receipt-verify/tree/main/vectors/attempt-identity",
         },
         {
+          name: "Controles voor AWS Marketplace x402",
+          text: "Een testimplementatie van Amazons Agentic Commerce-x402-regels, gedraaid tegen de gedeelde voorbeelden van AWS, met 27 extra negatieve testgevallen.",
+          href: "https://github.com/holistis/agentic-commerce-check",
+        },
+        {
           name: "muraqib",
           text: "Nachtelijke websitetests die je laten weten wanneer ze stoppen met kijken, en zelf reparatie-pull requests openen.",
           href: "https://github.com/holistis/muraqib",
@@ -320,6 +334,10 @@ export const COPY: Record<Locale, Copy> = {
         {
           name: "Implementatiecontrole.",
           text: "We lezen een gepubliceerde specificatie, schrijven alleen op basis van de tekst een tweede implementatie en publiceren precies waar die twee overeenkomen en waar niet.",
+        },
+        {
+          name: "Verkopercontrole voor AWS Marketplace Agentic Commerce.",
+          text: "Voordat je je aanbod indient, controleren we je x402-eindpunt op de AWS-eisen (ondertekening en claims van de offerte, herhaalbescherming, DPoP, onbetaalde verzoeken, verloop) en geven je een rapport met de datum en de gebruikte SDK-versies.",
         },
         {
           name: "Beveiligingscontrole.",

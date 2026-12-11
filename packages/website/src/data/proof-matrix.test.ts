@@ -7,9 +7,11 @@ import { entriesOfKind } from "@/components/pages/notes-index";
 import {
   daysSince,
   formatMeasured,
+  highlightRows,
   isIsoDate,
   MAX_AGE_FACTOR,
   PROOF_COPY,
+  PROOF_HIGHLIGHTS,
   PROOF_ROWS,
   proofAge,
   proofProblems,
@@ -163,10 +165,11 @@ describe("the words of the matrix", () => {
 
   it("keep the wording of the homepage tiles they replace, with a capital at the start and without the two phrases the king took out", () => {
     // The six rows that replace the old tiles, in their order; the countersigned receipt has its own test below.
+    // The first sentence was set right in grammar on 11 December 2026 (it said "runs on 7 audits come with"); its meaning is the one that was approved.
     const tiles = PROOF_ROWS.filter((r) => r.id !== "countersigned");
     const en = tiles.map((r) => r.claim.en);
     expect(en[0]).toBe(
-      "Our research scan runs on 7 audits come with their verdict files and a script that recounts them, the leader's higher score included. Someone outside our team has already recounted them",
+      "The results of our research scan on 7 audits come with their verdict files and a script that recounts them, the leader's higher score included. Someone outside our team has already recounted them",
     );
     expect(en[1]).toBe("Test receipts on which a second checker, written separately by the author of an open x402 receipt proposal, reached the same result as ours");
     expect(en[2]).toBe("Public repositories in ten EU countries measured on eight security signals, our misses published");
@@ -175,7 +178,7 @@ describe("the words of the matrix", () => {
     expect(en[5]).toBe("Our scan missed 97 of 105 known findings in its run on eight audit contests.");
     const nl = tiles.map((r) => r.claim.nl);
     expect(nl[0]).toBe(
-      "Onze onderzoeksscans op 7 audits komen met hun oordeelsbestanden en een script dat alles opnieuw telt, ook de hogere score van de koploper. Iemand buiten ons team heeft het al nagerekend",
+      "De resultaten van onze onderzoeksscan op 7 audits komen met hun oordeelsbestanden en een script dat alles opnieuw telt, ook de hogere score van de koploper. Iemand buiten ons team heeft het al nagerekend",
     );
     expect(nl[1]).toBe("Testbonnetjes waarop een tweede controleprogramma, apart geschreven door de schrijver van een openstaand x402-bonnetjesvoorstel, tot hetzelfde resultaat kwam als het onze");
     expect(nl[2]).toBe("Openbare repositories in tien EU-landen gemeten op acht beveiligingssignalen, onze missers gepubliceerd");
@@ -196,5 +199,45 @@ describe("the words of the matrix", () => {
     );
     expect(row?.caveats).toEqual(["testnet"]);
     expect(row?.checkedBy).toBe("outside");
+  });
+});
+
+describe("the three numbers of the homepage", () => {
+  it("are rows of the table, in the order shown, and a wrong id is an error", () => {
+    expect(PROOF_HIGHLIGHTS).toHaveLength(3);
+    expect(highlightRows().map((r) => r.id)).toEqual([...PROOF_HIGHLIGHTS]);
+    expect(() => highlightRows(["recount", "typo"])).toThrow(/not a row/);
+    expect(() => highlightRows(["recount"], PROOF_ROWS.filter((r) => r.id !== "recount"))).toThrow(/recount/);
+  });
+
+  it("have a short line only for rows that exist, in both languages, and the rest show their own claim", () => {
+    for (const locale of ["en", "nl"] as const) {
+      const ids = Object.keys(PROOF_COPY[locale].teaser.short);
+      expect(ids.length, locale).toBeGreaterThan(0);
+      for (const id of ids) expect(PROOF_ROWS.some((r) => r.id === id), `${locale}: ${id}`).toBe(true);
+      for (const id of PROOF_HIGHLIGHTS) {
+        const line = PROOF_COPY[locale].teaser.short[id] ?? PROOF_ROWS.find((r) => r.id === id)?.claim[locale] ?? "";
+        expect(line.trim().length, `${locale}: ${id}`).toBeGreaterThan(0);
+      }
+    }
+    expect(Object.keys(PROOF_COPY.en.teaser.short).sort()).toEqual(Object.keys(PROOF_COPY.nl.teaser.short).sort());
+  });
+
+  it("do not type a figure again: the numbers come from the rows, not from the line next to them", () => {
+    for (const locale of ["en", "nl"] as const) {
+      const t = PROOF_COPY[locale].teaser;
+      for (const line of [t.heading, t.intro, ...Object.values(t.short)]) expect(line, `${locale}: ${line}`).not.toMatch(/\d/);
+    }
+  });
+
+  it("count the rows of the table in the link to the rest, and keep clear of long dashes and markdown", () => {
+    expect(PROOF_COPY.en.teaser.all(PROOF_ROWS.length)).toBe(`All ${PROOF_ROWS.length} numbers, with their sources`);
+    expect(PROOF_COPY.nl.teaser.all(PROOF_ROWS.length)).toBe(`Alle ${PROOF_ROWS.length} getallen, met hun bronnen`);
+    for (const locale of ["en", "nl"] as const) {
+      const t = PROOF_COPY[locale].teaser;
+      const text = [t.eyebrow, t.heading, t.intro, t.all(7), ...Object.values(t.short)].join(" ");
+      expect(text).not.toMatch(/[–—]/);
+      expect(text).not.toContain("**");
+    }
   });
 });

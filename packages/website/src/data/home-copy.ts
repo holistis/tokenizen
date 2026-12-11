@@ -6,6 +6,9 @@ export type Locale = "en" | "nl";
 
 export const ADVISORY_URL = "https://github.com/pymc-labs/pymc-marketing/security/advisories/GHSA-72xh-gfpr-v9hx";
 export const GITHUB_URL = "https://github.com/holistis/tokenizen";
+/** The merged pull request that the note "Check. Pay. Prove." links. A test checks that the note still links the same address. */
+export const MERGED_PR_URL = "https://github.com/tigerless-labs/autoharness/pull/278";
+export const MERGED_NOTE_PATH = "/notes/check-pay-prove";
 export const CONTACT_EMAIL = "info@tokenizen.nl";
 
 export interface Offer {
@@ -169,7 +172,6 @@ export interface HomeCopy {
     ctaPrimary: string;
     ctaSecondary: string;
   };
-  check: { heading: string; body: string; placeholder: string; button: string; fine: string; label: string };
   proof: { heading: string; body: string; sealed: string; scoreboard: string };
   brothers: {
     heading: string;
@@ -178,12 +180,6 @@ export interface HomeCopy {
     ahmed: { name: string; role: string; line: string };
     contact: string;
   };
-  security: {
-    heading: string;
-    intro: string;
-    items: Array<{ chip: string; text: string; href?: string; linkLabel?: string }>;
-    more: string;
-  };
   unknowns: { heading: string; intro: string; scan: string; pinned: string; warnings: string; scoreboard: string };
 }
 
@@ -191,19 +187,11 @@ export const HOME: Record<Locale, HomeCopy> = {
   en: {
     hero: {
       eyebrow: "tokenizen.nl · Eindhoven",
-      h1a: "A payment proves money moved.",
-      h1b: "We make what arrived checkable.",
-      body: "AI agents now pay each other. Our open-source receipts record what the seller offered and what the buyer says arrived, each signed by its own side, so anyone can check them. We also find leaks in real software and show the numbers. In an open-source AI tool with more than 10,000 stars, our merged pull request cut the leaks of fake secret keys in its test from 20 of 68 cases to 4. Check your repository free in a minute, see the price of a smart contract scan before you pay, and keep a log whose timestamp is outside our control. Every number below links to the commands, so you can run it yourself.",
-      ctaPrimary: "Check your repository",
-      ctaSecondary: "See what we offer",
-    },
-    check: {
-      heading: "Now check yours.",
-      body: "Type owner/name of a public GitHub repository and see which of the eight signals are visible in it.",
-      placeholder: "owner/name",
-      button: "Check it",
-      fine: "We read public pages only and store no report.",
-      label: "Public GitHub repository",
+      h1a: "We find security holes in software.",
+      h1b: "We show our work, and our misses.",
+      body: "Two brothers in Eindhoven. We check public code for weak spots, scan smart contracts and build open-source receipts for payments between AI agents. Every number below comes with a way to check it yourself.",
+      ctaPrimary: "Check your repository, free",
+      ctaSecondary: "Talk to us",
     },
     proof: {
       heading: "Down to one line.",
@@ -218,27 +206,6 @@ export const HOME: Record<Locale, HomeCopy> = {
       ahmed: { name: "Ahmed Ouadoudi", role: "Co-director, management", line: "Looks after the management and the running of the company." },
       contact: "Write to us",
     },
-    security: {
-      heading: "Security research. What we can show, and what we cannot yet.",
-      intro: "Some of what we found we may show, some we may not, and some will follow when the fix is out.",
-      items: [
-        {
-          chip: "public",
-          text: "A published GitHub security advisory, severity High, with our account credited as reporter.",
-          href: ADVISORY_URL,
-          linkLabel: "Open the advisory",
-        },
-        {
-          chip: "our own records",
-          text: "Reports confirmed or assessed by two known technology companies. At two more, the report was received or fixed without an answer to us. The names stay private.",
-        },
-        {
-          chip: "planned",
-          text: "Planned, not live yet: each report we file would get a date and a fingerprint on a public list, without its content. When the fix is out we would publish the dossier, and anyone could see that we had it on that date.",
-        },
-      ],
-      more: "The whole record",
-    },
     unknowns: {
       heading: "What we do not know, and where we missed.",
       intro: "The numbers that do not flatter us sit on the same page as the ones that do.",
@@ -251,19 +218,11 @@ export const HOME: Record<Locale, HomeCopy> = {
   nl: {
     hero: {
       eyebrow: "tokenizen.nl · Eindhoven",
-      h1a: "Een betaling bewijst dat er geld ging.",
-      h1b: "Wij maken nagaanbaar wat er aankwam.",
-      body: "AI-agents betalen elkaar nu. Onze open-source bonnetjes leggen vast wat de verkoper aanbood en wat de koper zegt te hebben ontvangen, elk ondertekend door de eigen kant, zodat iedereen het kan nagaan. Daarnaast vinden wij lekken in echte software en laten de cijfers zien. In een open-source AI-tool met meer dan 10.000 sterren verlaagde ons gemergde voorstel het aantal lekkende nepsleutels in zijn test van 20 van de 68 gevallen naar 4. Check je repository gratis in een minuut, zie de prijs van een smart-contractscan voordat je betaalt en houd een logboek bij met een tijdstempel buiten onze controle. Elk getal hieronder linkt naar de commando's, dus je kunt het zelf draaien.",
-      ctaPrimary: "Check jouw repository",
-      ctaSecondary: "Bekijk ons aanbod",
-    },
-    check: {
-      heading: "Check nu de jouwe.",
-      body: "Typ owner/name van een openbare GitHub-repository en zie welke van de acht signalen erin zichtbaar zijn.",
-      placeholder: "owner/name",
-      button: "Check",
-      fine: "We lezen alleen openbare pagina's en bewaren geen rapport.",
-      label: "Openbare GitHub-repository",
+      h1a: "Wij vinden beveiligingslekken in software.",
+      h1b: "We laten ons werk zien, ook onze missers.",
+      body: "Twee broers in Eindhoven. We controleren openbare code op zwakke plekken, scannen smart contracts en bouwen open-source bonnetjes voor betalingen tussen AI-agents. Bij elk getal hieronder staat hoe je het zelf nagaat.",
+      ctaPrimary: "Check jouw repository, gratis",
+      ctaSecondary: "Praat met ons",
     },
     proof: {
       heading: "Tot op één regel.",
@@ -277,27 +236,6 @@ export const HOME: Record<Locale, HomeCopy> = {
       abdellah: { name: "Abdellah Ouadoudi", role: "Oprichter en directeur", line: "Bouwt het gereedschap, draait de controles en voert zelf elk gesprek." },
       ahmed: { name: "Ahmed Ouadoudi", role: "Co-directeur, management", line: "Zorgt voor het management en de gang van zaken in het bedrijf." },
       contact: "Schrijf ons",
-    },
-    security: {
-      heading: "Beveiligingsonderzoek. Wat we kunnen laten zien, en wat nog niet.",
-      intro: "Een deel van wat we vonden mogen we laten zien, een deel niet, en een deel volgt zodra de reparatie er is.",
-      items: [
-        {
-          chip: "openbaar",
-          text: "Een gepubliceerd GitHub-beveiligingsadvisory, ernst High, waarin ons account als melder staat.",
-          href: ADVISORY_URL,
-          linkLabel: "Open het advisory",
-        },
-        {
-          chip: "eigen administratie",
-          text: "Meldingen die zijn bevestigd of beoordeeld door twee bekende technologiebedrijven. Bij twee andere is de melding ontvangen of zonder antwoord aan ons gerepareerd. De namen blijven privé.",
-        },
-        {
-          chip: "gepland",
-          text: "Gepland, nog niet live: elke melding die we doen krijgt dan een datum en een vingerafdruk op een openbare lijst, zonder de inhoud. Zodra de reparatie er is publiceren we het dossier, en iedereen kan dan zien dat we het op die datum al hadden.",
-        },
-      ],
-      more: "Het hele dossier",
     },
     unknowns: {
       heading: "Wat we niet weten, en waar we misten.",
@@ -319,42 +257,62 @@ export interface Pillar {
   source?: { label: string; href: string };
 }
 
+export interface WhatWeDoGroup {
+  id: "check" | "find" | "prove";
+  title: string;
+  line: string;
+  /** The offers of the group, each shown as a link with its price. Every offer is in exactly one group (a test checks it). */
+  items: Offer["id"][];
+}
+
 export interface CinemaCopy {
-  offers: { heading: string; intro: string; open: string };
+  /** The three things we do: the first thing a visitor wants to know. */
+  whatWeDo: { eyebrow: string; heading: string; intro: string; groups: WhatWeDoGroup[] };
   tilePrice: Record<Offer["id"], string>;
-  /** A tile may carry a shorter name than the offer page. */
+  /** An offer may carry a shorter name here than on its own page. */
   tileName: Partial<Record<Offer["id"], string>>;
-  /** A number printed big on a tile, with the words that say exactly what it counts. */
-  tileStat: Partial<Record<Offer["id"], { value: string; label: string }>>;
   pillars: Pillar[];
   mission: { label: string; mission: { label: string; title: string; text: string }; vision: { label: string; title: string; text: string } };
   talk: { heading: string; body: string; button: string; secondary: string; subject: string };
-  /** The block that replaces the conversation card among the offers: what we do for a team, three first steps, how we answer. No price. */
-  workWithUs: {
-    title: string;
-    intro: string;
-    stepsLead: string;
-    steps: { name: string; text: string }[];
-    /** Pages other people wrote about our work, linked to the original: what they say, who wrote it, where it is. */
-    othersLead: string;
-    others: { text: string; source: string; href: string }[];
-    othersOpen: string;
-    othersNote: string;
-    closing: string;
-    more: string;
-    button: string;
-    subject: string;
+  /** Pages other people wrote about our work, linked to the original: what they say, who wrote it, where it is. Shown on the proof page. */
+  others: {
+    lead: string;
+    items: { text: string; source: string; href: string }[];
+    open: string;
+    note: string;
   };
+  /** Our own pull request that others merged, with what the test covers and what still leaks (the words of the note). Shown on the proof page. */
+  merged: { label: string; text: string; caveat: string; pr: string; note: string };
   note: string;
 }
 
 // The pillars say what the visitor can check. Every point repeats something that is on a page of ours with its source; nothing new is claimed here.
 export const CINEMA: Record<Locale, CinemaCopy> = {
   en: {
-    offers: {
+    whatWeDo: {
+      eyebrow: "tokenizen",
       heading: "What we do.",
-      intro: "Seven things. Pick one to read what you get, how you check it and what it is not.",
-      open: "Open",
+      intro: "Three things. Each one links to a page that says what you get, how you check it and what it is not.",
+      groups: [
+        {
+          id: "check",
+          title: "Check your own code",
+          line: "See in a minute what your public GitHub repository or payment endpoint shows. We read public pages only.",
+          items: ["checks"],
+        },
+        {
+          id: "find",
+          title: "Find weak spots",
+          line: "We read pipelines and smart contracts the way an attacker does, and tell you what we find. What we miss is public.",
+          items: ["security", "scan"],
+        },
+        {
+          id: "prove",
+          title: "Receipts and logs",
+          line: "Open-source tools that record and date what happened, so anyone can check it later without trusting us.",
+          items: ["tools", "signal-log", "sanctions"],
+        },
+      ],
     },
     tilePrice: {
       checks: "Free",
@@ -365,12 +323,6 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       sanctions: "Free",
     },
     tileName: { scan: "Cyber security scan for smart contracts" },
-    tileStat: {
-      scan: {
-        value: "77.4%",
-        label: "of the known High bugs found by six of our research runs together (24 of 31). The scan you buy found 14 of 20 on five audits. Every verdict is open.",
-      },
-    },
     pillars: [
       {
         id: "betrouwbaarheid",
@@ -406,18 +358,9 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       secondary: "Who we are",
       subject: "A conversation",
     },
-    workWithUs: {
-      title: "Work with us",
-      intro: "If you build AI agents that pay or get paid, someone will ask you what exactly your agent got for the money. We check the payment flow from the outside and give you a short report with evidence that your customer can re-run.",
-      stepsLead: "A first step can be one of these:",
-      steps: [
-        { name: "Receipt check.", text: "We replay your signed receipts and payment records with our open-source checkers and tell you which claims a stranger can verify and which are only your word." },
-        { name: "Failure review.", text: "We walk through what happens when a payment response is lost, repeated or disputed, and list what your records can and cannot prove." },
-        { name: "Repository check.", text: "We run our eight security signals over your public repositories and explain what each result does and does not say about the EU Cyber Resilience Act." },
-        { name: "Implementation check.", text: "We take your implementation of a published specification and an independent, from-scratch reimplementation of the same text, and publish exactly where the two agree and where they do not." },
-      ],
-      othersLead: "What others wrote about our work:",
-      others: [
+    others: {
+      lead: "What others wrote about our work",
+      items: [
         { text: "Nirium merged our 21 outside test vectors into its own test folder (pull request 398).", source: "Nirium", href: "https://github.com/nirium-protocol/nirium/pull/398" },
         { text: "The changelog of x402-decision-record thanks us for an independent verifier that passed all 70 cases.", source: "x402-decision-record", href: "https://github.com/jrosgren/x402-decision-record/blob/main/CHANGELOG.md" },
         {
@@ -426,20 +369,43 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
           href: "https://github.com/x402-foundation/x402/pull/4215#issuecomment-7046859777",
         },
       ],
-      othersOpen: "Open the original",
-      othersNote: "Facts from their own pages, not recommendations. Each link opens without a login. We checked all three on 21 November 2026.",
-      closing: "Tell us where you stand. We reply within two working days with a scoped proposal and a fixed price. We show our work.",
-      more: "How we work, and the engineers who checked it",
-      button: "Contact us",
-      subject: "Work with us",
+      open: "Open the original",
+      note: "Facts from their own pages, not recommendations. Each link opens without a login. We checked all three on 21 November 2026.",
+    },
+    merged: {
+      label: "Merged into someone else's project",
+      text: "Our pull request to an open-source AI coding tool with more than 10,000 stars was merged. In its test, the leaks of fake secret keys went from 20 of 68 cases to 4.",
+      caveat: "The test covers only the function that hides keys. Still leaking: a bare 40-character AWS key and a password in plain words.",
+      pr: "Open the pull request",
+      note: "Read the note",
     },
     note: "The photographs on this page are illustrations made with AI.",
   },
   nl: {
-    offers: {
+    whatWeDo: {
+      eyebrow: "tokenizen",
       heading: "Wat wij doen.",
-      intro: "Zeven dingen. Kies er een om te lezen wat je krijgt, hoe je het nagaat en wat het niet is.",
-      open: "Open",
+      intro: "Drie dingen. Elk verwijst naar een pagina die zegt wat je krijgt, hoe je het nagaat en wat het niet is.",
+      groups: [
+        {
+          id: "check",
+          title: "Check je eigen code",
+          line: "Zie in een minuut wat jouw openbare GitHub-repository of betaalpunt laat zien. We lezen alleen openbare pagina's.",
+          items: ["checks"],
+        },
+        {
+          id: "find",
+          title: "Zwakke plekken vinden",
+          line: "We lezen pijplijnen en smart contracts zoals een aanvaller dat doet, en vertellen wat we vinden. Wat we missen is openbaar.",
+          items: ["security", "scan"],
+        },
+        {
+          id: "prove",
+          title: "Bonnetjes en logboeken",
+          line: "Open-source gereedschap dat vastlegt en dateert wat er gebeurde, zodat iedereen het later kan nagaan zonder ons te vertrouwen.",
+          items: ["tools", "signal-log", "sanctions"],
+        },
+      ],
     },
     tilePrice: {
       checks: "Gratis",
@@ -450,12 +416,6 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       sanctions: "Gratis",
     },
     tileName: { scan: "Cyber security scan voor smart contracts" },
-    tileStat: {
-      scan: {
-        value: "77,4%",
-        label: "van de bekende High-bugs gevonden door zes van onze onderzoeksruns samen (24 van 31). De scan die je koopt vond er 14 van de 20 in vijf audits. Elk oordeel is open.",
-      },
-    },
     pillars: [
       {
         id: "betrouwbaarheid",
@@ -491,18 +451,9 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
       secondary: "Wie wij zijn",
       subject: "Een gesprek",
     },
-    workWithUs: {
-      title: "Werk met ons",
-      intro: "Bouw je AI-agents die betalen of betaald worden, dan vraagt iemand je vroeg of laat wat de agent precies kreeg voor het geld. Wij lezen jouw betaalstroom van buitenaf na en geven je een kort rapport met bewijs dat jouw klant zelf kan nadraaien.",
-      stepsLead: "Een eerste stap kan een van deze zijn:",
-      steps: [
-        { name: "Bonnetjescontrole.", text: "We spelen je getekende bonnetjes en betaalgegevens opnieuw af met onze openbare controleprogramma's en vertellen welke beweringen een vreemde kan nagaan en welke alleen jouw woord zijn." },
-        { name: "Foutenonderzoek.", text: "We lopen na wat er gebeurt als een betaalantwoord zoekraakt, dubbel komt of betwist wordt, en zetten op een rij wat je gegevens wel en niet bewijzen." },
-        { name: "Repositorycontrole.", text: "We laten onze acht beveiligingssignalen over je openbare repositories lopen en leggen uit wat elk resultaat wel en niet zegt over de Europese Cyber Resilience Act." },
-        { name: "Implementatiecontrole.", text: "We nemen jouw implementatie van een gepubliceerde specificatie en een onafhankelijke, vanaf-nul herbouwde versie van dezelfde tekst, en publiceren precies waar de twee overeenkomen en waar niet." },
-      ],
-      othersLead: "Wat anderen over ons werk schreven:",
-      others: [
+    others: {
+      lead: "Wat anderen over ons werk schreven",
+      items: [
         { text: "Nirium nam onze 21 testgevallen van buitenaf op in de eigen testmap (pull request 398).", source: "Nirium", href: "https://github.com/nirium-protocol/nirium/pull/398" },
         { text: "De changelog van x402-decision-record bedankt ons voor een onafhankelijke verifier die alle 70 gevallen haalde.", source: "x402-decision-record", href: "https://github.com/jrosgren/x402-decision-record/blob/main/CHANGELOG.md" },
         {
@@ -511,12 +462,15 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
           href: "https://github.com/x402-foundation/x402/pull/4215#issuecomment-7046859777",
         },
       ],
-      othersOpen: "Open het origineel",
-      othersNote: "Feiten uit hun eigen pagina's, geen aanbevelingen. Elke link opent zonder inlog. We hebben alle drie gecontroleerd op 21 november 2026.",
-      closing: "Vertel ons waar je staat. Binnen twee werkdagen krijg je een afgebakend voorstel met een vaste prijs. We laten ons werk zien.",
-      more: "Hoe we werken, en de engineers die het nakeken",
-      button: "Neem contact op",
-      subject: "Werk met ons",
+      open: "Open het origineel",
+      note: "Feiten uit hun eigen pagina's, geen aanbevelingen. Elke link opent zonder inlog. We hebben alle drie gecontroleerd op 21 november 2026.",
+    },
+    merged: {
+      label: "Opgenomen in andermans project",
+      text: "Ons pull request voor een open-source AI-codeertool met meer dan 10.000 sterren is samengevoegd. In zijn test gingen de lekken van nepsleutels van 20 van de 68 gevallen naar 4.",
+      caveat: "De test dekt alleen de functie die sleutels verbergt. Wat nog lekt: een kale AWS-sleutel van 40 tekens en een wachtwoord in gewone woorden.",
+      pr: "Open het pull request",
+      note: "Lees de notitie (Engels)",
     },
     note: "De foto's op deze pagina zijn illustraties, met AI gemaakt.",
   },
