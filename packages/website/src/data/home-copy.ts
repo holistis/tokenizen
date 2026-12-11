@@ -213,9 +213,9 @@ export const HOME: Record<Locale, HomeCopy> = {
     },
     brothers: {
       heading: "Two brothers, one company.",
-      body: "We are AO Services in Eindhoven. Abdellah does everything technical: the building and the measuring. Ahmed does the consultancy, the communication and the conversations with people.",
-      abdellah: { name: "Abdellah Ouadoudi", role: "Technology and measurements", line: "Builds the tools, runs the measurements, finds the leaks." },
-      ahmed: { name: "Ahmed Ouadoudi", role: "Consultancy and communication", line: "Talks with people, explains our work and listens to what you need." },
+      body: "We are AO Services in Eindhoven. Abdellah founded the company and does most of the work himself: the building, the measuring and the conversations. Ahmed is his right hand and looks after the management.",
+      abdellah: { name: "Abdellah Ouadoudi", role: "Founder and director", line: "Builds the tools, runs the checks and takes every conversation himself." },
+      ahmed: { name: "Ahmed Ouadoudi", role: "Co-director, management", line: "Looks after the management and the running of the company." },
       contact: "Write to us",
     },
     security: {
@@ -273,9 +273,9 @@ export const HOME: Record<Locale, HomeCopy> = {
     },
     brothers: {
       heading: "Twee broers, één bedrijf.",
-      body: "Wij zijn AO Services in Eindhoven. Abdellah doet alles wat technisch is: het bouwen en het meten. Ahmed doet de consultancy, de communicatie en de gesprekken met mensen.",
-      abdellah: { name: "Abdellah Ouadoudi", role: "Techniek en metingen", line: "Bouwt het gereedschap, draait de metingen, vindt de lekken." },
-      ahmed: { name: "Ahmed Ouadoudi", role: "Consultancy en communicatie", line: "Praat met mensen, legt ons werk uit en luistert naar wat jij nodig hebt." },
+      body: "Wij zijn AO Services in Eindhoven. Abdellah richtte het bedrijf op en doet het meeste werk zelf: het bouwen, het meten en de gesprekken. Ahmed is zijn rechterhand en zorgt voor het management.",
+      abdellah: { name: "Abdellah Ouadoudi", role: "Oprichter en directeur", line: "Bouwt het gereedschap, draait de controles en voert zelf elk gesprek." },
+      ahmed: { name: "Ahmed Ouadoudi", role: "Co-directeur, management", line: "Zorgt voor het management en de gang van zaken in het bedrijf." },
       contact: "Schrijf ons",
     },
     security: {

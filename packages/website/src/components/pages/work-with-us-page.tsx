@@ -15,6 +15,7 @@ import { CHECKED_LIST_URL, PROFILE_URL, useCheckedBy } from "@/lib/evidence";
 
 type Example = { text: string; label: string; href: string };
 type WorkItem = { name: string; text: string; href: string };
+type Person = { name: string; role: string; line: string; alt: string; photo: string };
 
 interface Copy {
   chip: string;
@@ -22,6 +23,7 @@ interface Copy {
   lead: string;
   metaTitle: string;
   metaDescription: string;
+  people: { label: string; lead: string; abdellah: Person; ahmed: Person; write: string; subject: string };
   what: { label: string; paragraphs: string[] };
   how: { label: string; lead: string; steps: string[]; after: string };
   proof: {
@@ -49,6 +51,26 @@ export const COPY: Record<Locale, Copy> = {
     metaTitle: "Work with us | tokenizen",
     metaDescription:
       "Two brothers in Eindhoven who build open tools that check AI agents, payments and software, and let other engineers check them first. See who checked our work.",
+    people: {
+      label: "Who is behind us",
+      lead: "We are two brothers, and it is easy to say who does what. Abdellah started this company and does most of the work himself. Ahmed is his right hand and keeps the company running.",
+      abdellah: {
+        name: "Abdellah Ouadoudi",
+        role: "Founder and director",
+        line: "Builds the tools, runs the checks and takes every conversation himself. When you work with us, you work with Abdellah.",
+        alt: "Portrait of Abdellah Ouadoudi",
+        photo: "/media/site/people/abdellah-ouadoudi.webp",
+      },
+      ahmed: {
+        name: "Ahmed Ouadoudi",
+        role: "Co-director, management",
+        line: "Abdellah's right hand. He looks after the management and the running of the company, so the work keeps moving.",
+        alt: "Portrait of Ahmed Ouadoudi",
+        photo: "/media/site/people/ahmed-ouadoudi.webp",
+      },
+      write: "Write to Abdellah",
+      subject: "Work with Abdellah",
+    },
     what: {
       label: "What we do",
       paragraphs: [
@@ -160,9 +182,9 @@ export const COPY: Record<Locale, Copy> = {
           text: "We read your GitHub Actions workflows and your AI agent tooling for leaked secrets and for checks that fail open.",
         },
       ],
-      closing: "Tell us where you stand. We reply within two working days with a scoped proposal. We show our work.",
-      button: "Write to us",
-      subject: "Work with us",
+      closing: "Tell Abdellah where you stand. He replies himself within two working days with a scoped proposal. We show our work.",
+      button: "Write to Abdellah",
+      subject: "Work with Abdellah",
       talk: "Or start with a conversation",
     },
   },
@@ -173,6 +195,26 @@ export const COPY: Record<Locale, Copy> = {
     metaTitle: "Werk met ons | tokenizen",
     metaDescription:
       "Twee broers uit Eindhoven die open gereedschap bouwen om AI-agents, betalingen en software na te gaan, en ons werk eerst door andere engineers laten nakijken. Zie wie ons werk nakeek.",
+    people: {
+      label: "Wie er achter ons zit",
+      lead: "Wij zijn twee broers, en het is makkelijk te zeggen wie wat doet. Abdellah heeft dit bedrijf opgericht en doet het meeste werk zelf. Ahmed is zijn rechterhand en zorgt dat het bedrijf draait.",
+      abdellah: {
+        name: "Abdellah Ouadoudi",
+        role: "Oprichter en directeur",
+        line: "Bouwt het gereedschap, draait de controles en voert zelf elk gesprek. Wie met ons werkt, werkt met Abdellah.",
+        alt: "Portret van Abdellah Ouadoudi",
+        photo: "/media/site/people/abdellah-ouadoudi.webp",
+      },
+      ahmed: {
+        name: "Ahmed Ouadoudi",
+        role: "Co-directeur, management",
+        line: "De rechterhand van Abdellah. Hij zorgt voor het management en de gang van zaken in het bedrijf, zodat het werk doorloopt.",
+        alt: "Portret van Ahmed Ouadoudi",
+        photo: "/media/site/people/ahmed-ouadoudi.webp",
+      },
+      write: "Schrijf Abdellah",
+      subject: "Werken met Abdellah",
+    },
     what: {
       label: "Wat wij doen",
       paragraphs: [
@@ -284,9 +326,9 @@ export const COPY: Record<Locale, Copy> = {
           text: "We lezen je GitHub Actions-workflows en je AI-agentgereedschap op gelekte geheimen en op controles die openstaan als ze falen.",
         },
       ],
-      closing: "Vertel ons waar je staat. Binnen twee werkdagen krijg je een afgebakend voorstel. We laten ons werk zien.",
-      button: "Schrijf ons",
-      subject: "Werk met ons",
+      closing: "Vertel Abdellah waar je staat. Binnen twee werkdagen krijg je van hem zelf een afgebakend voorstel. We laten ons werk zien.",
+      button: "Schrijf Abdellah",
+      subject: "Werken met Abdellah",
       talk: "Of begin met een gesprek",
     },
   },
@@ -303,6 +345,26 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
       {children}
       <ArrowUpRight className="size-3.5" aria-hidden="true" />
     </a>
+  );
+}
+
+function PersonCard({ person, children }: { person: Person; children?: ReactNode }) {
+  return (
+    <li className="flex flex-col items-center text-center sm:items-start sm:text-left">
+      <img
+        src={person.photo}
+        alt={person.alt}
+        width={480}
+        height={480}
+        loading="lazy"
+        decoding="async"
+        className="size-40 rounded-full object-cover ring-1 ring-white/20 md:size-48"
+      />
+      <h3 className="mt-5 font-display text-2xl leading-tight text-white">{person.name}</h3>
+      <p className="mt-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">{person.role}</p>
+      <p className="mt-3 text-base leading-relaxed text-[color:var(--soft)]">{person.line}</p>
+      {children}
+    </li>
   );
 }
 
@@ -358,6 +420,19 @@ export function WorkWithUsPage() {
   return (
     <CinemaPage image="prisma" chip={c.chip} title={c.title} lead={c.lead}>
       <>
+        <Block label={c.people.label}>
+          <p>{c.people.lead}</p>
+          <ul className="mt-2 grid gap-10 sm:grid-cols-2">
+            <PersonCard person={c.people.abdellah}>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.people.subject)}`} className="btn-glow mt-5">
+                <Mail className="size-4" aria-hidden="true" />
+                {c.people.write}
+              </a>
+            </PersonCard>
+            <PersonCard person={c.people.ahmed} />
+          </ul>
+        </Block>
+
         <Block label={c.what.label}>
           {c.what.paragraphs.map((p) => (
             <p key={p}>{p}</p>
