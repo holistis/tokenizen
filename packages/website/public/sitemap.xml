@@ -299,6 +299,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenizen.nl/work-with-us" />
   </url>
   <url>
+    <loc>https://tokenizen.nl/proof</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenizen.nl/proof" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tokenizen.nl/nl/proof" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenizen.nl/proof" />
+  </url>
+  <url>
+    <loc>https://tokenizen.nl/nl/proof</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenizen.nl/proof" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tokenizen.nl/nl/proof" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenizen.nl/proof" />
+  </url>
+  <url>
     <loc>https://tokenizen.nl/about</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

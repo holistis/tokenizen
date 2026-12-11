@@ -787,14 +787,21 @@
 }
 .proof-table tbody,
 .proof-row,
-.proof-row > * {
+.proof-row > *,
+.proof-card > * {
   display: block;
 }
 .proof-table tbody {
   display: grid;
   gap: 1rem;
 }
-.proof-row {
+/* De drie getallen op de homepage: altijd kaarten, nooit de tabel. Binnenin precies zoals een rij van de tabel onder 960 px. */
+.proof-cards {
+  display: grid;
+  gap: 1rem;
+}
+.proof-row,
+.proof-card {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -979,7 +986,7 @@
 }
 
 @media (min-width: 1180px) {
-  .proof-link {
+  .proof-table .proof-link {
     white-space: nowrap;
   }
 }
@@ -991,7 +998,12 @@
 }
 
 @media (min-width: 960px) {
+  .proof-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .proof-panel {
+    /* De cijfers in de tabel schalen mee met de breedte van het paneel (cqw), zodat ze nooit breder worden dan hun kolom. */
+    container-type: inline-size;
     border-radius: 1.25rem;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
@@ -1026,25 +1038,25 @@
     color: rgba(255, 255, 255, 0.62);
   }
   .proof-head th:nth-child(1) {
-    width: 16%;
+    width: 20%;
   }
   .proof-head th:nth-child(2) {
-    width: 28%;
+    width: 26%;
   }
   .proof-head th:nth-child(3) {
-    width: 22%;
+    width: 21%;
   }
   .proof-head th:nth-child(4) {
-    width: 16%;
+    width: 15%;
   }
   .proof-head th:nth-child(5) {
     width: 18%;
   }
   /* The column header says "Measured"; the cells only repeat it on the cards. */
-  .proof-measured-word {
+  .proof-table .proof-measured-word {
     display: none;
   }
-  .proof-check {
+  .proof-table .proof-check {
     max-width: none;
     text-align: left;
   }
@@ -1074,10 +1086,14 @@
   .proof-number {
     font-size: clamp(2.6rem, 4.4vw, 3.6rem);
   }
-  .proof-by {
+  /* Het breedste cijfer ("97 of 105") is ongeveer 3,4 keer zo breed als zijn lettergrootte; de eerste kolom is 20% van het paneel min 2,5 rem opvulling. */
+  .proof-table .proof-number {
+    font-size: clamp(2rem, calc(5.8cqw - 0.75rem), 3.6rem);
+  }
+  .proof-table .proof-by {
     display: table-cell;
   }
-  .proof-by > * {
+  .proof-table .proof-by > * {
     margin: 0 0.5rem 0.5rem 0;
   }
 }
@@ -1144,6 +1160,16 @@
   }
   .cinema-body > :nth-child(even) {
     margin-left: auto;
+  }
+}
+/* Het blok met de tabel van getallen heeft de breedte van de pagina nodig, niet de 54 rem van een tekstvak: in 54 rem lopen de grote cijfers over de tekst heen. */
+.cinema-body > .pane-wide {
+  max-width: none !important;
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .cinema-body > .pane-wide {
+    padding: 1.5rem;
   }
 }
 

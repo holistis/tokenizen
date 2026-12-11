@@ -76,7 +76,7 @@ export function FindingCoin({
 }
 
 /**
- * The row never grows past 10 regular coins (see VerifiedFindsScene): once there are more
+ * The row never grows past 10 regular coins (see VerifiedFinds): once there are more
  * confirmed findings than that, the oldest ones fold into this one coin instead of a longer
  * and longer row. Same gold material and shape as a regular coin, no flip, links straight to
  * the full, growing list on the profile.

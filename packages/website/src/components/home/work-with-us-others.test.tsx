@@ -5,9 +5,10 @@ import App from "@/App";
 import { LocaleProvider, type Locale } from "@/i18n/context";
 import { readableText } from "@/test-utils/readable-text";
 
-// The "Work with us" block on the homepage names three public pages written by other people. Each link and each number is pinned here, inside
-// its phrase, so a change that no longer matches the original fails here and not in front of a reader. The originals were opened without a
-// login and their wording read on 21 November 2026. Technical work goes through "Contact us": no person is named in the block.
+// The proof page names three public pages written by other people. Each link and each number is pinned here, inside its phrase, so a change that
+// no longer matches the original fails here and not in front of a reader. The originals were opened without a login and their wording read on
+// 21 November 2026. The block used to sit in the "Work with us" box on the homepage; it moved to the proof page when the homepage was made short.
+// Technical work goes through "Contact us": no person is named in the block.
 const ORIGINALS: { href: string; en: string[]; nl: string[] }[] = [
   {
     href: "https://github.com/nirium-protocol/nirium/pull/398",
@@ -32,8 +33,8 @@ afterAll(() => {
   globalWithWindow.window = originalWindow;
 });
 
-function home(locale: Locale): string {
-  const path = locale === "nl" ? "/nl" : "/";
+function proofPage(locale: Locale): string {
+  const path = locale === "nl" ? "/nl/proof" : "/proof";
   globalWithWindow.window = {
     location: { pathname: path, search: "", hash: "", href: `https://tokenizen.nl${path}`, origin: "https://tokenizen.nl" },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
@@ -45,20 +46,20 @@ function home(locale: Locale): string {
   );
 }
 
-/** The part of the homepage text from the lead of the block up to the closing words of the box, where "Contact us" follows. */
+/** The part of the page text from the heading of the block up to the heading of the block after it. */
 function block(locale: Locale): string {
-  const text = readableText(home(locale));
-  const from = text.indexOf(locale === "nl" ? "Wat anderen over ons werk schreven:" : "What others wrote about our work:");
-  const to = text.indexOf(locale === "nl" ? "Vertel ons waar je staat" : "Tell us where you stand");
-  expect(from, "the lead of the block is on the homepage").toBeGreaterThan(-1);
-  expect(to, "the closing words of the box are on the homepage").toBeGreaterThan(from);
+  const text = readableText(proofPage(locale));
+  const from = text.indexOf(locale === "nl" ? "Wat anderen over ons werk schreven" : "What others wrote about our work");
+  const to = text.indexOf(locale === "nl" ? "Bij onze getallen staat waar je ze nagaat." : "Our numbers say where to check them.");
+  expect(from, "the heading of the block is on the proof page").toBeGreaterThan(-1);
+  expect(to, "the block after it is on the proof page").toBeGreaterThan(from);
   return text.slice(from, to);
 }
 
-describe("what others wrote about our work, in the Work with us box on the homepage", () => {
+describe("what others wrote about our work, on the proof page", () => {
   for (const locale of ["en", "nl"] as const) {
     it(`links the three originals and states their numbers in ${locale}`, () => {
-      const html = home(locale);
+      const html = proofPage(locale);
       const text = block(locale);
       for (const o of ORIGINALS) {
         expect(html).toContain(`href="${o.href}"`);
@@ -76,11 +77,19 @@ describe("what others wrote about our work, in the Work with us box on the homep
       expect(text.toLowerCase()).not.toMatch(/\b(best|leading|trusted|world-class|beste|toonaangevend)\b/);
     });
 
-    it(`keeps the Contact us button after the block in ${locale}`, () => {
-      const text = readableText(home(locale));
-      const others = text.indexOf(locale === "nl" ? "Wat anderen over ons werk schreven:" : "What others wrote about our work:");
-      const button = text.indexOf(locale === "nl" ? "Neem contact op" : "Contact us", others);
-      expect(button).toBeGreaterThan(others);
+    it(`is no longer on the homepage in ${locale}, which only links to the proof page`, () => {
+      const path = locale === "nl" ? "/nl" : "/";
+      globalWithWindow.window = {
+        location: { pathname: path, search: "", hash: "", href: `https://tokenizen.nl${path}`, origin: "https://tokenizen.nl" },
+        matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+      };
+      const html = renderToStaticMarkup(
+        <LocaleProvider locale={locale}>
+          <App />
+        </LocaleProvider>,
+      );
+      for (const o of ORIGINALS) expect(html).not.toContain(o.href);
+      expect(html).toContain(`href="${locale === "nl" ? "/nl" : ""}/proof"`);
     });
   }
 });

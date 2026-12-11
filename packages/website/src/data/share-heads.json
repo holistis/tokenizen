@@ -546,6 +546,32 @@
         }
       ]
     },
+    "/nl/proof": {
+      "lang": "nl",
+      "title": "Onze getallen | tokenizen",
+      "description": "Elk getal dat we publiceren met zijn bron, zijn datum en de manier om het opnieuw te doen, de missers inbegrepen, en wat anderen over ons werk schreven.",
+      "canonical": "https://tokenizen.nl/nl/proof",
+      "ogLocale": "nl_NL",
+      "ogUrl": "https://tokenizen.nl/nl/proof",
+      "ogTitle": "Onze getallen | tokenizen",
+      "ogDescription": "Elk getal dat we publiceren met zijn bron, zijn datum en de manier om het opnieuw te doen, de missers inbegrepen, en wat anderen over ons werk schreven.",
+      "twitterTitle": "Onze getallen | tokenizen",
+      "twitterDescription": "Elk getal dat we publiceren met zijn bron, zijn datum en de manier om het opnieuw te doen, de missers inbegrepen, en wat anderen over ons werk schreven.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/proof"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/proof"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/proof"
+        }
+      ]
+    },
     "/nl/scan": {
       "lang": "nl",
       "title": "Smart-contractscan | tokenizen",
@@ -1180,6 +1206,32 @@
         {
           "hreflang": "x-default",
           "href": "https://tokenizen.nl/privacy"
+        }
+      ]
+    },
+    "/proof": {
+      "lang": "en",
+      "title": "Our numbers | tokenizen",
+      "description": "Every number we publish with its source, its date and the way to run it again, the misses included, and what others wrote about our work.",
+      "canonical": "https://tokenizen.nl/proof",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/proof",
+      "ogTitle": "Our numbers | tokenizen",
+      "ogDescription": "Every number we publish with its source, its date and the way to run it again, the misses included, and what others wrote about our work.",
+      "twitterTitle": "Our numbers | tokenizen",
+      "twitterDescription": "Every number we publish with its source, its date and the way to run it again, the misses included, and what others wrote about our work.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/proof"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/proof"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/proof"
         }
       ]
     },

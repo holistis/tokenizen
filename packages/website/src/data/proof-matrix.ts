@@ -73,8 +73,8 @@ export const PROOF_ROWS: ProofRow[] = [
     id: "recount",
     value: { en: `${auditCount} audits`, nl: `${auditCount} audits` },
     claim: {
-      en: `Our research scan runs on ${auditCount} audits come with their verdict files and a script that recounts them, the leader's higher score included. Someone outside our team has already recounted them`,
-      nl: `Onze onderzoeksscans op ${auditCount} audits komen met hun oordeelsbestanden en een script dat alles opnieuw telt, ook de hogere score van de koploper. Iemand buiten ons team heeft het al nagerekend`,
+      en: `The results of our research scan on ${auditCount} audits come with their verdict files and a script that recounts them, the leader's higher score included. Someone outside our team has already recounted them`,
+      nl: `De resultaten van onze onderzoeksscan op ${auditCount} audits komen met hun oordeelsbestanden en een script dat alles opnieuw telt, ook de hogere score van de koploper. Iemand buiten ons team heeft het al nagerekend`,
     },
     checkedBy: "outside",
     caveats: [],
@@ -169,6 +169,21 @@ export const PROOF_ROWS: ProofRow[] = [
   },
 ];
 
+/**
+ * The numbers the homepage shows, in this order, taken from the rows above so a figure can never differ from the table on the proof page.
+ * The whole table lives on the proof page. Every id must be a row id (a test checks it, and plants a wrong one to prove the check can fail).
+ */
+export const PROOF_HIGHLIGHTS = ["recount", "repositories", "scan-misses"] as const;
+
+/** The rows of the homepage, in order. An id that is not a row is an error and never a silent gap. */
+export function highlightRows(ids: readonly string[] = PROOF_HIGHLIGHTS, rows: ProofRow[] = PROOF_ROWS): ProofRow[] {
+  return ids.map((id) => {
+    const row = rows.find((r) => r.id === id);
+    if (!row) throw new Error(`proof-matrix: the homepage shows "${id}", which is not a row`);
+    return row;
+  });
+}
+
 export const PROOF_COPY: Record<
   ProofLocale,
   {
@@ -180,11 +195,20 @@ export const PROOF_COPY: Record<
     columns: { number: string; says: string; checkedBy: string; measured: string; check: string };
     ago: (days: number) => string;
     stale: (days: number) => string;
+    /** The short version on the homepage. A row without an entry in `short` shows its own claim. */
+    teaser: { eyebrow: string; heading: string; intro: string; all: (rows: number) => string; short: Record<string, string> };
   }
 > = {
   en: {
     heading: "What we measured, and how you can check it",
     subtitle: "Every number has a source, a date and a way to run it again. When a number gets old, this page says so.",
+    teaser: {
+      eyebrow: "Proof",
+      heading: "Numbers you can check.",
+      intro: "A few of the numbers we publish. Each one has a source, a date and a way to run it again, and we also show where we missed.",
+      all: (rows) => `All ${rows} numbers, with their sources`,
+      short: { recount: "The verdict files and a recount script are open. Someone outside our team has already recounted them." },
+    },
     chips: {
       own: "Our own measurement",
       outside: "Checked by someone outside our team",
@@ -202,6 +226,13 @@ export const PROOF_COPY: Record<
   nl: {
     heading: "Wat we maten, en hoe je het zelf nagaat",
     subtitle: "Bij elk getal staat een bron, een datum en een manier om het opnieuw te doen. Wordt een getal oud, dan zegt deze pagina dat.",
+    teaser: {
+      eyebrow: "Bewijs",
+      heading: "Getallen die je kunt nagaan.",
+      intro: "Een paar van de getallen die we publiceren. Bij elk staat een bron, een datum en een manier om het opnieuw te doen, en we laten ook zien waar we misten.",
+      all: (rows) => `Alle ${rows} getallen, met hun bronnen`,
+      short: { recount: "De oordeelsbestanden en een script om opnieuw te tellen zijn openbaar. Iemand buiten ons team heeft het al nagerekend." },
+    },
     chips: {
       own: "Eigen meting",
       outside: "Nagekeken door iemand buiten ons team",
