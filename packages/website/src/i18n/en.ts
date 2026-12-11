@@ -40,8 +40,8 @@ export const en: Dictionary = {
         "label": "Blog"
       },
       {
-        "href": "/about",
-        "label": "About"
+        "href": "/work-with-us",
+        "label": "Work with us"
       }
     ],
     "checksLabel": "Free checks",

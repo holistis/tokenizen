@@ -523,7 +523,7 @@ describe("the Dutch site", () => {
     ["security", SecurityPage, ["Wat we doen", "Het hele dossier", "Schrijf ons"], ["What we do", "The whole record", "Write to us"]],
     ["scan", ScanPage, ["Wat je krijgt", "Zo ga je het na", "Open het scorebord"], ["What you get", "How you check it", "Open the scoreboard"]],
     ["tools", ToolsPage, ["Het gereedschap", "Op npm", "Geen score, geen oordeel"], ["The tools", "On npm", "No score, no verdict"]],
-    ["consultancy", ConsultancyPage, ["Praat met Ahmed", "Schrijf Ahmed", "Zo ga je het na"], ["Talk to Ahmed", "Write to Ahmed", "How you check it"]],
+    ["consultancy", ConsultancyPage, ["Praat met ons", "Schrijf ons", "Zo ga je het na"], ["Talk to us", "Write to us", "How you check it"]],
     ["about", AboutPage, ["Twee broers, één bedrijf", "Techniek en metingen", "Voorwaarden"], ["Two brothers, one company", "Technology and measurements", "Terms:"]],
   ];
 
