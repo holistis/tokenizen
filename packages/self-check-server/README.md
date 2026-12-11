@@ -116,6 +116,8 @@ Check a published dossier (the dossier file and its salt, both published when th
     node verify-dossier-seals.mjs dossier-seals.jsonl dossier.md <salt>
     ots verify <head file>.ots      # the date, from OpenTimestamps, outside our control
 
+Two limits to know. The dossier must be published byte for byte as it was when it was sealed (one added space or a different line ending gives another commitment, and the check says "not sealed"). And the list does show how many dossiers we sealed and when, which is part of what it is for, and also why a report whose receiver forbids saying anything about it must not be on it.
+
 What it does not prove: that the report was filed, when, or with whom; that it is right; that it is the only report we have; or anything about a report sealed before the list existed, because a timestamp cannot be made backwards. The time in a line is our own clock until the timestamp of the head is confirmed by Bitcoin, which takes some hours; until then nothing here may be called anchored.
 
 Not built yet: the public place where the list and its head files are served, the regular OpenTimestamps run, and the link from the place where reports are filed. Until they exist the website says "planned, not live yet".
