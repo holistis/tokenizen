@@ -13,7 +13,7 @@
 - [For AI agents](https://tokenizen.nl/agents): the two MCP endpoints you can call today (a free read-only check of eight security signals in a public GitHub repository, and a paid ownership check at 0.001 dollar per call over x402), one example call, and the two packages in the official MCP registry
 - [Talk to us](https://tokenizen.nl/consultancy): a conversation about security, the EU Cyber Resilience Act or payments between agents
 - [Work with us](https://tokenizen.nl/work-with-us): what we do, what we are working on, how we keep ourselves honest, and a live count of the engineers who checked our work, with a link to every one
-- [Two brothers, one company](https://tokenizen.nl/about): Abdellah Ouadoudi does the technical work and the measuring, Ahmed Ouadoudi does the consultancy and communication
+- [Two brothers, one company](https://tokenizen.nl/about): Abdellah Ouadoudi is the founder and director and does most of the work himself, Ahmed Ouadoudi is the co-director and looks after the management
 
 The site is in English, and every page also exists in Dutch under /nl. Source, package documentation and the specification are in a mix of Dutch and English. This file is English so agents can read it without translation.
 

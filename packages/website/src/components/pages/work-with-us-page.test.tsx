@@ -1,5 +1,7 @@
 // The work-with-us page holds itself to the rules of the other offer pages: no price, no word that claims more than we can show, plain text,
 // public links only. It also holds one rule of its own: a number about the engineers who checked our work is never typed into the page.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -102,11 +104,41 @@ describe("WorkWithUsPage", () => {
         for (const a of external) expect(a).toContain('rel="noreferrer noopener"');
       });
 
+      it("shows who is behind us: both portraits with a description, the roles, and Abdellah as the one to write to", () => {
+        const html = render(locale);
+        const c = COPY[locale].people;
+        for (const person of [c.abdellah, c.ahmed]) {
+          expect(html).toContain(`src="${person.photo}"`);
+          expect(html).toContain(`alt="${person.alt}"`);
+          expect(visibleText(html)).toContain(person.name);
+          expect(visibleText(html)).toContain(person.role);
+        }
+        expect(html.indexOf(c.abdellah.name)).toBeLessThan(html.indexOf(c.ahmed.name));
+        expect(html).toContain(`mailto:info@tokenizen.nl?subject=${encodeURIComponent(c.subject)}`);
+        expect(visibleText(html)).toContain(c.write);
+        // The people block comes before the description of what we do: a visitor sees who they would work with first.
+        expect(html.indexOf(c.label)).toBeLessThan(html.indexOf(COPY[locale].what.label));
+      });
+
       it("labels the illustrations as made with AI, like the homepage does", () => {
         expect(visibleText(render(locale))).toContain(locale === "nl" ? "illustraties, met AI gemaakt" : "illustrations made with AI");
       });
     });
   }
+
+  it("has the two portrait files, small, as webp with a transparent corner and without hidden metadata", () => {
+    for (const person of [COPY.en.people.abdellah, COPY.en.people.ahmed]) {
+      const bytes = readFileSync(join(__dirname, "../../../public", person.photo));
+      expect(bytes.length, person.photo).toBeLessThan(80000);
+      expect(bytes.subarray(0, 4).toString("latin1")).toBe("RIFF");
+      expect(bytes.subarray(8, 12).toString("latin1")).toBe("WEBP");
+      // No EXIF block (it can hold a location), and no XMP block.
+      expect(bytes.includes(Buffer.from("EXIF")), person.photo + " has EXIF").toBe(false);
+      expect(bytes.includes(Buffer.from("XMP ")), person.photo + " has XMP").toBe(false);
+      // The alpha channel is there: the photo is round and the corners are transparent, so no dark background can show.
+      expect(bytes.includes(Buffer.from("ALPH")) || bytes.includes(Buffer.from("VP8L")), person.photo + " has no alpha").toBe(true);
+    }
+  });
 
   it("is findable: in the sitemap in both languages and in llms.txt", () => {
     expect(sitemap).toContain("<loc>https://tokenizen.nl/work-with-us</loc>");

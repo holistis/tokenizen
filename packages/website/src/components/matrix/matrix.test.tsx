@@ -524,7 +524,7 @@ describe("the Dutch site", () => {
     ["scan", ScanPage, ["Wat je krijgt", "Zo ga je het na", "Open het scorebord"], ["What you get", "How you check it", "Open the scoreboard"]],
     ["tools", ToolsPage, ["Het gereedschap", "Op npm", "Geen score, geen oordeel"], ["The tools", "On npm", "No score, no verdict"]],
     ["consultancy", ConsultancyPage, ["Praat met ons", "Schrijf ons", "Zo ga je het na"], ["Talk to us", "Write to us", "How you check it"]],
-    ["about", AboutPage, ["Twee broers, één bedrijf", "Techniek en metingen", "Voorwaarden"], ["Two brothers, one company", "Technology and measurements", "Terms:"]],
+    ["about", AboutPage, ["Twee broers, één bedrijf", "Oprichter en directeur", "Voorwaarden"], ["Two brothers, one company", "Founder and director", "Terms:"]],
   ];
 
   it.each(dutch)("%s speaks Dutch: Dutch headings, no English ones left, one h1, no long dashes", (_name, Page, inDutch, notInDutch) => {
