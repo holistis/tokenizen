@@ -141,7 +141,7 @@ export const COPY: Record<Locale, Copy> = {
         {
           name: "Checks for AWS Marketplace x402",
           text: "A test implementation of Amazon's Agentic Commerce x402 rules, run against AWS's shared fixtures, with 27 extra negative test vectors.",
-          href: "https://github.com/holistis/agentic-commerce-quote-check",
+          href: "https://github.com/holistis/agentic-commerce-check",
         },
         {
           name: "muraqib",
@@ -294,7 +294,7 @@ export const COPY: Record<Locale, Copy> = {
         {
           name: "Controles voor AWS Marketplace x402",
           text: "Een testimplementatie van Amazons Agentic Commerce-x402-regels, gedraaid tegen de gedeelde voorbeelden van AWS, met 27 extra negatieve testgevallen.",
-          href: "https://github.com/holistis/agentic-commerce-quote-check",
+          href: "https://github.com/holistis/agentic-commerce-check",
         },
         {
           name: "muraqib",
