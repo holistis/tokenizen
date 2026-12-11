@@ -90,7 +90,7 @@ export function RevocationsArticle() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           Notes
         </a>
-        <p className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
           <time dateTime="2026-10-15">2026-10-15</time>
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">

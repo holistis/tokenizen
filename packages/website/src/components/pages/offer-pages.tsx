@@ -815,7 +815,7 @@ function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
   const href = card.external ? card.href : localePath(loc, card.href);
   return (
     <Tilt className="tile h-full">
-      <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wide text-[color:var(--glow)]">
+      <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">
         {card.tag}
       </p>
       <h3 className="mt-4 font-display text-2xl leading-tight">
@@ -838,7 +838,7 @@ function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
           href={card.secondary.href}
           target="_blank"
           rel="noreferrer noopener"
-          className="relative z-10 mt-3 w-fit font-mono text-xs uppercase tracking-wide text-[color:var(--soft)] underline-offset-2 hover:text-[color:var(--glow)] hover:underline"
+          className="relative z-10 mt-3 inline-flex min-h-11 w-fit items-center font-mono text-xs uppercase tracking-wide text-[color:var(--soft)] underline-offset-2 hover:text-[color:var(--glow)] hover:underline"
         >
           {card.secondary.label}
         </a>
@@ -924,8 +924,8 @@ const TALK = {
     notLabel: "Where it stops",
     notText: "No legal advice, no certificate and no promise of a result.",
     startLabel: "Start",
-    subject: "A conversation with us",
-    write: "Write to us",
+    subject: "A conversation with Abdellah",
+    write: "Write to Abdellah",
   },
   nl: {
     chip: "een gesprek",
@@ -940,8 +940,8 @@ const TALK = {
     notLabel: "Waar het ophoudt",
     notText: "Geen juridisch advies, geen certificaat en geen belofte van een uitkomst.",
     startLabel: "Start",
-    subject: "Een gesprek met ons",
-    write: "Schrijf ons",
+    subject: "Een gesprek met Abdellah",
+    write: "Schrijf Abdellah",
   },
 };
 

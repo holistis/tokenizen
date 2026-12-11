@@ -265,7 +265,7 @@ export function PageHero({ image, chip, title, lead }: { image: string; chip: st
           <a href={localePath(locale, "/")} className="block w-fit font-mono text-xs uppercase tracking-[0.2em] text-white/70 hover:text-white">
             tokenizen.nl
           </a>
-          <p className="mt-5 inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wide text-[color:var(--glow)]">{chip}</p>
+          <p className="mt-5 inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">{chip}</p>
           <h1 className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl md:text-6xl">{title}</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">{lead}</p>
         </div>

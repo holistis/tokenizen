@@ -499,7 +499,7 @@ export function WorkWithUsPage() {
               <Mail className="size-4" aria-hidden="true" />
               {c.hire.button}
             </a>
-            <a href={localePath(locale, "/consultancy")} className="font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
+            <a href={localePath(locale, "/consultancy")} className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
               {c.hire.talk}
             </a>
           </div>

@@ -20,7 +20,8 @@ export function LanguageToggle() {
         const content = (
           <span
             className={cn(
-              "inline-flex h-7 items-center justify-center rounded-[calc(var(--radius)-2px)] px-2 font-mono text-[11px] font-medium tracking-wide transition-colors",
+              // seg-h: at least thumb-sized on a phone or tablet, the small height on a desktop with a mouse (see index.css).
+              "seg-h inline-flex items-center justify-center rounded-[calc(var(--radius)-2px)] px-2 font-mono text-xs font-medium tracking-wide transition-colors",
               active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >

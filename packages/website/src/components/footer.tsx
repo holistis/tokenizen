@@ -48,10 +48,10 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 font-mono text-sm">
+          <div className="flex flex-col gap-1 font-mono text-sm">
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center gap-2 text-foreground hover:text-primary"
+              className="inline-flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
             >
               <Mail className="size-4" aria-hidden="true" />
               {CONTACT_EMAIL}
@@ -60,7 +60,7 @@ export function Footer() {
               href={GITHUB_URL}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 text-foreground hover:text-primary"
+              className="inline-flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
             >
               <Github className="size-4" aria-hidden="true" />
               {t.footer.githubLabel}
@@ -76,20 +76,20 @@ export function Footer() {
               href={OPENSSF_PROJECT_URL}
               target="_blank"
               rel="noreferrer noopener"
-              className="flex w-fit items-center gap-4 font-mono text-sm text-foreground hover:text-primary"
+              className="flex min-h-11 w-fit items-center gap-4 font-mono text-sm text-foreground hover:text-primary"
               data-testid="openssf-badge"
             >
               <img src={OPENSSF_BADGE_SRC} width={64} height={64} alt="" aria-hidden="true" loading="lazy" decoding="async" className="size-16 shrink-0" />
               <span className="min-w-0">{t.footer.badgeText}</span>
             </a>
-            <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+            <p className="flex flex-wrap gap-x-4 font-mono text-xs">
               {[
                 { href: "/signal-log", label: t.footer.signalLogLabel },
                 { href: "/track-record", label: t.footer.trackRecordLabel },
                 { href: "/terms", label: t.footer.termsLabel },
                 { href: "/privacy", label: t.footer.privacyLabel },
               ].map((l) => (
-                <a key={l.href} href={resolveNavHref(l.href, locale)} className="text-foreground underline-offset-2 hover:underline">
+                <a key={l.href} href={resolveNavHref(l.href, locale)} className="inline-flex min-h-11 items-center text-foreground underline-offset-2 hover:underline">
                   {l.label}
                 </a>
               ))}

@@ -18,7 +18,7 @@ export function BadgeSnippet({ entry }: { entry: TrustRadarEntry }) {
 
   return (
     <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-muted/40 p-2">
-      <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-muted-foreground">{snippet}</code>
+      <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-muted-foreground">{snippet}</code>
       <CopyButton value={snippet} copyLabel="Copy badge snippet" copiedLabel="Copied" />
     </div>
   );

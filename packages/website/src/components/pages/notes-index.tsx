@@ -185,7 +185,7 @@ function PostIndex({ kind }: { kind: PostKind }) {
           {lang.back}
         </a>
 
-        <p className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{copy.heading}</p>
+        <p className="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{copy.heading}</p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">{copy.heading}</h1>
         <p className="mt-5 text-base leading-relaxed text-muted-foreground">{copy.intro}</p>
         {lang.languageNote ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{lang.languageNote}</p> : null}
@@ -198,9 +198,9 @@ function PostIndex({ kind }: { kind: PostKind }) {
 
         {featured ? (
           <section className="mt-12" aria-label={copy.latest}>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{featured.pinned ? lang.pinned : copy.latest}</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{featured.pinned ? lang.pinned : copy.latest}</p>
             <div className="mt-3 rounded-lg border border-primary/40 bg-card p-6 md:p-8">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 <time dateTime={featured.date}>{featured.date}</time>
                 {featured.readMinutes ? (
                   <span>
@@ -234,11 +234,11 @@ function PostIndex({ kind }: { kind: PostKind }) {
 
         {rest.length > 0 ? (
           <>
-            <h2 className="mt-14 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{copy.more}</h2>
+            <h2 className="mt-14 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{copy.more}</h2>
             <ul className="mt-2 space-y-10">
               {rest.map((entry) => (
                 <li key={entry.slug} className="border-t border-border pt-8">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                     <time dateTime={entry.date}>{entry.date}</time>
                   </p>
                   <h3 className="mt-3 font-display text-xl font-semibold tracking-tight md:text-2xl">
