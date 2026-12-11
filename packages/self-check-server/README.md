@@ -93,3 +93,29 @@ Check your own report (job number and the report file you received):
 What it does not prove: which version of the code was scanned (the job record holds no commit), that the report is right, or that the code is safe. A chain can be rebuilt from the start; only the timestamp of the head dates it, and a timestamp is not an anchor until Bitcoin has confirmed it.
 
 Where it is served: the scan server answers `GET /api/bug-intel-receipts` (added 30 October 2026, read only, our own test runs left out). The daily run (`bench/scan-receipts-daily.sh`) fetches it into one directory, and this API shows that directory read only when `SCAN_RECEIPTS_DIR` is set: `GET /api/scan-receipts` (the list), `GET /api/scan-receipts/heads` (the head files) and `GET /api/scan-receipts/heads/<name>` (a head and its `.ots` stamp). The visitor never chooses a path; a name must match `head-YYYYMMDD-HHMM.txt` or its `.ots`.
+
+## The public list of sealed dossiers (built, not live)
+
+A public list for security reports that are under embargo. Every line holds one commitment and nothing else, so that when the fix is out we can publish the dossier and a reader can see that we had it on that date. `src/dossier-seals.ts` is the chain (pure functions), `src/dossier-seals-files.ts` writes the two files, `bench/dossier-seals.mjs` is the command, and `packages/website/public/verify-dossier-seals.mjs` is the one-file checker (a test makes sure it judges exactly like the module, on a good list and on every kind of broken list the tests plant).
+
+What a line holds: the SHA-256 of a fixed domain string, a secret salt of 32 random bytes and the dossier. No program, title, receiver, severity or filing date; a line with any member beyond `v`, `seq`, `commitment`, `sealedAt`, `prev` and `hash` does not verify. The salt is what stops a short or predictable dossier from being guessed from its hash.
+
+Which reports may be listed is decided by the rules of the party we report to, not by us. As read on 11 December 2026: Intigriti's community code of conduct says that until the platform and the company have both approved in writing, you may not disclose any information related to your submission (https://kb.intigriti.com/en/articles/5247238-community-code-of-conduct), which covers its existence and its date. HackerOne's disclosure guidelines (https://www.hackerone.com/disclosure-guidelines) address the content of a report and say nothing about its existence, private programs are under strict non-disclosure by default, and a program's own policy can override the guidelines. So the default is no: `seal` refuses without a stated basis (at least 20 characters, kept in the private register), for example "sent straight to the maintainers by email, no platform rules apply" or "written permission from the platform and the company, dated ...". When in doubt, do not seal.
+
+Build first (`npm run build`), the command reads the compiled modules.
+
+    node bench/dossier-seals.mjs seal dossier.md --basis="..." --list=dossier-seals.jsonl --register=/somewhere/private/register.jsonl
+    node bench/dossier-seals.mjs head --list=dossier-seals.jsonl --out=head.txt     # then:  ots stamp head.txt
+    node bench/dossier-seals.mjs open dossier.md --register=/somewhere/private/register.jsonl --list=dossier-seals.jsonl     # the salt, when the fix is out
+
+The register holds the secret salts and the basis of every seal. It is never published, and `seal` refuses a register that sits inside a git repository. The register is written first and the list second, both through a temporary file and a rename: if the second write fails, the salt is already safe and the same command publishes the same commitment later; the other order could leave a public line that nobody can ever open. A lock file stops two seals from overwriting each other.
+
+Check a published dossier (the dossier file and its salt, both published when the fix is out):
+
+    curl -O https://tokenizen.nl/verify-dossier-seals.mjs
+    node verify-dossier-seals.mjs dossier-seals.jsonl dossier.md <salt>
+    ots verify <head file>.ots      # the date, from OpenTimestamps, outside our control
+
+What it does not prove: that the report was filed, when, or with whom; that it is right; that it is the only report we have; or anything about a report sealed before the list existed, because a timestamp cannot be made backwards. The time in a line is our own clock until the timestamp of the head is confirmed by Bitcoin, which takes some hours; until then nothing here may be called anchored.
+
+Not built yet: the public place where the list and its head files are served, the regular OpenTimestamps run, and the link from the place where reports are filed. Until they exist the website says "planned, not live yet".
