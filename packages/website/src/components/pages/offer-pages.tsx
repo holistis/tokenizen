@@ -228,7 +228,7 @@ const SECURITY = {
     recordNote: "These are our own records. They are not an outside audit of us.",
     sealedLabel: "Sealed dossiers (planned)",
     sealedText:
-      "Reports under embargo cannot be shown. We plan to put each one on a public list with its date and a fingerprint, without its content. When the fix is out we publish the dossier, and anyone can recompute the fingerprint and see that we had it on that date. It is the same idea as our Signal log. It is not live yet.",
+      "Reports under embargo cannot be shown. For the reports we may list, we plan to put each one on a public list with its date and a fingerprint, without its content. Some platforms forbid saying anything about a report, even that it exists, so a report only goes on the list where the rules of the receiver allow it. When the fix is out we publish the dossier, and anyone can recompute the fingerprint and see that we had it on that date. It is the same idea as our Signal log. The tool is built and open source; the list is not live yet.",
     notLabel: "Where it stops",
     notText: "Not a penetration test of your production systems and not a certificate. You get a written report, privately, with the evidence we have for each finding and what is still open.",
     startLabel: "Start",
@@ -254,7 +254,7 @@ const SECURITY = {
     recordNote: "Dit is onze eigen administratie. Het is geen audit van ons door een buitenstaander.",
     sealedLabel: "Verzegelde dossiers (gepland)",
     sealedText:
-      "Meldingen onder embargo kunnen we niet tonen. We willen elk ervan op een openbare lijst zetten met zijn datum en een vingerafdruk, zonder de inhoud. Zodra de reparatie er is publiceren we het dossier, en iedereen kan de vingerafdruk narekenen en zien dat we het op die datum al hadden. Het is hetzelfde idee als ons Signal log. Het is nog niet live.",
+      "Meldingen onder embargo kunnen we niet tonen. Voor de meldingen die we mogen vermelden willen we elk ervan op een openbare lijst zetten met zijn datum en een vingerafdruk, zonder de inhoud. Sommige platforms verbieden dat je iets over een melding zegt, zelfs dat ze bestaat, dus een melding komt alleen op de lijst waar de regels van de ontvanger dat toestaan. Zodra de reparatie er is publiceren we het dossier, en iedereen kan de vingerafdruk narekenen en zien dat we het op die datum al hadden. Het is hetzelfde idee als ons Signal log. Het gereedschap is gebouwd en open source; de lijst is nog niet live.",
     notLabel: "Waar het ophoudt",
     notText: "Geen penetratietest van je productiesystemen en geen certificaat. Je krijgt privé een schriftelijk rapport, met het bewijs dat we per vondst hebben en wat nog open staat.",
     startLabel: "Start",
