@@ -129,7 +129,7 @@ export function ChainDemo({ locale }: { locale: "en" | "nl" }) {
         <button
           type="button"
           onClick={() => setLines(DEMO_LINES)}
-          className="rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-wide text-muted-foreground hover:text-foreground"
+          className="min-h-11 rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-wide text-muted-foreground hover:text-foreground"
         >
           {T.reset}
         </button>

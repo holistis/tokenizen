@@ -61,7 +61,7 @@ export function OfferTiles({ locale }: { locale: Locale }) {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {OFFERS[locale].map((offer) => (
             <Tilt key={offer.id} as="article" className="tile">
-              <p id={`aanbod-${offer.id}`} className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wide text-[color:var(--glow)]">
+              <p id={`aanbod-${offer.id}`} className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">
                 {offer.status}
               </p>
               <h3 className="mt-5 font-display text-3xl leading-tight">
@@ -131,7 +131,7 @@ function WorkWithUsTile({ locale }: { locale: Locale }) {
           <Mail className="size-4" aria-hidden="true" />
           {c.button}
         </a>
-        <a href={localePath(locale, "/work-with-us")} className="font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
+        <a href={localePath(locale, "/work-with-us")} className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
           {c.more}
         </a>
       </div>
@@ -276,7 +276,7 @@ export function SecurityScene({ locale }: { locale: Locale }) {
       <ul className="mt-6 space-y-5">
         {c.items.map((item) => (
           <li key={item.chip} className="border-t border-white/10 pt-4">
-            <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wide text-[color:var(--glow)]">{item.chip}</p>
+            <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">{item.chip}</p>
             <p className="mt-3 text-sm leading-relaxed text-[color:var(--soft)]">{item.text}</p>
             {item.href ? (
               <a href={item.href} className="mt-3 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">

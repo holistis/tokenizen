@@ -101,11 +101,11 @@ export function Header() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="container flex h-16 items-center justify-between gap-4">
-        <a href={resolveNavHref("#top", locale)} className="flex items-baseline gap-2 font-display text-lg font-semibold tracking-tight">
+        <a href={resolveNavHref("#top", locale)} className="flex items-baseline gap-2 py-2.5 font-display text-lg font-semibold tracking-tight">
           tokenizen
-          <span className="hidden font-mono text-[10px] font-normal uppercase tracking-[0.2em] text-muted-foreground sm:inline">
+          <span className="hidden font-mono text-xs font-normal uppercase tracking-[0.2em] text-muted-foreground sm:inline">
             .nl
           </span>
         </a>
@@ -121,8 +121,11 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <LanguageToggle />
-          <ThemeToggle />
-          <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
+          {/* On a phone three more small buttons next to the menu button do not fit under a thumb: the theme choice sits in the menu there. */}
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+          <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex [@media(pointer:coarse)]:min-h-11">
             <a href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
               <Github className="size-3.5" aria-hidden="true" />
               {t.header.github}
@@ -150,6 +153,10 @@ export function Header() {
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background 2xl:hidden"
         >
           <ul className="container flex flex-col gap-1 py-3">
+            <li className="flex items-center justify-between gap-3 px-2 pb-3 sm:hidden">
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.themeToggle.groupLabel}</span>
+              <ThemeToggle />
+            </li>
             {t.header.links.map((link) => (
               <li key={link.href}>
                 <a
@@ -162,7 +169,7 @@ export function Header() {
               </li>
             ))}
             <li className="mt-2 border-t border-border pt-3">
-              <p className="px-2 pb-1 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-primary">{t.header.checksLabel}</p>
+              <p className="px-2 pb-1 font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.header.checksLabel}</p>
               <ul className="flex flex-col gap-1">
                 {checks.map((item) => (
                   <li key={item.href}>

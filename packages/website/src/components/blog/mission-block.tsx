@@ -8,7 +8,7 @@ export function MissionBlock() {
       aria-label={MISSION.eyebrow}
       className="mt-12 rounded-lg border border-border bg-muted/40 p-6 md:p-8"
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{MISSION.eyebrow}</p>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{MISSION.eyebrow}</p>
       <p className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight md:text-2xl">
         {MISSION.headline}
       </p>

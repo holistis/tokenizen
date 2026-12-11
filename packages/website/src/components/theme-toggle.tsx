@@ -32,7 +32,8 @@ export function ThemeToggle() {
             title={label}
             onClick={() => setTheme(value)}
             className={cn(
-              "inline-flex size-7 items-center justify-center rounded-[calc(var(--radius)-2px)] transition-colors",
+              // seg-sq: a thumb-sized square on a phone or tablet, the small square on a desktop with a mouse (see index.css).
+              "seg-sq inline-flex items-center justify-center rounded-[calc(var(--radius)-2px)] transition-colors",
               active
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",

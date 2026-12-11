@@ -179,6 +179,13 @@
     padding-right: 1.25rem;
   }
 
+  @media (max-width: 479px) {
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+  }
+
   @media (min-width: 768px) {
     .container {
       padding-left: 2rem;
@@ -515,10 +522,15 @@
   backdrop-filter: blur(14px) saturate(1.2);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 1.25rem;
-  padding: 1.75rem;
+  padding: 1.25rem;
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+@media (min-width: 480px) {
+  .glass {
+    padding: 1.75rem;
+  }
 }
 @media (min-width: 768px) {
   .glass {
@@ -549,11 +561,16 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.75rem;
+  padding: 1.25rem;
   border-radius: 1.25rem;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
   border: 1px solid rgba(255, 255, 255, 0.12);
   transition: border-color 0.2s;
+}
+@media (min-width: 480px) {
+  .tile {
+    padding: 1.75rem;
+  }
 }
 .tile::before {
   content: "";
@@ -1105,10 +1122,15 @@
   backdrop-filter: blur(14px) saturate(1.2);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 1.25rem;
-  padding: 1.75rem;
+  padding: 1.25rem;
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+@media (min-width: 480px) {
+  .cinema-body > * {
+    padding: 1.75rem;
+  }
 }
 @media (min-width: 768px) {
   .cinema-body > * {
@@ -1140,4 +1162,93 @@
   background:
     linear-gradient(90deg, rgba(6, 9, 10, 0.8), rgba(6, 9, 10, 0.45) 60%, rgba(6, 9, 10, 0.2)),
     linear-gradient(180deg, rgba(6, 9, 10, 0.5), rgba(6, 9, 10, 0.88));
+}
+
+/* ---------------------------------------------------------------------------
+   Telefoon en tablet. Deze regels staan bewust buiten de lagen en dus boven de losse klassen.
+   - Duimgrootte: een knop die je met een vinger raakt is minstens 44 px hoog (de richtlijn van Apple en Google). Met een muis
+     blijven de kleine knoppen van de kop zoals ze waren.
+   - Invoervelden zijn 16 px: iOS Safari zoomt de hele pagina in zodra je in een veld tikt dat kleiner is, en zoomt niet terug.
+   - Op een telefoon is wazig glas over een foto zwaar voor de grafische chip en laat de pagina haperen bij het scrollen: daar
+     komt een dichter donker vlak voor in de plaats, dat er bijna hetzelfde uitziet, zonder de blur.
+   - De langzame zoom van de kopfoto draait eindeloos en kost batterij: op een telefoon staat de foto stil.
+   --------------------------------------------------------------------------- */
+.seg-h {
+  height: 2.75rem;
+  min-width: 2.75rem;
+}
+.seg-sq {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+@media (min-width: 640px) and (pointer: fine) {
+  .seg-h {
+    height: 1.75rem;
+    min-width: 0;
+  }
+  .seg-sq {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+/* Voor elk aanraakscherm, ook een iPad in staand formaat (768 px): invoervelden van 16 px en geen tekst onder 12 px. */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  select {
+    min-height: 2.75rem;
+  }
+
+  /* Tekst kleiner dan 12 px is op een telefoon niet te lezen. */
+  .proof-flag,
+  .coin-featured-label,
+  .coin-face--back {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .glass,
+  .cinema-body > *,
+  .chip-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(8, 12, 13, 0.86);
+  }
+  .hero-media {
+    animation: none;
+  }
+}
+/* De munt wordt op een smalle telefoon iets groter, zodat de feiten op de achterkant in 12 px passen. */
+@media (max-width: 479px) {
+  .coin-tilt {
+    width: 12.5rem;
+  }
+  .coin-tilt[data-featured="true"] {
+    width: 14rem;
+  }
+}
+
+/* Losse links en knoppen in de pagina (geen links midden in een zin) zijn met een vinger goed te raken: minstens 44 px hoog. De links op de
+   achterkant van een munt vallen erbuiten, daar is de ruimte te klein. */
+@media (pointer: coarse) {
+  main a:where(.inline-flex, .flex, .block, .inline-block):not(.coin *),
+  main button:where(.inline-flex, .flex, .block):not(.coin *) {
+    min-height: 2.75rem;
+    align-content: center;
+  }
+  /* De link op de achterkant van een munt: de ruimte rond de woorden wordt groter, de plaats van de woorden blijft gelijk. */
+  .coin-face--back a {
+    padding: 0.6rem 0.5rem;
+    margin-block: -0.5rem;
+  }
+  /* De link "Ga het zelf na" in de rijen van de bewijstabel. */
+  .proof-link {
+    padding-block: 0.85rem;
+  }
 }

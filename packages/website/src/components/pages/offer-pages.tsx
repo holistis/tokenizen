@@ -815,7 +815,7 @@ function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
   const href = card.external ? card.href : localePath(loc, card.href);
   return (
     <Tilt className="tile h-full">
-      <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wide text-[color:var(--glow)]">
+      <p className="inline-flex w-fit rounded-full border border-white/20 px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">
         {card.tag}
       </p>
       <h3 className="mt-4 font-display text-2xl leading-tight">
@@ -838,7 +838,7 @@ function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
           href={card.secondary.href}
           target="_blank"
           rel="noreferrer noopener"
-          className="relative z-10 mt-3 w-fit font-mono text-xs uppercase tracking-wide text-[color:var(--soft)] underline-offset-2 hover:text-[color:var(--glow)] hover:underline"
+          className="relative z-10 mt-3 inline-flex min-h-11 w-fit items-center font-mono text-xs uppercase tracking-wide text-[color:var(--soft)] underline-offset-2 hover:text-[color:var(--glow)] hover:underline"
         >
           {card.secondary.label}
         </a>

@@ -238,7 +238,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
           {post.kind === "blog" ? "Blog" : "Notes"}
         </a>
 
-        <p className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
           <time dateTime={post.date}>{post.date}</time>
           <span aria-hidden="true">/</span>
           <span>{post.readMinutes} min read</span>

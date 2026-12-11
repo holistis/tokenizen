@@ -15,7 +15,7 @@ export function Portrait({ name, photo, alt }: { name: string; photo?: string; a
           <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
             <span className="font-display text-[8rem] leading-none text-foreground sm:text-[9rem]">{initial}</span>
           </div>
-          <span className="absolute bottom-2 left-3 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{name}</span>
+          <span className="absolute bottom-2 left-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">{name}</span>
         </>
       )}
     </div>

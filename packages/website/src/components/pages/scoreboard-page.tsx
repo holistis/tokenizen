@@ -215,7 +215,7 @@ function RunCard({ run }: { run: ScoreRun }) {
         <Badge variant={pending ? "neutral" : "primary"}>{pending ? c.pending : c.measured}</Badge>
         <Badge variant={evidence}>{tunedLabel(run.tunedOn, locale)}</Badge>
         {run.date ? (
-          <time dateTime={run.date} className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+          <time dateTime={run.date} className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
             {run.date}
           </time>
         ) : null}
@@ -266,7 +266,7 @@ export function ScoreboardPage() {
   return (
     <CinemaPage image="weegschaal" chip={c.chip} title={c.title} lead={c.lead}>
       <div className="max-w-3xl">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{c.eyebrow}</p>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{c.eyebrow}</p>
         <p className="mt-3 text-sm text-muted-foreground">{c.updated(SCORE_UPDATED)}</p>
         <p className="mt-3 text-sm leading-relaxed">
           {c.rule}{" "}
