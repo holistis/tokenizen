@@ -924,8 +924,8 @@ const TALK = {
     notLabel: "Where it stops",
     notText: "No legal advice, no certificate and no promise of a result.",
     startLabel: "Start",
-    subject: "A conversation with Abdellah",
-    write: "Write to Abdellah",
+    subject: "A conversation with us",
+    write: "Write to us",
   },
   nl: {
     chip: "een gesprek",
@@ -940,8 +940,8 @@ const TALK = {
     notLabel: "Waar het ophoudt",
     notText: "Geen juridisch advies, geen certificaat en geen belofte van een uitkomst.",
     startLabel: "Start",
-    subject: "Een gesprek met Abdellah",
-    write: "Schrijf Abdellah",
+    subject: "Een gesprek met ons",
+    write: "Schrijf ons",
   },
 };
 
