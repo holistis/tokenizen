@@ -3,11 +3,13 @@ import { ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaPage } from "@/components/home/cinema";
 import { Block } from "@/components/pages/offer-pages";
+import { Bullet, CheckedByCount } from "@/components/proof/checked-by-count";
 import { useMeta } from "@/components/pages/legal-page";
 import { CINEMA, CONTACT_EMAIL, type Locale } from "@/data/home-copy";
+import { PROOF_COPY } from "@/data/proof-matrix";
 import { useLocale } from "@/i18n/context";
 import { localePath } from "@/lib/locale-paths";
-import { CHECKED_LIST_URL, PROFILE_URL, useCheckedBy } from "@/lib/evidence";
+import { CHECKED_LIST_URL, PROFILE_URL } from "@/lib/evidence";
 
 // The page that says what we do, what we are working on and how we stay honest, with a count of the engineers who checked our work that anyone can
 // click through. It follows the house rules of the other offer pages: no price, no word that claims more than we can show, plain text, and
@@ -91,14 +93,14 @@ export const COPY: Record<Locale, Copy> = {
     },
     proof: {
       label: "Proof you can click",
-      always: "Other engineers have checked our work, and you can open every one of them.",
-      numberLabel: "other engineers have checked, rerun or accepted our work.",
+      always: PROOF_COPY.en.teaser.checked.lead,
+      numberLabel: PROOF_COPY.en.teaser.checked.numberLabel,
       ranOrFound: (n) => `${n} recomputed it, ran it again or found a bug in it.`,
       confirmedOrUse: (n) => `${n} confirmed a problem we reported, merged a fix of ours or use our work in their own.`,
       source:
         "This number is not typed into the page. The page reads it, live, from the same file that fills our GitHub profile, so the two always show the same count.",
-      unavailable: "The live count could not be loaded just now. The number and every name are on our GitHub profile.",
-      listLink: "See every name, what each one did and where to check it",
+      unavailable: PROOF_COPY.en.teaser.checked.unavailable,
+      listLink: PROOF_COPY.en.teaser.checked.listLink,
       profileLink: "Our GitHub profile",
       examplesLead: "A few you can open right now:",
       examples: [
@@ -244,14 +246,14 @@ export const COPY: Record<Locale, Copy> = {
     },
     proof: {
       label: "Bewijs waar je op kunt klikken",
-      always: "Andere engineers hebben ons werk nagekeken, en je kunt ze stuk voor stuk openen.",
-      numberLabel: "andere engineers hebben ons werk nagekeken, opnieuw gedraaid of geaccepteerd.",
+      always: PROOF_COPY.nl.teaser.checked.lead,
+      numberLabel: PROOF_COPY.nl.teaser.checked.numberLabel,
       ranOrFound: (n) => `${n} rekenden het na, draaiden het opnieuw of vonden er een fout in.`,
       confirmedOrUse: (n) => `${n} bevestigden een probleem dat wij meldden, voegden een fix van ons samen of gebruiken ons werk in hun eigen werk.`,
       source:
         "Dit getal is niet in de pagina getypt. De pagina leest het live uit hetzelfde bestand dat ons GitHub-profiel vult, dus allebei tonen ze altijd hetzelfde aantal.",
-      unavailable: "Het actuele aantal kon nu niet geladen worden. Het aantal en elke naam staan op ons GitHub-profiel.",
-      listLink: "Bekijk elke naam, wat elk deed en waar je het kunt nagaan",
+      unavailable: PROOF_COPY.nl.teaser.checked.unavailable,
+      listLink: PROOF_COPY.nl.teaser.checked.listLink,
       profileLink: "Ons GitHub-profiel",
       examplesLead: "Een paar die je nu kunt openen:",
       examples: [
@@ -386,51 +388,6 @@ function PersonCard({ person, children }: { person: Person; children?: ReactNode
   );
 }
 
-function Bullet({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex gap-3 text-base leading-relaxed text-[color:var(--soft)]">
-      <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-[color:var(--glow)]" />
-      <span>{children}</span>
-    </li>
-  );
-}
-
-/** The live count and what it is made of. It carries data-capture-skip: the number changes when someone is added, so the saved page text leaves it out. */
-function Count({ c }: { c: Copy["proof"] }) {
-  const state = useCheckedBy();
-  if (state.status === "loading") {
-    return (
-      <div data-capture-skip aria-busy="true" className="min-h-28">
-        <p className="font-display text-6xl leading-none text-[color:var(--soft)] md:text-8xl" aria-hidden="true">
-          ...
-        </p>
-      </div>
-    );
-  }
-  if (state.status === "unavailable") {
-    return (
-      <div data-capture-skip>
-        <p className="text-sm leading-relaxed text-[color:var(--soft)]">{c.unavailable}</p>
-      </div>
-    );
-  }
-  const { count, ranOrFound, confirmedOrUse } = state.data;
-  return (
-    <div data-capture-skip>
-      <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1" aria-live="polite">
-        <span className="font-display text-6xl leading-none text-[color:var(--glow)] md:text-8xl">{count}</span>
-        <span className="text-lg leading-snug text-white/90">{c.numberLabel}</span>
-      </p>
-      {ranOrFound !== null && confirmedOrUse !== null ? (
-        <ul className="mt-5 space-y-2">
-          <Bullet>{c.ranOrFound(ranOrFound)}</Bullet>
-          <Bullet>{c.confirmedOrUse(confirmedOrUse)}</Bullet>
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
 export function WorkWithUsPage() {
   const locale: Locale = useLocale().locale === "nl" ? "nl" : "en";
   const c = COPY[locale];
@@ -474,7 +431,7 @@ export function WorkWithUsPage() {
 
         <Block label={c.proof.label}>
           <p>{c.proof.always}</p>
-          <Count c={c.proof} />
+          <CheckedByCount c={c.proof} />
           <p className="text-sm leading-relaxed text-[color:var(--soft)]">{c.proof.source}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <ExternalLink href={CHECKED_LIST_URL}>{c.proof.listLink}</ExternalLink>

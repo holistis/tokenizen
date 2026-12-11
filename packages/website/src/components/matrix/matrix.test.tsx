@@ -15,7 +15,9 @@ import { ProofPage } from "@/components/pages/proof-page";
 import { BENCHMARK_REPOSITORIES, BENCHMARK_SIGNALS } from "@/data/cra-benchmark";
 import { findPostByPath } from "@/data/blog-posts";
 import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, HOME, MERGED_NOTE_PATH, MERGED_PR_URL, OFFERS } from "@/data/home-copy";
-import { highlightRows, PROOF_HIGHLIGHTS } from "@/data/proof-matrix";
+import { highlightRows, PROOF_COPY, PROOF_HIGHLIGHTS } from "@/data/proof-matrix";
+import { VERIFIED_FINDS, VERIFIED_FINDS_COPY } from "@/data/verified-finds";
+import { CHECKED_LIST_URL, EVIDENCE_URL } from "@/lib/evidence";
 import { SCORE_RUNS } from "@/data/scoreboard";
 import { LocaleProvider, type Locale } from "@/i18n/context";
 import { readableText } from "@/test-utils/readable-text";
@@ -272,8 +274,9 @@ const ON_HOME = [0, 3, 6];
 
 // The homepage answers four questions: what do they do, what can I do right now, can I trust them, how do I reach them. It stays short. The check
 // below counts the blocks and the characters, and a planted extra block or wall of text must fail it: a check that cannot fail would say nothing.
-const MAX_HOME_BLOCKS = 4;
-const MAX_HOME_CHARACTERS = 3000; // measured on 11 December 2026: 2,100 in English, 2,300 in Dutch
+// Trust has two blocks (who checked our work with the numbers, and the coins of the confirmed findings), so there are five blocks.
+const MAX_HOME_BLOCKS = 5;
+const MAX_HOME_CHARACTERS = 4500; // measured on 11 December 2026: 3,977 in English, 4,218 in Dutch (the coin backs hold about 1,900 of it)
 
 function homeStaysShort(html: string): boolean {
   const blocks = html.match(/<section/g)?.length ?? 0;
@@ -281,11 +284,11 @@ function homeStaysShort(html: string): boolean {
 }
 
 describe("the homepage", () => {
-  it.each(["en", "nl"] as const)("renders in %s with one h1 and the four blocks in order: introduction, what we do, the numbers, the conversation", (locale) => {
+  it.each(["en", "nl"] as const)("renders in %s with one h1 and the five blocks in order: introduction, what we do, the numbers, the coins, the conversation", (locale) => {
     const html = page(locale, <HomePage />);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain(HOME[locale].hero.h1a);
-    const at = ["top", "aanbod", "bewijs", "praat"].map((id) => html.indexOf(`id="${id}"`));
+    const at = ["top", "aanbod", "bewijs", "bevestigd", "praat"].map((id) => html.indexOf(`id="${id}"`));
     expect(at.every((i) => i > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(html).not.toMatch(LONG_DASH);
@@ -297,6 +300,50 @@ describe("the homepage", () => {
     const html = page("en", <HomePage />);
     expect(homeStaysShort(`${html}<section>one more block</section>`)).toBe(false);
     expect(homeStaysShort(html.replace("</section>", `<p>${"word ".repeat(900)}</p></section>`))).toBe(false);
+  });
+
+  // The count of the engineers who checked our work is read live, so no digit may stand in front of its label in the page itself. A number typed
+  // into the copy would go stale the day someone is added, which is what the live reading is there to prevent.
+  const typedCount = (html: string, locale: "en" | "nl") => {
+    const label = PROOF_COPY[locale].teaser.checked.numberLabel;
+    return new RegExp(String.raw`\d[\d.,]*\s*(<[^>]+>\s*)*${label.slice(0, 20)}`).test(html);
+  };
+
+  it.each(["en", "nl"] as const)("shows the count of engineers who checked our work as a live reading with its source and the list, never a typed number, in %s", (locale) => {
+    const html = page(locale, <HomePage />);
+    const c = PROOF_COPY[locale].teaser.checked;
+    const slot = html.slice(html.indexOf('id="bewijs"'), html.indexOf('id="bevestigd"'));
+    // before the file is read the visitor sees dots and no number, and the saved page text leaves the slot out
+    expect(slot).toContain('aria-busy="true"');
+    expect(slot).toContain("data-capture-skip");
+    expect(readableText(slot)).toContain(c.source);
+    expect(slot).toContain(`href="${CHECKED_LIST_URL}"`);
+    expect(typedCount(html, locale)).toBe(false);
+    // the check can fail: a count typed in front of the label is caught
+    expect(typedCount(`<span>74</span><span>${c.numberLabel}</span>`, locale)).toBe(true);
+    expect(typedCount(`74 ${c.numberLabel}`, locale)).toBe(true);
+    // the file it reads is the one that fills the GitHub profile
+    expect(EVIDENCE_URL).toBe("https://raw.githubusercontent.com/holistis/holistis/main/data/evidence.json");
+  });
+
+  it.each(["en", "nl"] as const)("shows the coins of the confirmed findings: the most recent one larger, the ten newest in a row and one coin to the full list, in %s", (locale) => {
+    const html = page(locale, <HomePage />);
+    const scene = html.slice(html.indexOf('id="bevestigd"'), html.indexOf('id="praat"'));
+    const c = VERIFIED_FINDS_COPY[locale];
+    // typed by hand: there are more than ten findings, so the row is full and the rest sits behind the last coin
+    expect(VERIFIED_FINDS.filter((f) => !f.featured).length).toBeGreaterThanOrEqual(10);
+    expect(scene.match(/role="button"/g)).toHaveLength(1 + 10);
+    expect(scene.match(/data-featured="true"/g)?.length).toBeGreaterThanOrEqual(1);
+    expect(scene).toContain(`aria-label="${c.viewAllLabel}"`);
+    expect(scene).toContain('href="https://github.com/holistis"');
+    expect(readableText(scene)).toContain(c.heading);
+    // the newest findings come first
+    const newest = [...VERIFIED_FINDS.filter((f) => !f.featured)].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 10);
+    const places = newest.map((f) => scene.indexOf(`>${f.project}</span>`));
+    expect(places.every((i) => i > -1)).toBe(true);
+    expect([...places].sort((a, b) => a - b)).toEqual(places);
+    // the check can fail: a row with one coin missing is not ten
+    expect(scene.replace(/role="button"/, "").match(/role="button"/g)).toHaveLength(10);
   });
 
   // The words below are typed by hand on purpose: they must not be read back from the copy file.
@@ -588,12 +635,12 @@ describe("the proof page, and the pages that took over what left the homepage", 
 
   it("sends an old link to a block that moved to the page that holds it now, and leaves the other anchors alone", () => {
     expect(movedAnchorTarget("#beveiliging", "en")).toBe("/security");
-    expect(movedAnchorTarget("#bevestigd", "nl")).toBe("/nl/security#bevestigd");
     expect(movedAnchorTarget("#missie", "en")).toBe("/about#missie");
     expect(movedAnchorTarget("#onbekend", "nl")).toBe("/nl/proof#onbekend");
     expect(movedAnchorTarget("#betrouwbaarheid", "en")).toBe("/proof");
     expect(movedAnchorTarget("#nagaan", "en")).toBe("/cra-check");
-    for (const hash of ["", "#", "#top", "#aanbod", "#bewijs", "#praat", "#unknown", "#repo=a/b"]) expect(movedAnchorTarget(hash, "en"), hash).toBeNull();
+    // #bevestigd is on the homepage again, so it must stay there
+    for (const hash of ["", "#", "#top", "#aanbod", "#bewijs", "#bevestigd", "#praat", "#unknown", "#repo=a/b"]) expect(movedAnchorTarget(hash, "en"), hash).toBeNull();
   });
 });
 

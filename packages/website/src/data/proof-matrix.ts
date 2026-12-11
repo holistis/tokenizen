@@ -196,7 +196,15 @@ export const PROOF_COPY: Record<
     ago: (days: number) => string;
     stale: (days: number) => string;
     /** The short version on the homepage. A row without an entry in `short` shows its own claim. */
-    teaser: { eyebrow: string; heading: string; intro: string; all: (rows: number) => string; short: Record<string, string> };
+    teaser: {
+      eyebrow: string;
+      heading: string;
+      intro: string;
+      all: (rows: number) => string;
+      short: Record<string, string>;
+      /** The live count of engineers who checked our work. The number itself is never written here: the page reads it (components/proof/checked-by-count.tsx). */
+      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string };
+    };
   }
 > = {
   en: {
@@ -208,6 +216,13 @@ export const PROOF_COPY: Record<
       intro: "A few of the numbers we publish. Each one has a source, a date and a way to run it again, and we also show where we missed.",
       all: (rows) => `All ${rows} numbers, with their sources`,
       short: { recount: "The verdict files and a recount script are open. Someone outside our team has already recounted them." },
+      checked: {
+        lead: "Other engineers have checked our work, and you can open every one of them.",
+        numberLabel: "other engineers have checked, rerun or accepted our work.",
+        unavailable: "The live count could not be loaded just now. The number and every name are on our GitHub profile.",
+        source: "Read live from the same file that fills our GitHub profile, so the two always show the same count.",
+        listLink: "See every name, what each one did and where to check it",
+      },
     },
     chips: {
       own: "Our own measurement",
@@ -232,6 +247,13 @@ export const PROOF_COPY: Record<
       intro: "Een paar van de getallen die we publiceren. Bij elk staat een bron, een datum en een manier om het opnieuw te doen, en we laten ook zien waar we misten.",
       all: (rows) => `Alle ${rows} getallen, met hun bronnen`,
       short: { recount: "De oordeelsbestanden en een script om opnieuw te tellen zijn openbaar. Iemand buiten ons team heeft het al nagerekend." },
+      checked: {
+        lead: "Andere engineers hebben ons werk nagekeken, en je kunt ze stuk voor stuk openen.",
+        numberLabel: "andere engineers hebben ons werk nagekeken, opnieuw gedraaid of geaccepteerd.",
+        unavailable: "Het actuele aantal kon nu niet geladen worden. Het aantal en elke naam staan op ons GitHub-profiel.",
+        source: "Live gelezen uit hetzelfde bestand dat ons GitHub-profiel vult, dus allebei tonen ze altijd hetzelfde aantal.",
+        listLink: "Bekijk elke naam, wat elk deed en waar je het kunt nagaan",
+      },
     },
     chips: {
       own: "Eigen meting",
