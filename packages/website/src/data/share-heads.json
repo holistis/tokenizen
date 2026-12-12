@@ -845,6 +845,19 @@
       "twitterDescription": "We found two crashes and a silent number bug in a third party's test checker, fixed all three, and an outside engineer reproduced the fix from scratch.",
       "alternates": []
     },
+    "/notes/a-correction-and-a-path-traversal-report-to-cloudflare": {
+      "lang": "en",
+      "title": "A path traversal bug in Cloudflare's MCP sandbox, and the correction we owed first | tokenizen",
+      "description": "A path traversal bug in Cloudflare's MCP sandbox, the public correction we posted on our own timeline, and the report that followed.",
+      "canonical": "https://tokenizen.nl/notes/a-correction-and-a-path-traversal-report-to-cloudflare",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/a-correction-and-a-path-traversal-report-to-cloudflare",
+      "ogTitle": "A path traversal bug in Cloudflare's MCP sandbox, and the correction we owed first | tokenizen",
+      "ogDescription": "A path traversal bug in Cloudflare's MCP sandbox, the public correction we posted on our own timeline, and the report that followed.",
+      "twitterTitle": "A path traversal bug in Cloudflare's MCP sandbox, and the correction we owed first | tokenizen",
+      "twitterDescription": "A path traversal bug in Cloudflare's MCP sandbox, the public correction we posted on our own timeline, and the report that followed.",
+      "alternates": []
+    },
     "/notes/a-signed-receipt-for-every-name": {
       "lang": "en",
       "title": "A signed receipt for every name in the battery chain | tokenizen",

@@ -2281,6 +2281,63 @@ We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are no
       },
     ],
   },
+  {
+    slug: "a-correction-and-a-path-traversal-report-to-cloudflare",
+    kind: "note",
+    date: "2026-12-12",
+    title: "A path traversal bug in Cloudflare's MCP sandbox, and the correction we owed first",
+    dek: "A sandbox file tool bug in Cloudflare's mcp-server-cloudflare, the public correction we posted on our own earlier claim before telling the rest of the story, and the report that followed.",
+    description:
+      "A path traversal bug in Cloudflare's MCP sandbox, the public correction we posted on our own timeline, and the report that followed.",
+    tags: ["Tools", "Security"],
+    readMinutes: 4,
+    blocks: [
+      {
+        type: "md",
+        text: `Cloudflare's mcp-server-cloudflare project runs a sandbox container for each user, with tools that let an agent read, write and delete files inside it. The path resolution behind those tools, toWorkdirPath() in apps/sandbox-container/server/utils.ts, only strips a leading slash from the requested path. It never rejects "..". container_file_read, container_file_write and container_file_delete all resolve through it, so a path like "../../etc/passwd" walks straight out of the intended /workdir sandbox.
+
+That alone is a normal bug report. What made this one worth writing up is the process around it, because the first version of the story we told publicly wasn't quite right, and fixing that mattered more to us than getting the finding out fast.`,
+      },
+      {
+        type: "md",
+        text: `The bug had a history. A pull request, #478, proposed a fix against the old Node fs-based file server. It never merged, closed on 19 October 2026 without landing. Three weeks earlier, on 8 October 2026, a different pull request, #523, had already merged and replaced that file server entirely with the current exec-based implementation, which reintroduced the same gap under different code. Our first public comment on the issue described #478 as part of the resolved history. It wasn't. Once we checked the merge timeline against the GitHub API instead of going on a first read of the thread, we saw that the old implementation was never actually patched in main, it was superseded before the patch could land. We posted a correction on the same public issue as soon as we found that, because leaving an inaccurate timeline standing would have made the situation look more resolved than it was.
+
+The fix resolves the real path with realpath -m before every read, write or delete, instead of a lexical check for "..". That also catches symlink-based escapes, including a dangling symlink target, and it orders the check before the directory gets created, so nothing is written outside /workdir before the request is rejected. It sits on a branch at github.com/holistis/mcp-server-cloudflare, mergeable against current main, with 27 tests.
+
+Three of those tests exist because of someone else's work, not ours. A second researcher, a GitHub user going by mcpcustoms, reviewed the diff over several rounds on the public issue and found three real gaps we had missed: the symlink escape itself, an ordering bug where mkdir ran before the path check, and the dangling-symlink case. They didn't just read the diff and guess, they ran the dangling-symlink case locally themselves to confirm it. All three are fixed and covered by tests now because they caught them, and that credit is theirs, not ours.`,
+      },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the place where a stranger can look.",
+        items: [
+          { value: "Issue #401", label: "the public GitHub issue where the bug, our timeline correction and mcpcustoms's three extra findings are all in the open", href: "https://github.com/cloudflare/mcp-server-cloudflare/issues/401", hrefLabel: "The public issue" },
+          { value: "3 gaps found", label: "found by a second researcher, mcpcustoms, after reviewing our fix: a symlink escape, a check-ordering bug and a dangling-symlink case, now fixed and tested", href: "https://github.com/cloudflare/mcp-server-cloudflare/issues/401", hrefLabel: "Their review, on the same issue" },
+          { value: "27 tests", label: "cover the fix on the branch we opened against current main, including the three cases mcpcustoms found", href: "https://github.com/holistis/mcp-server-cloudflare/compare/cloudflare:main...holistis:fix/sandbox-path-traversal-after-523", hrefLabel: "The fix branch" },
+          { value: "1 correction", label: "our own public comment fixing an earlier claim of ours, posted as soon as we checked the merge timeline properly", href: "https://github.com/cloudflare/mcp-server-cloudflare/issues/401#issuecomment-7647942366", hrefLabel: "The correction" },
+        ],
+      },
+      {
+        type: "md",
+        text: `## What we do not claim
+
+What we could demonstrate is that the file tools read, write and delete outside the intended /workdir inside a user's own sandbox container. What we could not demonstrate is access to another user's container or to Cloudflare's own infrastructure. Each container is a separate Durable Object keyed by user ID, and a user with container_exec already has shell access inside their own container, so this bug does not currently show that it grants anything beyond what exec already allows within that same container. That is why the severity we set on our report to Cloudflare is Medium, not Critical or High: an inflated claim is the kind of thing that gets caught eventually, and we would rather be the ones who caught it first.
+
+The report itself, filed through Cloudflare's own disclosure channel at hackerone.com/cloudflare, is not something a reader can open and check. Whether and when it becomes public is Cloudflare's call under their own program, not ours, so we are naming that it exists and not claiming more disclosure than that.
+
+We are Tokenizen (tokenizen.nl) and this kind of review is what we sell, so we are not a neutral party telling this story.`,
+      },
+      {
+        type: "cta",
+        heading: "Read it yourself",
+        text: "The issue, the timeline and the fix are public. Read the thread, check the diff against current main, and judge the severity call yourself.",
+        links: [
+          { label: "The issue on GitHub", href: "https://github.com/cloudflare/mcp-server-cloudflare/issues/401" },
+          { label: "The fix branch", href: "https://github.com/holistis/mcp-server-cloudflare/compare/cloudflare:main...holistis:fix/sandbox-path-traversal-after-523" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function postPath(slug: string): string {
