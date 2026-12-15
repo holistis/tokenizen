@@ -491,4 +491,9 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://tokenizen.nl/notes/a-correction-and-a-path-traversal-report-to-cloudflare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
