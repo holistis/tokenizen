@@ -6,6 +6,13 @@ import { GROEN, ONBEKEND, ROOD, controles, oordeel, pruef } from "./track-record
 const data = JSON.parse(readFileSync(new URL("../packages/website/src/data/track-record.json", import.meta.url), "utf8"));
 const antwoord = (j, status = 200) => ({ status, tekst: JSON.stringify(j) });
 
+test("an others quote with raw:true is treated as raw by controles(), same as a readings quote", () => {
+  const fake = { readings: [], others: [{ id: "fake-raw-other", quote: { api: "repos/x/y/contents/FILE.md", by: "someone", text: "hello", raw: true } }], mistakes: [] };
+  const lijst = controles(fake);
+  assert.equal(lijst.length, 1);
+  assert.equal(lijst[0].raw, true, "an others quote must pass its own raw flag through, not silently drop it");
+});
+
 test("every quote and every evidence line on the page is turned into a check", () => {
   const lijst = controles(data);
   const quotes = [...data.readings.flatMap((r) => r.quotes), ...data.others.map((o) => o.quote)];
