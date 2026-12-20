@@ -304,6 +304,29 @@
           "href": "https://github.com/pipecat-ai/pipecat/blob/main/changelog/7515.security.md"
         }
       ]
+    },
+    {
+      "id": "prokura-serverkeyat-boundary",
+      "date": "2026-12-20",
+      "text": "prokura-network/prokura-verify: we found two gaps while reading their documentation closely against the code (an untested boundary instant in serverKeyAt, and a docs reference to a decide() function that is not in this repository). We filed it as an issue. The maintainer fixed both and closed the issue through the fix.",
+      "quote": {
+        "by": "cursoragent",
+        "on": "2026-12-20",
+        "text": "Issue #16 noted that createdAt equal to validFrom or validUntil was never exercised",
+        "href": "https://github.com/prokura-network/prokura-verify/commit/e192fb48a95485f2bb40239f231414bbe29dd164",
+        "api": "repos/prokura-network/prokura-verify/commits/e192fb48a95485f2bb40239f231414bbe29dd164",
+        "field": "commit.message"
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/prokura-network/prokura-verify/issues/16"
+        },
+        {
+          "label": "The fix",
+          "href": "https://github.com/prokura-network/prokura-verify/pull/30"
+        }
+      ]
     }
   ],
   "mistakes": [

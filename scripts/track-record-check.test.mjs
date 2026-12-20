@@ -13,6 +13,25 @@ test("an others quote with raw:true is treated as raw by controles(), same as a 
   assert.equal(lijst[0].raw, true, "an others quote must pass its own raw flag through, not silently drop it");
 });
 
+test("a quote with a field override is passed through by controles(), for both readings and others", () => {
+  const fake = {
+    readings: [{ id: "fake-reading", quotes: [{ api: "repos/x/y/commits/abc", by: "someone", text: "hello", field: "commit.message" }] }],
+    others: [{ id: "fake-other", quote: { api: "repos/x/y/commits/def", by: "someone", text: "hello", field: "commit.message" } }],
+    mistakes: [],
+  };
+  const lijst = controles(fake);
+  assert.equal(lijst.length, 2);
+  for (const c of lijst) assert.equal(c.field, "commit.message", `${c.id} must pass its own field override through, not silently drop it`);
+});
+
+test("oordeel() reads a quote's custom field, so a commit message can be quoted and not just a comment body", () => {
+  const controle = { id: "t", api: "repos/x/y/commits/abc", login: "someone", contains: "hello", field: "commit.message" };
+  const antwoord = { status: 200, tekst: JSON.stringify({ author: { login: "someone" }, commit: { message: "say hello to the world" } }) };
+  assert.equal(oordeel(controle, antwoord).stand, GROEN);
+  const verkeerd = { status: 200, tekst: JSON.stringify({ author: { login: "someone" }, commit: { message: "goodbye" } }) };
+  assert.equal(oordeel(controle, verkeerd).stand, ROOD);
+});
+
 test("every quote and every evidence line on the page is turned into a check", () => {
   const lijst = controles(data);
   const quotes = [...data.readings.flatMap((r) => r.quotes), ...data.others.map((o) => o.quote)];

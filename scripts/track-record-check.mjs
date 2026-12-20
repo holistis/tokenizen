@@ -22,9 +22,9 @@ export function controles(data) {
   const lijst = [];
   for (const r of data.readings ?? []) {
     for (const e of r.evidence ?? []) lijst.push({ id: r.id, ...e });
-    for (const q of r.quotes ?? []) lijst.push({ id: r.id, api: q.api, login: q.by, contains: q.text, raw: q.raw === true, quote: true });
+    for (const q of r.quotes ?? []) lijst.push({ id: r.id, api: q.api, login: q.by, contains: q.text, raw: q.raw === true, field: q.field, quote: true });
   }
-  for (const o of data.others ?? []) if (o.quote) lijst.push({ id: o.id, api: o.quote.api, login: o.quote.by, contains: o.quote.text, raw: o.quote.raw === true, quote: true });
+  for (const o of data.others ?? []) if (o.quote) lijst.push({ id: o.id, api: o.quote.api, login: o.quote.by, contains: o.quote.text, raw: o.quote.raw === true, field: o.quote.field, quote: true });
   for (const m of data.mistakes ?? []) for (const e of m.evidence ?? []) lijst.push({ id: m.id, ...e });
   return lijst;
 }
