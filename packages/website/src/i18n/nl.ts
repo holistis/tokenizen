@@ -21,6 +21,7 @@ export const nl: Dictionary = {
       { href: "/signal-log", label: "Signal log" },
       { href: "/scan", label: "Contractscan" },
       { href: "/security", label: "Beveiliging" },
+      { href: "/track-record", label: "Track record" },
       { href: "/tools", label: "Gereedschap" },
       { href: "/notes", label: "Notities" },
       { href: "/blog", label: "Blog" },
