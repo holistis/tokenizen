@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-20",
   "readings": [
     {
       "id": "ed25519-corpus",
@@ -380,6 +380,37 @@
           "api": "repos/holistis/w3c-pq-check/pulls/1",
           "field": "title",
           "contains": "independent"
+        }
+      ]
+    },
+    {
+      "id": "settlement-pending-count",
+      "date": "2026-12-20",
+      "text": "In a reply on google-agentic-commerce/AP2#308 we wrote that our agent-receipt-verify decision table (vectors/settlement-pending) has 313 situations. Our own README already said 284. Giorgio Roth checked the number and asked about it. We corrected the comment the same day: the right number was sitting in our own README, we had read it earlier and then typed a different number from memory.",
+      "links": [
+        {
+          "label": "The catch",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7882251591"
+        },
+        {
+          "label": "The correction",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7881992869"
+        },
+        {
+          "label": "The explanation",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7883381248"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/google-agentic-commerce/AP2/issues/comments/7882251591",
+          "login": "giorgioroth",
+          "contains": "284 situations"
+        },
+        {
+          "api": "repos/google-agentic-commerce/AP2/issues/comments/7883381248",
+          "login": "holistis",
+          "contains": "284 is right, not 313"
         }
       ]
     }
