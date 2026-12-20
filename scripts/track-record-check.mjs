@@ -24,7 +24,7 @@ export function controles(data) {
     for (const e of r.evidence ?? []) lijst.push({ id: r.id, ...e });
     for (const q of r.quotes ?? []) lijst.push({ id: r.id, api: q.api, login: q.by, contains: q.text, raw: q.raw === true, quote: true });
   }
-  for (const o of data.others ?? []) if (o.quote) lijst.push({ id: o.id, api: o.quote.api, login: o.quote.by, contains: o.quote.text, quote: true });
+  for (const o of data.others ?? []) if (o.quote) lijst.push({ id: o.id, api: o.quote.api, login: o.quote.by, contains: o.quote.text, raw: o.quote.raw === true, quote: true });
   for (const m of data.mistakes ?? []) for (const e of m.evidence ?? []) lijst.push({ id: m.id, ...e });
   return lijst;
 }

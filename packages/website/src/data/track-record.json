@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-19",
   "readings": [
     {
       "id": "ed25519-corpus",
@@ -279,6 +279,29 @@
         {
           "label": "The change",
           "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/commit/431d4b7"
+        }
+      ]
+    },
+    {
+      "id": "pipecat-heygen-token-log",
+      "date": "2026-12-18",
+      "text": "pipecat-ai/pipecat: the HeyGen client logged a live LiveKit session token at INFO level. We reported it; the maintainers fixed it and decided it did not need a published security advisory.",
+      "quote": {
+        "by": "pipecat-ai",
+        "on": "2026-12-18",
+        "text": "Reported by @holistis.",
+        "href": "https://github.com/pipecat-ai/pipecat/blob/main/changelog/7515.security.md",
+        "api": "repos/pipecat-ai/pipecat/contents/changelog/7515.security.md",
+        "raw": true
+      },
+      "links": [
+        {
+          "label": "The fix",
+          "href": "https://github.com/pipecat-ai/pipecat/pull/7515"
+        },
+        {
+          "label": "The changelog entry",
+          "href": "https://github.com/pipecat-ai/pipecat/blob/main/changelog/7515.security.md"
         }
       ]
     }
