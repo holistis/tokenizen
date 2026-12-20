@@ -239,46 +239,25 @@
   ],
   "others": [
     {
-      "id": "ofac-sdn",
-      "date": "2026-11-13",
-      "text": "qvapay/ofac-sdn: we measured that their UK sanctions source was dead and said so in an issue. The maker fixed the import.",
+      "id": "prokura-serverkeyat-boundary",
+      "date": "2026-12-20",
+      "text": "prokura-network/prokura-verify: we found two gaps while reading their documentation closely against the code (an untested boundary instant in serverKeyAt, and a docs reference to a decide() function that is not in this repository). We filed it as an issue. The maintainer fixed both and closed the issue through the fix.",
       "quote": {
-        "by": "n3omaster",
-        "on": "2026-11-13",
-        "text": "this report was spot on and saved us a lot of digging",
-        "href": "https://github.com/qvapay/ofac-sdn/issues/10#issuecomment-6857165208",
-        "api": "repos/qvapay/ofac-sdn/issues/comments/6857165208"
+        "by": "cursoragent",
+        "on": "2026-12-20",
+        "text": "Issue #16 noted that createdAt equal to validFrom or validUntil was never exercised",
+        "href": "https://github.com/prokura-network/prokura-verify/commit/e192fb48a95485f2bb40239f231414bbe29dd164",
+        "api": "repos/prokura-network/prokura-verify/commits/e192fb48a95485f2bb40239f231414bbe29dd164",
+        "field": "commit.message"
       },
       "links": [
         {
           "label": "The issue",
-          "href": "https://github.com/qvapay/ofac-sdn/issues/10"
+          "href": "https://github.com/prokura-network/prokura-verify/issues/16"
         },
         {
           "label": "The fix",
-          "href": "https://github.com/qvapay/ofac-sdn/pull/12"
-        }
-      ]
-    },
-    {
-      "id": "ei-digitalassets",
-      "date": "2026-11-20",
-      "text": "Ethereum-Institutional/ei-digitalassets: we published a census of key control in one token standard and raised a point in an issue. The maintainers changed their entry. They did not take over our census figures, because their maps do not track key-holding metrics.",
-      "quote": {
-        "by": "benjaminchodroff",
-        "on": "2026-11-20",
-        "text": "We agree with the point: the controls the T-REX entry describes are only as strong as the way the owner and agent keys are held.",
-        "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30#issuecomment-7045706914",
-        "api": "repos/Ethereum-Institutional/ei-digitalassets/issues/comments/7045706914"
-      },
-      "links": [
-        {
-          "label": "The issue",
-          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30"
-        },
-        {
-          "label": "The change",
-          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/commit/431d4b7"
+          "href": "https://github.com/prokura-network/prokura-verify/pull/30"
         }
       ]
     },
@@ -306,63 +285,79 @@
       ]
     },
     {
-      "id": "prokura-serverkeyat-boundary",
-      "date": "2026-12-20",
-      "text": "prokura-network/prokura-verify: we found two gaps while reading their documentation closely against the code (an untested boundary instant in serverKeyAt, and a docs reference to a decide() function that is not in this repository). We filed it as an issue. The maintainer fixed both and closed the issue through the fix.",
+      "id": "ei-digitalassets",
+      "date": "2026-11-20",
+      "text": "Ethereum-Institutional/ei-digitalassets: we published a census of key control in one token standard and raised a point in an issue. The maintainers changed their entry. They did not take over our census figures, because their maps do not track key-holding metrics.",
       "quote": {
-        "by": "cursoragent",
-        "on": "2026-12-20",
-        "text": "Issue #16 noted that createdAt equal to validFrom or validUntil was never exercised",
-        "href": "https://github.com/prokura-network/prokura-verify/commit/e192fb48a95485f2bb40239f231414bbe29dd164",
-        "api": "repos/prokura-network/prokura-verify/commits/e192fb48a95485f2bb40239f231414bbe29dd164",
-        "field": "commit.message"
+        "by": "benjaminchodroff",
+        "on": "2026-11-20",
+        "text": "We agree with the point: the controls the T-REX entry describes are only as strong as the way the owner and agent keys are held.",
+        "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30#issuecomment-7045706914",
+        "api": "repos/Ethereum-Institutional/ei-digitalassets/issues/comments/7045706914"
       },
       "links": [
         {
           "label": "The issue",
-          "href": "https://github.com/prokura-network/prokura-verify/issues/16"
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/issues/30"
+        },
+        {
+          "label": "The change",
+          "href": "https://github.com/Ethereum-Institutional/ei-digitalassets/commit/431d4b7"
+        }
+      ]
+    },
+    {
+      "id": "ofac-sdn",
+      "date": "2026-11-13",
+      "text": "qvapay/ofac-sdn: we measured that their UK sanctions source was dead and said so in an issue. The maker fixed the import.",
+      "quote": {
+        "by": "n3omaster",
+        "on": "2026-11-13",
+        "text": "this report was spot on and saved us a lot of digging",
+        "href": "https://github.com/qvapay/ofac-sdn/issues/10#issuecomment-6857165208",
+        "api": "repos/qvapay/ofac-sdn/issues/comments/6857165208"
+      },
+      "links": [
+        {
+          "label": "The issue",
+          "href": "https://github.com/qvapay/ofac-sdn/issues/10"
         },
         {
           "label": "The fix",
-          "href": "https://github.com/prokura-network/prokura-verify/pull/30"
+          "href": "https://github.com/qvapay/ofac-sdn/pull/12"
         }
       ]
     }
   ],
   "mistakes": [
     {
-      "id": "x402-lint-body-only",
-      "date": "2026-10-24",
-      "text": "Up to and including version 0.1.0 our x402-lint tool read only the body of a payment request. A working seller, whose requirements sit in a header, was reported as broken. We found it on our own live route. The README carries the erratum.",
+      "id": "settlement-pending-count",
+      "date": "2026-12-20",
+      "text": "In a reply on google-agentic-commerce/AP2#308 we wrote that our agent-receipt-verify decision table (vectors/settlement-pending) has 313 situations. Our own README already said 284. Giorgio Roth checked the number and asked about it. We corrected the comment the same day: the right number was sitting in our own README, we had read it earlier and then typed a different number from memory.",
       "links": [
         {
-          "label": "The erratum",
-          "href": "https://github.com/holistis/tokenizen/blob/main/packages/x402-lint/README.md"
+          "label": "The catch",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7882251591"
+        },
+        {
+          "label": "The correction",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7881992869"
+        },
+        {
+          "label": "The explanation",
+          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7883381248"
         }
       ],
       "evidence": [
         {
-          "api": "repos/holistis/tokenizen/contents/packages/x402-lint/README.md",
-          "raw": true,
-          "contains": "Erratum (found 2026-10-24)"
-        }
-      ]
-    },
-    {
-      "id": "index-first-list",
-      "date": "2026-12-03",
-      "text": "Our first list of outside runs in x402 TSC issue 4 came from a script. A wider search found more candidates than the script did, so the list was incomplete. We said so in the thread and changed the method: runners add their own rows and we check each link, author, date and result.",
-      "links": [
+          "api": "repos/google-agentic-commerce/AP2/issues/comments/7882251591",
+          "login": "giorgioroth",
+          "contains": "284 situations"
+        },
         {
-          "label": "Our correction in the thread",
-          "href": "https://github.com/x402-foundation/tsc/issues/4#issuecomment-7392206519"
-        }
-      ],
-      "evidence": [
-        {
-          "api": "repos/x402-foundation/tsc/issues/comments/7392206519",
+          "api": "repos/google-agentic-commerce/AP2/issues/comments/7883381248",
           "login": "holistis",
-          "contains": "A wider search than our script found more candidates"
+          "contains": "284 is right, not 313"
         }
       ]
     },
@@ -430,33 +425,38 @@
       ]
     },
     {
-      "id": "settlement-pending-count",
-      "date": "2026-12-20",
-      "text": "In a reply on google-agentic-commerce/AP2#308 we wrote that our agent-receipt-verify decision table (vectors/settlement-pending) has 313 situations. Our own README already said 284. Giorgio Roth checked the number and asked about it. We corrected the comment the same day: the right number was sitting in our own README, we had read it earlier and then typed a different number from memory.",
+      "id": "index-first-list",
+      "date": "2026-12-03",
+      "text": "Our first list of outside runs in x402 TSC issue 4 came from a script. A wider search found more candidates than the script did, so the list was incomplete. We said so in the thread and changed the method: runners add their own rows and we check each link, author, date and result.",
       "links": [
         {
-          "label": "The catch",
-          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7882251591"
-        },
-        {
-          "label": "The correction",
-          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7881992869"
-        },
-        {
-          "label": "The explanation",
-          "href": "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7883381248"
+          "label": "Our correction in the thread",
+          "href": "https://github.com/x402-foundation/tsc/issues/4#issuecomment-7392206519"
         }
       ],
       "evidence": [
         {
-          "api": "repos/google-agentic-commerce/AP2/issues/comments/7882251591",
-          "login": "giorgioroth",
-          "contains": "284 situations"
-        },
-        {
-          "api": "repos/google-agentic-commerce/AP2/issues/comments/7883381248",
+          "api": "repos/x402-foundation/tsc/issues/comments/7392206519",
           "login": "holistis",
-          "contains": "284 is right, not 313"
+          "contains": "A wider search than our script found more candidates"
+        }
+      ]
+    },
+    {
+      "id": "x402-lint-body-only",
+      "date": "2026-10-24",
+      "text": "Up to and including version 0.1.0 our x402-lint tool read only the body of a payment request. A working seller, whose requirements sit in a header, was reported as broken. We found it on our own live route. The README carries the erratum.",
+      "links": [
+        {
+          "label": "The erratum",
+          "href": "https://github.com/holistis/tokenizen/blob/main/packages/x402-lint/README.md"
+        }
+      ],
+      "evidence": [
+        {
+          "api": "repos/holistis/tokenizen/contents/packages/x402-lint/README.md",
+          "raw": true,
+          "contains": "Erratum (found 2026-10-24)"
         }
       ]
     }

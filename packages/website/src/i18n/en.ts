@@ -28,6 +28,10 @@ export const en: Dictionary = {
         "label": "Security"
       },
       {
+        "href": "/track-record",
+        "label": "Track record"
+      },
+      {
         "href": "/tools",
         "label": "Tools"
       },
