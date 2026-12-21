@@ -55,7 +55,7 @@
     "authorizer-from-tx-demo": "tsx examples/authorizer-from-tx-live-demo.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@x402/core": "^2.34.0",
     "@x402/evm": "^2.34.0",
     "@x402/extensions": "^2.34.0",
@@ -66,7 +66,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "tsx": "^4.19.2",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.3",
     "vitest": "^4.1.11"
   }
