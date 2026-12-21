@@ -2281,6 +2281,56 @@ We are Tokenizen (tokenizen.nl) and we build these tools ourselves, so we are no
       },
     ],
   },
+  {
+    slug: "three-threads-the-same-three-states",
+    kind: "note",
+    date: "2026-12-21",
+    title: "Three unrelated GitHub threads this week described the same three states for an unresolved payment",
+    dek: "A seller-side decision table we built in November, an August bug report about a payment sample, and an OWASP crosswalk draft never cited each other before this week. All three now describe the same hold, deliver, refuse shape.",
+    description:
+      "Four people who do not work together landed on the same hold, deliver, refuse shape for an unresolved AI-agent payment, from four different starting points.",
+    tags: ["Tools", "x402"],
+    readMinutes: 3,
+    blocks: [
+      {
+        type: "md",
+        text: `google-agentic-commerce/AP2#308 is a bug report from August: a sample marks a payment token consumed before the payment service confirms the charge, so a failed call can look identical to a successful one. We have a decision table for a narrower, older problem on the seller side: whether to deliver against a payment that looks settled. vectors/settlement-pending in our own agent-receipt-verify answers that with three outcomes, HOLD, DELIVER, REFUSE, checked against 284 situations and tested against planted faults since November.
+
+We posted that table into the AP2 thread as a possibly-related shape, not a fix. Two people who had not seen it, and whose problem is not ours, answered with the same three states from their own side within a day of each other. Brandon, who runs a payment system on Hedera, proposed authorized, settled and a signed not_settled that only fires on proven absence, never on a lost response. B.T, who is building Prokura, made the same acting/settled/failed split from a different project the same day. Separately, an open OWASP research draft for a trust-vocabulary crosswalk had already folded part of our table into its own text in October, under a section heading it gave the name Three kinds of nothing.
+
+Four people, four projects, no coordination between them. The shape repeating on its own is the finding here, not any one tool.`,
+      },
+      {
+        type: "facts",
+        heading: "What you can check",
+        intro: "Each card links to the comment or document where a stranger can read it in full.",
+        items: [
+          { value: "284 situations", label: "our own decision table in agent-receipt-verify, hold, deliver or refuse, tested against planted faults", href: "https://github.com/holistis/agent-receipt-verify/blob/main/vectors/settlement-pending/README.md", hrefLabel: "The decision table" },
+          { value: "Brandon, Voicescape", label: "proposed the same three states independently, from a production payment system on Hedera, in the same thread", href: "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7889307498", hrefLabel: "His comment" },
+          { value: "B.T, Prokura", label: "made the same acting, settled, failed split from a different project, the same day", href: "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7911765470", hrefLabel: "His comment" },
+          { value: "OWASP PR 80", label: "an open research draft that already cites our table under the heading Three kinds of nothing", href: "https://github.com/OWASP/Agentic-Evidence/pull/80", hrefLabel: "The draft" },
+        ],
+      },
+      {
+        type: "md",
+        text: `## What we do not claim
+
+None of the four threads above has settled into anything official. AP2#308 has no maintainer decision yet on which state split, if any, becomes the sample's actual contract. OWASP#34 and its draft PR 80 are not a published standard, and the draft credits far more people than us for far more of its text. The working group behind the payment-dispute table we also contributed has not written its charter yet. We have no paying customer for any of this, and four people converging on one shape does not prove the shape is right, only that people who disagree about almost everything else did not disagree about this one.
+
+We are Tokenizen (tokenizen.nl) and we build agent-receipt-verify ourselves, so we are not a neutral party on whether our own table is a good fit.`,
+      },
+      {
+        type: "cta",
+        heading: "Read the threads yourself",
+        text: "Every claim above is a dated GitHub comment or an open pull request. Read them in order and judge the convergence for yourself.",
+        links: [
+          { label: "AP2 issue 308", href: "https://github.com/google-agentic-commerce/AP2/issues/308" },
+          { label: "OWASP Agentic-Evidence pull request 80", href: "https://github.com/OWASP/Agentic-Evidence/pull/80" },
+          { label: "agent-receipt-verify on GitHub", href: "https://github.com/holistis/agent-receipt-verify" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function postPath(slug: string): string {
