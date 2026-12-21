@@ -1079,6 +1079,19 @@
       "twitterDescription": "Our cyber security scan for smart contracts found 14 of 20 known bugs on five public audits. Research runs reach 77.4 percent. Every verdict is open.",
       "alternates": []
     },
+    "/notes/three-threads-the-same-three-states": {
+      "lang": "en",
+      "title": "Three unrelated GitHub threads this week described the same three states for an unresolved payment | tokenizen",
+      "description": "Four people who do not work together landed on the same hold, deliver, refuse shape for an unresolved AI-agent payment, from four different starting points.",
+      "canonical": "https://tokenizen.nl/notes/three-threads-the-same-three-states",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/three-threads-the-same-three-states",
+      "ogTitle": "Three unrelated GitHub threads this week described the same three states for an unresolved payment | tokenizen",
+      "ogDescription": "Four people who do not work together landed on the same hold, deliver, refuse shape for an unresolved AI-agent payment, from four different starting points.",
+      "twitterTitle": "Three unrelated GitHub threads this week described the same three states for an unresolved payment | tokenizen",
+      "twitterDescription": "Four people who do not work together landed on the same hold, deliver, refuse shape for an unresolved AI-agent payment, from four different starting points.",
+      "alternates": []
+    },
     "/notes/we-closed-two-gaps-in-our-own-tools": {
       "lang": "en",
       "title": "We reread our own tools: two gaps closed in capacity-attest 0.9.1, two packages that now install | tokenizen",
