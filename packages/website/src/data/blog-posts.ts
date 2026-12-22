@@ -2331,6 +2331,46 @@ We are Tokenizen (tokenizen.nl) and we build agent-receipt-verify ourselves, so 
       },
     ],
   },
+  {
+    slug: "what-a-consumer-watchdog-just-described",
+    kind: "note",
+    date: "2026-12-22",
+    title: "A consumer watchdog just described the exact gap our hold, deliver, refuse states are built for",
+    dek: "The Dutch Consumentenbond warned this week that Meta's Muse assistant does not make clear what it was allowed to do, and that Meta's own terms move the blame for mistakes onto the user. That is the authorization and evidence gap we spend our days on, from a different direction.",
+    description:
+      "A consumer watchdog's warning about an AI assistant in WhatsApp describes the exact authorization and evidence gap our own work is built to close.",
+    tags: ["Tools", "x402"],
+    readMinutes: 3,
+    blocks: [
+      {
+        type: "md",
+        text: `On 22 December 2026 the Dutch Consumentenbond published a warning about Muse, Meta's AI assistant in WhatsApp, which can book trips, answer email and place orders on its own. Two of its findings are not really about WhatsApp. They are the general shape of what happens when an autonomous agent acts with real consequences and nobody downstream can check what it was actually allowed to do.
+
+First, the watchdog found that Muse often does not explain clearly enough what it is asking permission for. Second, Meta's own terms shift most of the responsibility for mistakes onto the user. Put together: a scope nobody can read back afterward, attached to a responsibility nobody wants to hold.
+
+That pairing, an unclear grant of authority next to a disclaimed outcome, is the same shape we described two days ago in agent-receipt-verify's settlement-pending table: a record has to separate what was authorized from what was actually settled, confirmed or refused, each a distinct, checkable state rather than one blurred "it did something." We did not build that table for a WhatsApp assistant and make no claim that it would fit one as it stands. The parallel is in the shape of the gap, not a ready answer: an agent that can act on your money or your mail needs a record of the boundary it was given and the outcome it reached, in a form someone other than the agent's own maker can read back.
+
+We have not built a consumer-facing version of this. What we have is the underlying habit, applied so far to payments between agents: never collapse "allowed to try," "it worked," and "it did not" into a single flag, and write down which one happened in a form a stranger can check.`,
+      },
+      {
+        type: "md",
+        text: `## What we do not claim
+
+We do not have a product that explains Muse, or any consumer assistant, to its users. We did not test Muse and have no opinion on Meta's specific implementation beyond quoting the watchdog's own findings. The two other gaps the same report and its comment section raised, a user's mailbox contacts having their messages reach Meta without ever agreeing to that, and a recommendation that may be paid for without saying so, are not something we have solved, or even looked into in depth yet. We are checking that honestly before claiming anything about either one.
+
+We are Tokenizen (tokenizen.nl) and we build agent-to-agent payment evidence ourselves, so take the parallel above as our own framing of a gap we recognise, not as independent commentary on Meta or on Muse.`,
+      },
+      {
+        type: "cta",
+        heading: "Read the source",
+        text: "The Consumentenbond's findings, not our paraphrase of them.",
+        links: [
+          { label: "NU.nl: Consumentenbond waarschuwt voor risico's AI-assistent in WhatsApp", href: "https://www.nu.nl/economie/6420656/consumentenbond-waarschuwt-voor-risicos-ai-assistent-in-whatsapp.html" },
+          { label: "Our settlement-pending decision table", href: "https://github.com/holistis/agent-receipt-verify/blob/main/vectors/settlement-pending/README.md" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function postPath(slug: string): string {
