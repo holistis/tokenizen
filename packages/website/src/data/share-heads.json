@@ -1144,6 +1144,19 @@
       "twitterDescription": "A Go verifier written from the OxDeAI AuthorizationV1 spec alone matched 47 of 48 cases. The one mismatch was a spec gap, decided in the public register.",
       "alternates": []
     },
+    "/notes/what-a-consumer-watchdog-just-described": {
+      "lang": "en",
+      "title": "A consumer watchdog just described the exact gap our hold, deliver, refuse states are built for | tokenizen",
+      "description": "A consumer watchdog's warning about an AI assistant in WhatsApp describes the exact authorization and evidence gap our own work is built to close.",
+      "canonical": "https://tokenizen.nl/notes/what-a-consumer-watchdog-just-described",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/notes/what-a-consumer-watchdog-just-described",
+      "ogTitle": "A consumer watchdog just described the exact gap our hold, deliver, refuse states are built for | tokenizen",
+      "ogDescription": "A consumer watchdog's warning about an AI assistant in WhatsApp describes the exact authorization and evidence gap our own work is built to close.",
+      "twitterTitle": "A consumer watchdog just described the exact gap our hold, deliver, refuse states are built for | tokenizen",
+      "twitterDescription": "A consumer watchdog's warning about an AI assistant in WhatsApp describes the exact authorization and evidence gap our own work is built to close.",
+      "alternates": []
+    },
     "/notes/what-a-second-reader-found": {
       "lang": "en",
       "title": "What a second reader found: 47 of 48, one spec gap, and a gap of our own | tokenizen",
