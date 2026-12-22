@@ -4,9 +4,12 @@ name: Site-wacht
 # no payment, no write access, no secret of ours (the only token is the read-only one GitHub gives every run, and it is sent to api.github.com only). It runs in GitHub Actions, so not on the servers it watches. When something is red in three rounds a minute apart
 # the job fails, and GitHub emails the person who last changed the schedule below. A run that does not happen at all is not seen by this file:
 # something outside it has to look at the time of the last run.
+# Once a day on purpose (king, 22 dec 2026): twice an hour cost real GitHub Actions minutes across many
+# repositories at once and tripped the account's spending limit. A personal site can wait up to a day for
+# an outage to surface; it does not need a 30-minute window.
 on:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "23 6 * * *"
   workflow_dispatch:
     inputs:
       oefenalarm:
