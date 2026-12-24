@@ -299,5 +299,17 @@
       { "file": "packages/website/src/data/blog-posts.ts", "kind": "contains", "expected": "href: \"https://github.com/tigerless-labs/autoharness/pull/278\"" },
       { "file": "packages/website/src/data/blog-posts.ts", "kind": "contains", "expected": "Fake secret keys that still leaked in 68 test cases" }
     ]
+  },
+  {
+    "id": "consultancy-private-check-price",
+    "text": "The consultancy page states the indicative price range for a private pre-launch check, in both languages, as an indicative price the final amount follows a conversation about scope, not a fixed quote",
+    "pages": ["/consultancy", "/nl/consultancy"],
+    "mustContain": [
+      { "regex": "(Indicative price: EUR 1,500 to 3,500|Richtprijs: 1\\.500 tot 3\\.500 euro)" }
+    ],
+    "source": [
+      { "file": "packages/website/src/components/pages/offer-pages.tsx", "kind": "contains", "expected": "Indicative price: EUR 1,500 to 3,500, three to five working days. The final price follows a short conversation about scope." },
+      { "file": "packages/website/src/components/pages/offer-pages.tsx", "kind": "contains", "expected": "Richtprijs: 1.500 tot 3.500 euro, drie tot vijf werkdagen. Het definitieve bedrag volgt uit een kort gesprek over de omvang." }
+    ]
   }
 ]
