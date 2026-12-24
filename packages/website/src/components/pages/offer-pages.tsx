@@ -928,6 +928,18 @@ const TALK = {
     checkText: "Ask for our measurements. We show how each one was made and what it leaves out.",
     notLabel: "Where it stops",
     notText: "No legal advice, no certificate and no promise of a result.",
+    priceLabel: "A private check before you launch",
+    priceText:
+      "A signed, dated reading of your agent payment protocol or receipt format: we read the specification and your records, run our own mutation-tested vectors against them, and hand you a report with our name and the date on it. One retest within sixty days is included.",
+    priceAmount: "Indicative price: EUR 1,500 to 3,500, three to five working days. The final price follows a short conversation about scope.",
+    recognitionLabel: "What this is worth right now",
+    recognitionText:
+      "This week, the author of AMEP, an agent mandate verification protocol now drafted at the IETF, thanked us in public for a column we added to a shared conformance check, written from the published specification alone. Two other engineers in the same discussion confirmed a gap we had found in how AP2 payment receipts report their settled amount.",
+    recognitionLinks: {
+      amep: "The AMEP author's comment",
+      issue: "The gap we reported to AP2",
+      owasp: "OWASP's Agentic-Evidence pull request",
+    },
     startLabel: "Start",
     subject: "A conversation with us",
     write: "Write to us",
@@ -944,6 +956,18 @@ const TALK = {
     checkText: "Vraag naar onze metingen. We laten zien hoe elke meting is gemaakt en wat ze buiten beschouwing laat.",
     notLabel: "Waar het ophoudt",
     notText: "Geen juridisch advies, geen certificaat en geen belofte van een uitkomst.",
+    priceLabel: "Een privécontrole voor je lanceert",
+    priceText:
+      "Een ondertekende, gedateerde lezing van jouw agent-betaalprotocol of ontvangstformaat: we lezen de specificatie en jouw gegevens, draaien onze eigen mutatiegeteste vectoren erop los, en geven je een rapport met onze naam en de datum erop. Eén hertest binnen zestig dagen zit erbij.",
+    priceAmount: "Richtprijs: 1.500 tot 3.500 euro, drie tot vijf werkdagen. Het definitieve bedrag volgt uit een kort gesprek over de omvang.",
+    recognitionLabel: "Wat dit nu waard is",
+    recognitionText:
+      "Deze week bedankte de auteur van AMEP, een protocol voor het verifiëren van agent-mandaten dat nu als concept bij de IETF ligt, ons publiekelijk voor een kolom die we toevoegden aan een gezamenlijke conformiteitscontrole, geschreven vanuit de gepubliceerde specificatie alleen. Twee andere engineers in dezelfde discussie bevestigden een gat dat wij vonden in hoe AP2-betaalbewijzen hun afgerekende bedrag vermelden.",
+    recognitionLinks: {
+      amep: "De reactie van de AMEP-auteur",
+      issue: "Het gat dat wij meldden bij AP2",
+      owasp: "OWASP's Agentic-Evidence pull request",
+    },
     startLabel: "Start",
     subject: "Een gesprek met ons",
     write: "Schrijf ons",
@@ -963,6 +987,18 @@ export function ConsultancyPage() {
       </Block>
       <Block label={c.notLabel}>
         <p>{c.notText}</p>
+      </Block>
+      <Block label={c.priceLabel}>
+        <p>{c.priceText}</p>
+        <p>{c.priceAmount}</p>
+      </Block>
+      <Block label={c.recognitionLabel}>
+        <p>{c.recognitionText}</p>
+        <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <LinkOut href="https://github.com/google-agentic-commerce/AP2/issues/402#issuecomment-8005209276">{c.recognitionLinks.amep}</LinkOut>
+          <LinkOut href="https://github.com/google-agentic-commerce/AP2/issues/424">{c.recognitionLinks.issue}</LinkOut>
+          <LinkOut href="https://github.com/OWASP/Agentic-Evidence/pull/80">{c.recognitionLinks.owasp}</LinkOut>
+        </p>
       </Block>
       <Block label={c.startLabel}>
         <Contact subject={c.subject} label={c.write} />
