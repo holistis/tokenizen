@@ -3,8 +3,8 @@
 // against a real listening server on an ephemeral port. Not a mock: this
 // starts the real http.Server this file exports and speaks real HTTP to it,
 // same discipline as the rest of this package's "actually run it" tests.
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { createServer as createHttpServer, type Server } from "node:http";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { createServer as createHttpServer, request as httpRequest, type Server } from "node:http";
 import { once } from "node:events";
 import { createApp } from "./http-server.js";
 
@@ -749,6 +749,41 @@ describe("http-server: exposure-check (mandatory check 3)", () => {
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(Object.keys(body)).toEqual(["error"]);
+  });
+});
+
+/** A GET with exactly this request target on the wire. fetch() would build a URL from it first, and that is the thing under test. */
+function rawGetStatus(path: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest({ host: "127.0.0.1", port: new URL(baseUrl).port, path, method: "GET", timeout: 5_000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode ?? 0);
+    });
+    req.on("timeout", () => req.destroy(new Error(`no answer to GET ${path} within 5s`)));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+describe("http-server: unusual request targets", () => {
+  it.each(["//", "//:", "//[", "///"])("answers 404 to GET %s and keeps serving", async (path) => {
+    expect(await rawGetStatus(path)).toBe(404);
+    expect(await rawGetStatus("/.well-known/fiscal-controls.json")).toBe(200);
+  });
+
+  it("answers 500, not a crash, when something in the handler throws that nobody foresaw", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {
+      throw new Error("log sink is broken");
+    });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const res = await postMcp({ jsonrpc: "2.0", id: 90, method: "tools/list", params: {} });
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: "internal error" });
+    } finally {
+      log.mockRestore();
+      errors.mockRestore();
+    }
   });
 });
 

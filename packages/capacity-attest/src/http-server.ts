@@ -1271,13 +1271,24 @@ async function readBoundedBody(req: IncomingMessage, maxBytes: number): Promise<
 }
 
 /**
+ * The path of a request target, or null when the URL parser refuses it.
+ */
+function requestPathname(target: string | undefined): string | null {
+  try {
+    return new URL(target ?? "/", "http://localhost").pathname;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Build the request handler as its own function, separate from main()'s
  * `httpServer.listen()`, so a test can create its own http.Server on an
  * ephemeral port and speak real HTTP to it without starting a second
  * process or binding the fixed PORT this file uses when run directly.
  */
 export function createApp() {
-  return async (req: IncomingMessage, res: ServerResponse) => {
+  const handle = async (req: IncomingMessage, res: ServerResponse) => {
     // Every response path sets this so a browser-based MCP client on another
     // origin can actually reach the endpoint; this server holds no cookies
     // or session state for CORS to leak, so a permissive origin is not a
@@ -1295,7 +1306,7 @@ export function createApp() {
     // not the raw url — found by muraqib-al-mustamil, 12 nov 2026: a reverse proxy, monitoring
     // probe, or cache-busting "?v=..." behind the discovery URL must not silently 404 against
     // the exact point of this file (readable BEFORE risking a call).
-    if (new URL(req.url ?? "/", "http://localhost").pathname === "/.well-known/fiscal-controls.json") {
+    if (requestPathname(req.url) === "/.well-known/fiscal-controls.json") {
       if (req.method !== "GET" && req.method !== "HEAD") {
         res.writeHead(405, { "content-type": "application/json", allow: "GET, HEAD" }).end(JSON.stringify({ error: "method not allowed" }));
         return;
@@ -1363,6 +1374,14 @@ export function createApp() {
       }
     }
   };
+
+  // An unexpected error from the handler becomes a 500 response.
+  return (req: IncomingMessage, res: ServerResponse): Promise<void> =>
+    handle(req, res).catch((e: unknown) => {
+      console.error(`capacity-attest-http: request ${randomUUID()} failed:`, e);
+      if (res.headersSent) res.end();
+      else res.writeHead(500, { "content-type": "application/json" }).end(JSON.stringify({ error: "internal error" }));
+    });
 }
 
 /**
