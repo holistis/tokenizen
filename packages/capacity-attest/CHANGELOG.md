@@ -2,6 +2,17 @@
 
 Alle noemenswaardige wijzigingen aan dit package worden hier bijgehouden.
 
+## 0.14.2 (nog niet gepubliceerd)
+
+Verbeteringen in de HTTP-server (`capacity-attest-http`), lokaal met tests nagemeten, niet door een buitenstaander. Upgraden wordt aangeraden.
+
+- Ongewone verzoekpaden en onvoorziene fouten krijgen een net antwoord (404 of 500).
+- RPC-providers die voor een aanroep gemaakt zijn, worden na afloop opgeruimd.
+- Een EAS-scan heeft een bovengrens: hoogstens 500 vensters van 2000 blokken en 10000 attestaties per bron, met `fromBlock` om later te beginnen.
+- Achter een proxy telt de limiet volgens `TRUST_PROXY` (het aantal proxies), met IPv6 per /64.
+- Een JSON-RPC-bericht per verzoek; de huidige MCP-specificatie kent geen batches.
+- De README noemt nu alle tools van de HTTP-server.
+
 ## 0.14.1
 
 `capacity-attest-fiscal-check` zweeg stilzwijgend (exit 0, geen uitvoer) voor een geldig EN een ongeldig bestand zodra het via een echte npm-bin-symlink werd aangeroepen (standaard `npm install`-gedrag op macOS/Linux) — gevonden door YE-YI7. De "ben ik rechtstreeks gestart"-check vergeleek het ontbonden pad van `import.meta.url` tegen het ONontbonden pad van `argv[1]`, dus de symlink liet de vergelijking altijd mislukken. Reparatie (YE-YI7, PR 261, plus een Windows-fix in de bijbehorende test): beide paden eerst via `realpathSync` ontbinden. Zelf opnieuw bevestigd met een echte `npm install capacity-attest@0.14.0` op Linux door de echte `node_modules/.bin`-symlink: de drie bins zijn nu getest, niet alleen fiscal-check, zie `docs/SECURITY-REVIEW-2026-11-14-entrypoint-symlink.md`.
