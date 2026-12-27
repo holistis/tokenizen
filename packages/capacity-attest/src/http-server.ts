@@ -949,7 +949,7 @@ function buildServer(): McpServer {
           // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
           // it is routed through net-guard's guardedEthersFetchRequest rather
           // than the plain string eas.ts's own library callers use directly.
-          const reader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), {
+          const guardedReader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), {
             easAddress,
             schemaUID: s.schemaUID,
             fromBlock: s.fromBlock,
@@ -957,8 +957,8 @@ function buildServer(): McpServer {
             maxWindows: EAS_MAX_WINDOWS,
             maxAttestations: EAS_MAX_ATTESTATIONS,
           });
-          readers.push(reader);
-          sources.push(easSource(reader, `eas:${s.chainId ?? easAddress}`));
+          readers.push(guardedReader);
+          sources.push(easSource(guardedReader, `eas:${s.chainId ?? easAddress}`));
         }
         for (const url of httpSources ?? []) {
           // guarded: same reasoning as easSources above, via httpClaimSource's
