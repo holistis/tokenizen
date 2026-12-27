@@ -37,7 +37,7 @@ describe("http-server: real end-to-end MCP calls over HTTP", () => {
   // should not be registered — see http-server-record-delivery.test.ts for
   // the opposite case (PAY_TO set), which needs a fresh module import to
   // exercise that branch's module-load-time setup.
-  it("initializes and lists exactly the seven read-only tools when RECORD_DELIVERY_PAY_TO is unset", async () => {
+  it("initializes and lists exactly the eight read-only tools when RECORD_DELIVERY_PAY_TO is unset", async () => {
     const initRes = await postMcp({
       jsonrpc: "2.0",
       id: 1,
@@ -57,6 +57,7 @@ describe("http-server: real end-to-end MCP calls over HTTP", () => {
     expect(names).toContain("bridge_x402_receipt");
     expect(names).toContain("get_agent_snapshot");
     expect(names).toContain("resolve_agent_identity");
+    expect(names).toHaveLength(8); // the README names these eight
     expect(names).not.toContain("record_delivery");
     expect(names).not.toContain("publish_reputation_feedback");
   });
