@@ -54,6 +54,8 @@ Up to and including 0.1.0 this tool read only the response body. Measured agains
 
 This only sees the HTTP/MCP-level response. It cannot see whether the seller's own signer can actually broadcast once a real payment settles — that was the *other* bug we found the same night: a signer built with no provider attached, which only throws once a real payment has already been taken. No anonymous, read-only check can see that from the outside without spending real money against someone else's live endpoint, which this tool deliberately never does.
 
+It reads at most 1 MB of an answer and gives each check 20 seconds in total, and the hosted server takes one JSON-RPC message per request: batches are refused.
+
 Every outbound request this tool makes goes through [`tokenizen-net-guard`](https://www.npmjs.com/package/tokenizen-net-guard)'s `guardedFetch`, because `resourceUrl` is, by design, whatever the caller gives it — the same SSRF threat model net-guard was already built for.
 
 MIT licensed. Part of the tokenizen monorepo.
