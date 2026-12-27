@@ -102,6 +102,7 @@
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
+import { isIPv6 } from "node:net";
 import * as z from "zod/v4";
 import { ethers } from "ethers";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -1271,16 +1272,29 @@ setInterval(
 ).unref();
 
 function clientIp(req: IncomingMessage): string {
-  // Deliberately does NOT trust X-Forwarded-For by default (trivially
-  // spoofable, would let a client evade the rate limit by setting its own
-  // header) unless TRUST_PROXY is explicitly set, for a deployment that
-  // really does sit behind a known reverse proxy.
-  if (process.env.TRUST_PROXY === "1") {
-    const xff = req.headers["x-forwarded-for"];
-    const first = Array.isArray(xff) ? xff[0] : xff?.split(",")[0]?.trim();
-    if (first) return first;
+  // X-Forwarded-For is not trusted unless TRUST_PROXY says how many proxies sit in front. Each proxy appends the address it saw, so
+  // only the entries counted from the RIGHT are ours; everything left of them is whatever the client chose to send.
+  const hops = Number(process.env.TRUST_PROXY);
+  if (Number.isInteger(hops) && hops >= 1) {
+    const header = req.headers["x-forwarded-for"];
+    const chain = (Array.isArray(header) ? header.join(",") : (header ?? "")).split(",").map((s) => s.trim()).filter(Boolean);
+    const client = chain[chain.length - hops];
+    if (client) return client;
   }
   return req.socket.remoteAddress ?? "unknown";
+}
+
+/** IPv6 is counted per /64: one client usually holds a whole /64. */
+function rateKey(ip: string): string {
+  const address = ip.trim().toLowerCase().split("%")[0]!;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(address);
+  if (mapped) return mapped[1]!;
+  if (!isIPv6(address)) return address;
+  const [head = "", tail] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => Number.parseInt(g, 16).toString(16)).join(":")}::/64`;
 }
 
 async function readBoundedBody(req: IncomingMessage, maxBytes: number): Promise<string> {
@@ -1354,8 +1368,7 @@ export function createApp() {
       return;
     }
 
-    const ip = clientIp(req);
-    if (isRateLimited(ip)) {
+    if (isRateLimited(rateKey(clientIp(req)))) {
       logEvent("rate_limited");
       res
         .writeHead(429, { "content-type": "application/json", "retry-after": "60" })

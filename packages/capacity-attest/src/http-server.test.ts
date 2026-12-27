@@ -787,6 +787,45 @@ describe("http-server: unusual request targets", () => {
   });
 });
 
+describe("http-server: the rate limit behind a proxy", () => {
+  const before = process.env.TRUST_PROXY;
+  beforeAll(() => {
+    process.env.TRUST_PROXY = "1";
+  });
+  afterAll(() => {
+    if (before === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = before;
+  });
+
+  /** An unreadable body is the cheapest request that still passes the limiter first: 400 while under it, 429 over it. */
+  const send = async (forwardedFor: string): Promise<number> => (await postMcp("x", { "x-forwarded-for": forwardedFor })).status;
+  async function thirtyOne(forwardedFor: (i: number) => string): Promise<number[]> {
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) statuses.push(await send(forwardedFor(i)));
+    return statuses;
+  }
+
+  it("keys on the address the proxy added, not on what the client put in front of it", async () => {
+    const statuses = await thirtyOne((i) => `198.51.100.${i}, 203.0.113.7`);
+    expect(statuses.slice(0, 30)).not.toContain(429);
+    expect(statuses[30]).toBe(429);
+    expect(await send("198.51.100.1, 203.0.113.8")).toBe(400); // another real client keeps its own budget
+  });
+
+  it("keys IPv6 on the /64", async () => {
+    const statuses = await thirtyOne((i) => `2001:db8:1:2::${(i + 1).toString(16)}`);
+    expect(statuses[30]).toBe(429);
+    expect(await send("2001:db8:1:3::1")).toBe(400);
+  });
+
+  it("counts from the right when TRUST_PROXY says there are two proxies", async () => {
+    process.env.TRUST_PROXY = "2";
+    const statuses = await thirtyOne((i) => `198.51.100.${i}, 192.0.2.9, 10.0.0.${i}`);
+    expect(statuses[30]).toBe(429);
+    expect(await send("198.51.100.1, 192.0.2.10, 10.0.0.1")).toBe(400);
+  });
+});
+
 describe("http-server: rate-check (mandatory check 4)", () => {
   it("allows the configured max requests per window, then returns 429 for the same IP", async () => {
     // Own IP bucket: use a fresh path-adjacent call count independent of the
