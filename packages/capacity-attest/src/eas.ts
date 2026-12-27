@@ -316,7 +316,10 @@ export function rpcAttestationReader(
   // direct library caller on their own machine keeps passing a plain string.
   rpcUrl: string | ethers.FetchRequest,
   opts: { fromBlock?: number; schemaUID?: string; blockRange?: number; concurrency?: number; easAddress?: string } = {},
-): AttestationReader {
+): AttestationReader & {
+  /** Stops all calls to rpcUrl, including ethers' own once-a-second retries. A server that takes rpcUrl from a caller must call it. */
+  destroy(): void;
+} {
   const provider = new ethers.JsonRpcProvider(rpcUrl);
   const easAddress = opts.easAddress ?? EAS_ADDRESS;
   const eas = new ethers.Contract(easAddress, EAS_ABI, provider) as unknown as EasReadContract;
@@ -354,6 +357,7 @@ export function rpcAttestationReader(
     // Exposed so easSource's fan-out can bound concurrency without
     // hardcoding a number that belongs to the reader's own configuration.
     concurrency,
+    destroy: () => provider.destroy(),
   };
 }
 

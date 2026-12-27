@@ -922,32 +922,36 @@ function buildServer(): McpServer {
     },
     async ({ sellerAddress, easSources, httpSources }) => {
       const sources = [localLedgerSource()];
-      for (const s of easSources ?? []) {
-        const easAddress = s.easAddress ?? (s.chainId !== undefined ? EAS_DEPLOYMENTS[s.chainId]?.easAddress : undefined);
-        if (!easAddress) {
-          return errorResult(
-            `invalid_input: could not resolve an easAddress for chainId ${s.chainId} — pass easAddress explicitly for a deployment not in EAS_DEPLOYMENTS`,
-          );
-        }
-        // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
-        // it is routed through net-guard's guardedEthersFetchRequest rather
-        // than the plain string eas.ts's own library callers use directly.
-        sources.push(
-          easSource(rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), { easAddress, schemaUID: s.schemaUID }), `eas:${s.chainId ?? easAddress}`),
-        );
-      }
-      for (const url of httpSources ?? []) {
-        // guarded: same reasoning as easSources above, via httpClaimSource's
-        // own fetchImpl seam.
-        sources.push(httpClaimSource(url, { name: `http:${url}`, fetchImpl: guardedFetch }));
-      }
+      // Every reader made here is destroyed when this call ends.
+      const readers: Array<{ destroy(): void }> = [];
       try {
+        for (const s of easSources ?? []) {
+          const easAddress = s.easAddress ?? (s.chainId !== undefined ? EAS_DEPLOYMENTS[s.chainId]?.easAddress : undefined);
+          if (!easAddress) {
+            return errorResult(
+              `invalid_input: could not resolve an easAddress for chainId ${s.chainId} — pass easAddress explicitly for a deployment not in EAS_DEPLOYMENTS`,
+            );
+          }
+          // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
+          // it is routed through net-guard's guardedEthersFetchRequest rather
+          // than the plain string eas.ts's own library callers use directly.
+          const reader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), { easAddress, schemaUID: s.schemaUID });
+          readers.push(reader);
+          sources.push(easSource(reader, `eas:${s.chainId ?? easAddress}`));
+        }
+        for (const url of httpSources ?? []) {
+          // guarded: same reasoning as easSources above, via httpClaimSource's
+          // own fetchImpl seam.
+          sources.push(httpClaimSource(url, { name: `http:${url}`, fetchImpl: guardedFetch }));
+        }
         // guarded: every EAS/HTTP source already pushed above was built with
         // a guarded fetch/provider; localLedgerSource() never leaves this
         // machine. Nothing here calls the network directly.
         return textResult(await discoverDeliveryHistory(sellerAddress, sources));
       } catch (e) {
         return errorResult((e as Error).message);
+      } finally {
+        for (const reader of readers) reader.destroy();
       }
     },
   );
