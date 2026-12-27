@@ -12,4 +12,4 @@ export {
   type ResolveTxtDeps,
   type RoutableHostDeps,
 } from "./dns.js";
-export { guardedEthersFetchRequest } from "./guarded-ethers.js";
+export { guardedEthersFetchRequest, type GuardedEthersOptions } from "./guarded-ethers.js";
