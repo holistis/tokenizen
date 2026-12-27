@@ -30,9 +30,10 @@
 //      no shared store across instances) and keyed on the full address
 //      rather than self-check-server's IPv6-/64-aware, bounded-map version.
 //      Acceptable here because this route is free, read-only, and mutates
-//      no state — the real cost ceiling is net-guard's own per-call
-//      timeouts, not this counter. Revisit if this is ever run as more than
-//      one instance or starts to see real abuse.
+//      no state — the real cost ceiling is the per-check limit of 1 MB and
+//      20 seconds (check.ts) and one message per request, not this counter.
+//      Revisit if this is ever run as more than one instance or starts to
+//      see real abuse.
 
 import { randomUUID } from "node:crypto";
 import cors from "cors";
@@ -139,6 +140,15 @@ function rateLimit(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
+/** One message per request. The current MCP spec has no JSON-RPC batches. */
+function rejectBatch(req: Request, res: Response, next: NextFunction): void {
+  if (Array.isArray(req.body)) {
+    res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batch requests are not supported: send one message per request" } });
+    return;
+  }
+  next();
+}
+
 function jsonBodyErrorHandler(err: unknown, _req: Request, res: Response, next: NextFunction): void {
   if (err instanceof SyntaxError) {
     res.status(400).json({ error: "invalid request body" });
@@ -171,7 +181,7 @@ export function createApp() {
   app.use(cors());
   app.use(express.json({ limit: MAX_BODY_BYTES }));
   app.use(jsonBodyErrorHandler);
-  app.post("/mcp", rateLimit, handleMcp);
+  app.post("/mcp", rateLimit, rejectBatch, handleMcp);
   app.use((_req, res) => res.status(404).json({ error: "not found" }));
 
   return app;
