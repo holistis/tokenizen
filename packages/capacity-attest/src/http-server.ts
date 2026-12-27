@@ -132,6 +132,11 @@ import { corroborateSettlement, type CorroborationConfig } from "./settlement-co
 const PORT = Number(process.env.PORT ?? 8402);
 const MAX_BODY_BYTES = 64 * 1024; // generous for an MCP JSON-RPC call, small enough to bound memory per request
 
+// Ceilings for an EAS source whose rpcUrl an anonymous caller chose. 500 windows is more than one source answers within its 30s anyway.
+const EAS_BLOCK_RANGE = 2_000;
+const EAS_MAX_WINDOWS = 500;
+const EAS_MAX_ATTESTATIONS = 10_000;
+
 // record_delivery's mandatory fee. Unset PAY_TO keeps this server exactly as
 // read-only as it always was — see this file's header comment for why that
 // is the deliberate default, not an oversight.
@@ -908,6 +913,14 @@ function buildServer(): McpServer {
                 .describe("Looked up in this package's own EAS_DEPLOYMENTS table for easAddress — pass easAddress directly instead for a deployment not in that table"),
               easAddress: z.string().optional().describe("Overrides the chainId lookup, or required if chainId is omitted/unlisted"),
               schemaUID: z.string().optional().describe("Defaults to this package's own SCHEMA_UID — override only to read a different schema"),
+              fromBlock: z
+                .number()
+                .int()
+                .min(0)
+                .optional()
+                .describe(
+                  `First block to scan, default 0. This server reads at most ${EAS_MAX_WINDOWS * EAS_BLOCK_RANGE} blocks per source, so on a longer chain set it`,
+                ),
             }),
           )
           .max(3, "at most 3 EAS sources per call")
@@ -935,7 +948,14 @@ function buildServer(): McpServer {
           // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
           // it is routed through net-guard's guardedEthersFetchRequest rather
           // than the plain string eas.ts's own library callers use directly.
-          const reader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), { easAddress, schemaUID: s.schemaUID });
+          const reader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), {
+            easAddress,
+            schemaUID: s.schemaUID,
+            fromBlock: s.fromBlock,
+            blockRange: EAS_BLOCK_RANGE,
+            maxWindows: EAS_MAX_WINDOWS,
+            maxAttestations: EAS_MAX_ATTESTATIONS,
+          });
           readers.push(reader);
           sources.push(easSource(reader, `eas:${s.chainId ?? easAddress}`));
         }

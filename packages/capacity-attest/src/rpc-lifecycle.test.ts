@@ -19,8 +19,8 @@ afterEach(async () => {
   server = undefined;
 });
 
-/** A JSON-RPC endpoint that answers eth_chainId for the first `healthy` requests and 500 after that. */
-async function fakeRpc(healthy: number): Promise<{ url: string; asked: () => number }> {
+/** A JSON-RPC endpoint that answers the first `healthy` requests (eth_chainId, or what `results` says) and 500 after that. */
+async function fakeRpc(healthy: number, results: Record<string, unknown> = {}): Promise<{ url: string; asked: () => number }> {
   let asked = 0;
   server = createServer((req, res) => {
     let raw = "";
@@ -32,7 +32,7 @@ async function fakeRpc(healthy: number): Promise<{ url: string; asked: () => num
         return;
       }
       const body = JSON.parse(raw) as { id: number; method: string } | Array<{ id: number; method: string }>;
-      const answer = (q: { id: number }) => ({ jsonrpc: "2.0", id: q.id, result: CHAIN_8453 });
+      const answer = (q: { id: number; method: string }) => ({ jsonrpc: "2.0", id: q.id, result: results[q.method] ?? CHAIN_8453 });
       res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(Array.isArray(body) ? body.map(answer) : answer(body)));
     });
   });
@@ -80,5 +80,32 @@ describe("a provider on a caller's rpcUrl does not outlive the question", () => 
     await Promise.race([read, sleep(1_000)]);
     reader.destroy();
     expect(await goneQuiet(rpc.asked)).toBe(true);
+  });
+});
+
+describe("limits on one attestation scan", () => {
+  const SELLER = "0x1111111111111111111111111111111111111111";
+
+  it("refuses a span over the caller's ceiling before making the calls, and says what to do", async () => {
+    const rpc = await fakeRpc(Infinity, { eth_blockNumber: "0x7fffffff", eth_getLogs: [] });
+    const reader = rpcAttestationReader(rpc.url, { maxWindows: 500 });
+    await expect(reader.uidsForSeller(SELLER)).rejects.toThrow(/fromBlock/);
+    expect(rpc.asked()).toBeLessThanOrEqual(3);
+    reader.destroy();
+  });
+
+  it("has a ceiling by default", async () => {
+    const rpc = await fakeRpc(Infinity, { eth_blockNumber: "0x1fffffffffffff", eth_getLogs: [] });
+    const reader = rpcAttestationReader(rpc.url);
+    await expect(reader.uidsForSeller(SELLER)).rejects.toThrow(/fromBlock/);
+    reader.destroy();
+  });
+
+  it("stops at the ceiling on attestations instead of collecting without end", async () => {
+    const log = { address: "0x4200000000000000000000000000000000000021", topics: [], data: `0x${"ab".repeat(32)}`, blockNumber: "0x1", transactionHash: `0x${"cd".repeat(32)}`, transactionIndex: "0x0", blockHash: `0x${"ef".repeat(32)}`, logIndex: "0x0", removed: false };
+    const rpc = await fakeRpc(Infinity, { eth_blockNumber: "0x10", eth_getLogs: [log, log, log] });
+    const reader = rpcAttestationReader(rpc.url, { maxAttestations: 2 });
+    await expect(reader.uidsForSeller(SELLER)).rejects.toThrow(/more than 2 attestations/);
+    reader.destroy();
   });
 });
