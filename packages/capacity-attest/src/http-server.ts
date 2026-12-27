@@ -1387,6 +1387,14 @@ export function createApp() {
       return;
     }
 
+    // One message per request. The current MCP spec has no JSON-RPC batches, so refusing them takes nothing away from a current client.
+    if (Array.isArray(parsedBody)) {
+      res.writeHead(400, { "content-type": "application/json" }).end(
+        JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batch requests are not supported: send one message per request" } }),
+      );
+      return;
+    }
+
     logEvent("request", requestKind(parsedBody));
 
     // Stateless mode (sessionIdGenerator: undefined): this is a public,

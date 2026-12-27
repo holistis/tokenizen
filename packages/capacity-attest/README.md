@@ -225,6 +225,8 @@ npm run start:http     # listens on :8402 by default, override with PORT=
 
 Behind a reverse proxy, set `TRUST_PROXY` to the number of proxies in front (usually `1`), so the rate limit counts the real client. Each proxy appends to `X-Forwarded-For`, and only the entries counted from the right are trusted. Unset, the header is ignored.
 
+Send one JSON-RPC message per request; batches are refused (the current MCP spec no longer has them).
+
 ```bash
 curl -X POST http://localhost:8402/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \

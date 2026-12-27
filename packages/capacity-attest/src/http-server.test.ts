@@ -730,6 +730,20 @@ describe("http-server: bridge_x402_receipt decodes a real signed x402 offer-rece
 });
 
 describe("http-server: data-check (mandatory check 2)", () => {
+  it("refuses a JSON-RPC batch", async () => {
+    const call = {
+      jsonrpc: "2.0",
+      method: "tools/call",
+      params: { name: "get_delivery_history", arguments: { sellerAddress: "0x00000000000000000000000000000000000000aa" } },
+    };
+    const res = await postMcp([
+      { ...call, id: 11 },
+      { ...call, id: 12 },
+    ]);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("Batch requests are not supported");
+  });
+
   it("rejects malformed JSON with 400, never a raw parse error", async () => {
     const res = await postMcp("not json");
     expect(res.status).toBe(400);
