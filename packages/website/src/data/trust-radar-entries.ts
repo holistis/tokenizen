@@ -17,20 +17,16 @@
  * into — that is precisely the "judgement about a bystander" problem this
  * page must not become.
  *
- * `ATTESTED_ENDPOINTS` below is empty because the attestation system is not
- * live yet: there are no real, signed attestations to show. That is the
- * correct state for this page today, not a placeholder to fill with
- * plausible-looking examples. `TrustRadarPage` renders an explicit empty
- * state for it instead of fabricated rows.
+ * `ATTESTED_ENDPOINTS` below is empty: there is no signed attestation whose
+ * owner asked to have it shown here. That is the correct state for this page,
+ * not a placeholder to fill with plausible-looking examples. `TrustRadarPage`
+ * renders an explicit empty state for it instead of fabricated rows.
  *
- * Why the attestation type is duplicated here instead of imported: this
- * branch does not have `packages/endpoint-attest` wired up as a workspace
- * dependency of `@tokenizen/website` (that package lives on
- * `feat/endpoint-attest-package`). `SignedEndpointAttestation` below mirrors
- * the fields Trust Radar needs from `EndpointAttestation` in
- * `packages/endpoint-attest/src/schema.ts`. Once that package is a real
- * dependency of this one, replace the local type with a real import and
- * delete this paragraph.
+ * Why the attestation type is duplicated here instead of imported:
+ * `packages/endpoint-attest` is not a dependency of the website, and its
+ * schema imports `node:crypto`, which does not belong in the browser bundle.
+ * `SignedEndpointAttestation` below mirrors the fields Trust Radar needs from
+ * `EndpointAttestation` in `packages/endpoint-attest/src/schema.ts`.
  */
 
 export type TrustRadarStatus = "confirmed-safe" | "open-unclear" | "self-declared-unsafe";
@@ -124,7 +120,7 @@ export function attestationToTrustRadarEntry(attestation: SignedEndpointAttestat
 /**
  * The real data source: every endpoint whose owner requested a check,
  * proved they control it, and let the signed outcome be published here.
- * Empty until the attestation system is live — see the file-level comment.
+ * Empty as long as no owner has asked for that — see the file-level comment.
  */
 export const ATTESTED_ENDPOINTS: SignedEndpointAttestation[] = [];
 
