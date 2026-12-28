@@ -73,7 +73,10 @@ test("no charge when the free check cannot be reached, and the internal address 
   assert.doesNotMatch(result.content[0].text, /127\.0\.0\.1|ECONNREFUSED/);
 });
 
-test("no charge when the free check never answers", { timeout: 10_000 }, async () => {
+test("no charge when the free check never answers", { timeout: 10_000 }, async (t) => {
+  // A real request holds a socket open; this stand-in holds nothing, and the abort timer alone does not keep Node 20 running.
+  const socket = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(socket));
   const tool = await paidTool(
     (_url, init) =>
       new Promise((_resolve, reject) => {
