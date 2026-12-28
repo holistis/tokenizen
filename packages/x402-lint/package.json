@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@x402/core": "^2.34.0",
+    "@x402/core": "^2.35.0",
     "cors": "^2.8.5",
     "express": "^5.2.1",
     "tokenizen-net-guard": "^0.1.0",
