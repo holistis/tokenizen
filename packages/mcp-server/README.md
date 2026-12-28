@@ -2,7 +2,7 @@
 
 A paid MCP tool over x402, wrapping [self-check-server](../self-check-server)'s existing `verify_ownership` check so an AI agent can find and pay for it through an MCP discovery catalog's `type=mcp` shelf, not just a plain HTTP route.
 
-The tool does not reimplement the check. It calls self-check-server's own free endpoint over loopback and returns the same answer. The MCP layer is what is new: charging via x402 for convenient, agent-native access.
+The tool does not reimplement the check. It calls self-check-server's own free endpoint over loopback and returns the same answer. The MCP layer is what is new: charging via x402 for convenient, agent-native access. A call is only charged when the check ran: if the free route refuses it (a rate limit, invalid input), fails or cannot be reached, the tool returns an error and no payment is settled. A "not verified" answer is a real answer and is charged.
 
 ## Deployed, live, verified
 

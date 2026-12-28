@@ -39,6 +39,6 @@ new StreamableHTTPClientTransport(url, { fetch: guardedFetch });
 
 ## Honest limits
 
-It decides by the resolved IP range. It is the right defence for a server that fetches an untrusted, attacker-named URL. It is not a general firewall, and it deliberately does not change the behaviour of libraries used on a trusted network with an operator-chosen URL. Callers still bound their own response sizes; net-guard sets connect, headers and body timeouts but does not cap body bytes for them.
+It decides by the resolved IP range. It is the right defence for a server that fetches an untrusted, attacker-named URL. It is not a general firewall, and it deliberately does not change the behaviour of libraries used on a trusted network with an operator-chosen URL. `guardedFetch` sets connect, headers and body-idle timeouts but does not cap body bytes, so callers bound their own response sizes. `guardedEthersFetchRequest` does cap them: at most 10 MB per response and 30 seconds per call, body included (`maxResponseBytes` and `timeoutMs` change that).
 
 MIT licensed. Part of the tokenizen monorepo.

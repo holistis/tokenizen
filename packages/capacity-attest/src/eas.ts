@@ -284,6 +284,9 @@ const DEFAULT_BLOCK_RANGE = 2_000;
 // thousands of simultaneous connections against the RPC endpoint.
 const DEFAULT_CONCURRENCY = 10;
 
+// Upper limits for one scan. The default is far past any real chain today; a server should pass a much lower one.
+const DEFAULT_MAX_WINDOWS = 1_000_000;
+
 /**
  * Pure block-range windowing, split out so the chunking math is unit-testable
  * without a real or mocked RPC provider. [fromBlock, latest] inclusive,
@@ -315,8 +318,21 @@ export function rpcAttestationReader(
   // from an anonymous caller — see that function's own doc comment). A
   // direct library caller on their own machine keeps passing a plain string.
   rpcUrl: string | ethers.FetchRequest,
-  opts: { fromBlock?: number; schemaUID?: string; blockRange?: number; concurrency?: number; easAddress?: string } = {},
-): AttestationReader {
+  opts: {
+    fromBlock?: number;
+    schemaUID?: string;
+    blockRange?: number;
+    concurrency?: number;
+    easAddress?: string;
+    /** Refuse a scan that would take more getLogs calls than this. */
+    maxWindows?: number;
+    /** Refuse a seller with more attestations than this, rather than collect without end or return a silent part. */
+    maxAttestations?: number;
+  } = {},
+): AttestationReader & {
+  /** Stops all calls to rpcUrl, including ethers' own once-a-second retries. A server that takes rpcUrl from a caller must call it. */
+  destroy(): void;
+} {
   const provider = new ethers.JsonRpcProvider(rpcUrl);
   const easAddress = opts.easAddress ?? EAS_ADDRESS;
   const eas = new ethers.Contract(easAddress, EAS_ABI, provider) as unknown as EasReadContract;
@@ -324,10 +340,18 @@ export function rpcAttestationReader(
   const attestedTopic0 = ethers.id("Attested(address,address,bytes32,bytes32)");
   const blockRange = opts.blockRange ?? DEFAULT_BLOCK_RANGE;
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY;
+  const maxWindows = opts.maxWindows ?? DEFAULT_MAX_WINDOWS;
+  const maxAttestations = opts.maxAttestations ?? Number.POSITIVE_INFINITY;
   return {
     uidsForSeller: async (sellerAddress) => {
       const latest = await provider.getBlockNumber();
-      const windows = blockWindows(opts.fromBlock ?? 0, latest, blockRange);
+      const from = opts.fromBlock ?? 0;
+      if (latest - from >= maxWindows * blockRange) {
+        throw new Error(
+          `the scan from block ${from} to ${latest} is longer than ${maxWindows} calls of ${blockRange} blocks; pass a later fromBlock`,
+        );
+      }
+      const windows = blockWindows(from, latest, blockRange);
       const uids: string[] = [];
       // Walk the chain in bounded windows instead of one fromBlock=0..latest
       // call. A window that itself errors (provider-side limit stricter than
@@ -344,6 +368,9 @@ export function rpcAttestationReader(
         });
         // uid is the only non-indexed value: it sits in log.data.
         for (const l of logs) uids.push(l.data);
+        if (uids.length > maxAttestations) {
+          throw new Error(`the endpoint reports more than ${maxAttestations} attestations for this seller; pass a later fromBlock`);
+        }
       }
       return uids;
     },
@@ -354,6 +381,7 @@ export function rpcAttestationReader(
     // Exposed so easSource's fan-out can bound concurrency without
     // hardcoding a number that belongs to the reader's own configuration.
     concurrency,
+    destroy: () => provider.destroy(),
   };
 }
 

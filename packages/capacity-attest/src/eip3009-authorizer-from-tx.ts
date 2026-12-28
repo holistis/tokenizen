@@ -154,6 +154,21 @@ export async function resolveAuthorizerFromTransaction(
     return { outcome: "NOT_MEASURED", reason: `rpcUrl is not usable: ${(e as Error).message}` };
   }
 
+  // The provider is made for this one question and destroyed afterwards.
+  try {
+    return await readAuthorizer(provider, txHash, expectedAsset, normalizedChainId, timeoutMs);
+  } finally {
+    provider.destroy();
+  }
+}
+
+async function readAuthorizer(
+  provider: ethers.JsonRpcProvider,
+  txHash: string,
+  expectedAsset: string,
+  normalizedChainId: bigint,
+  timeoutMs: number,
+): Promise<ResolveAuthorizerResult> {
   let actualChainId: bigint;
   try {
     const network = await withTimeout(provider.getNetwork(), timeoutMs);

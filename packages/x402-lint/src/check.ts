@@ -93,6 +93,32 @@ export interface CheckOptions {
    * something a real caller of this package should reach for.
    */
   fetchImpl?: typeof fetch;
+  /** Total time for one call, body included. Default 20 s. */
+  timeoutMs?: number;
+}
+
+/** A payment-required answer is a few kilobytes; 1 MB is generous. */
+const MAX_RESPONSE_BYTES = 1024 * 1024;
+/** A limit on the whole call, body included. */
+const DEFAULT_TIMEOUT_MS = 20_000;
+
+/** Reads the body as text while counting, and stops the moment it is too large. */
+async function readTextAtMost(res: Response, maxBytes: number): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error(`the response is larger than ${maxBytes} bytes, not read further`);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
 }
 
 const ETH_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -145,19 +171,37 @@ function extractMcpEnvelope(rawText: string): unknown {
   return JSON.parse(jsonText);
 }
 
-async function checkRest(resourceUrl: string, fetchImpl: typeof fetch): Promise<ConformanceReport> {
+/** One POST with the size and time limits. A failure to connect or to read becomes a report, never a throw. */
+async function postBounded(
+  resourceUrl: string,
+  transport: "rest" | "mcp",
+  init: { headers: Record<string, string>; body: string },
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<{ res: Response; rawText: string } | ConformanceReport> {
   let res: Response;
   try {
-    res = await fetchImpl(resourceUrl, {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: "{}",
-    });
+    res = await fetchImpl(resourceUrl, { method: "POST", ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch (e) {
-    return errorReport(resourceUrl, "rest", null, "network", `could not reach this URL: ${(e as Error).message}`);
+    return errorReport(resourceUrl, transport, null, "network", `could not reach this URL: ${(e as Error).message}`);
   }
+  try {
+    return { res, rawText: await readTextAtMost(res, MAX_RESPONSE_BYTES) };
+  } catch (e) {
+    return errorReport(resourceUrl, transport, res.status, "body", `could not read the answer of this URL: ${(e as Error).message}`);
+  }
+}
 
-  const rawText = await res.text();
+async function checkRest(resourceUrl: string, fetchImpl: typeof fetch, timeoutMs: number): Promise<ConformanceReport> {
+  const answer = await postBounded(
+    resourceUrl,
+    "rest",
+    { headers: { "content-type": "application/json", accept: "application/json" }, body: "{}" },
+    fetchImpl,
+    timeoutMs,
+  );
+  if (!("res" in answer)) return answer;
+  const { res, rawText } = answer;
   if (res.status !== 402) {
     let body: unknown = rawText;
     try {
@@ -203,19 +247,20 @@ async function checkMcp(
   toolName: string,
   toolArguments: Record<string, unknown>,
   fetchImpl: typeof fetch,
+  timeoutMs: number,
 ): Promise<ConformanceReport> {
-  let res: Response;
-  try {
-    res = await fetchImpl(resourceUrl, {
-      method: "POST",
+  const answer = await postBounded(
+    resourceUrl,
+    "mcp",
+    {
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: toolName, arguments: toolArguments } }),
-    });
-  } catch (e) {
-    return errorReport(resourceUrl, "mcp", null, "network", `could not reach this URL: ${(e as Error).message}`);
-  }
-
-  const rawText = await res.text();
+    },
+    fetchImpl,
+    timeoutMs,
+  );
+  if (!("res" in answer)) return answer;
+  const { res, rawText } = answer;
   let envelope: unknown;
   try {
     envelope = extractMcpEnvelope(rawText);
@@ -321,8 +366,9 @@ export async function checkX402Conformance(resourceUrl: string, opts: CheckOptio
   }
 
   const fetchImpl = opts.fetchImpl ?? guardedFetch;
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   if (opts.mcpToolName) {
-    return checkMcp(resourceUrl, opts.mcpToolName, opts.mcpToolArguments ?? {}, fetchImpl);
+    return checkMcp(resourceUrl, opts.mcpToolName, opts.mcpToolArguments ?? {}, fetchImpl, timeoutMs);
   }
-  return checkRest(resourceUrl, fetchImpl);
+  return checkRest(resourceUrl, fetchImpl, timeoutMs);
 }

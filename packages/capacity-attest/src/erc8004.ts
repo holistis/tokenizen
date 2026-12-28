@@ -100,6 +100,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 export interface Erc721ReadContract {
   ownerOf(agentId: bigint): Promise<string>;
   tokenURI(agentId: bigint): Promise<string>;
+  /** Releases the connection behind the contract. Called once the two reads are answered or given up on. */
+  destroy?(): void;
 }
 
 /**
@@ -110,10 +112,27 @@ export interface Erc721ReadContract {
  */
 export type ContractFactory = (registryAddress: string, rpcUrl: string) => Erc721ReadContract;
 
-const defaultContractFactory: ContractFactory = (registryAddress, rpcUrl) => {
-  const provider = new ethers.JsonRpcProvider(rpcUrl);
-  return new ethers.Contract(registryAddress, ERC721_READ_ABI, provider) as unknown as Erc721ReadContract;
-};
+// Every provider made here is destroyed when its question is answered or dropped (see rpc-lifecycle.test.ts).
+function contractOver(registryAddress: string, request: string | ethers.FetchRequest): Erc721ReadContract {
+  const provider = new ethers.JsonRpcProvider(request);
+  const contract = new ethers.Contract(registryAddress, ERC721_READ_ABI, provider);
+  return {
+    ownerOf: (agentId) => contract.getFunction("ownerOf")(agentId) as Promise<string>,
+    tokenURI: (agentId) => contract.getFunction("tokenURI")(agentId) as Promise<string>,
+    destroy: () => provider.destroy(),
+  };
+}
+
+async function chainIdOver(request: string | ethers.FetchRequest): Promise<bigint> {
+  const provider = new ethers.JsonRpcProvider(request);
+  try {
+    return (await withTimeout(provider.getNetwork(), CALL_TIMEOUT_MS)).chainId;
+  } finally {
+    provider.destroy();
+  }
+}
+
+const defaultContractFactory: ContractFactory = (registryAddress, rpcUrl) => contractOver(registryAddress, rpcUrl);
 
 // Adversarial review (2026-09-11): chainId in the returned result came straight from the
 // CALLER-SUPPLIED agentRegistryRef string, never checked against what rpcUrl actually points to.
@@ -125,25 +144,17 @@ const defaultContractFactory: ContractFactory = (registryAddress, rpcUrl) => {
 // real network call.
 export type ChainIdFactory = (rpcUrl: string) => Promise<bigint>;
 
-const defaultChainIdFactory: ChainIdFactory = async (rpcUrl) => {
-  const network = await new ethers.JsonRpcProvider(rpcUrl).getNetwork();
-  return network.chainId;
-};
+const defaultChainIdFactory: ChainIdFactory = (rpcUrl) => chainIdOver(rpcUrl);
 
 // A SERVER that takes rpcUrl from an anonymous caller must not use the two defaults above: they open a connection to whatever
 // address the caller names (internal ones too) and the error text goes back to the caller. These two send every request through
 // net-guard (no loopback, private, link-local or metadata addresses; bounded time and size). The library defaults stay unguarded
 // on purpose: the caller of a library owns the machine it runs on. Found by an adversarial read on 2026-11-03: the HTTP server's
 // resolve_agent_identity and get_agent_snapshot routes used the unguarded defaults.
-export const guardedContractFactory: ContractFactory = (registryAddress, rpcUrl) => {
-  const provider = new ethers.JsonRpcProvider(guardedEthersFetchRequest(rpcUrl));
-  return new ethers.Contract(registryAddress, ERC721_READ_ABI, provider) as unknown as Erc721ReadContract;
-};
+export const guardedContractFactory: ContractFactory = (registryAddress, rpcUrl) =>
+  contractOver(registryAddress, guardedEthersFetchRequest(rpcUrl));
 
-export const guardedChainIdFactory: ChainIdFactory = async (rpcUrl) => {
-  const network = await new ethers.JsonRpcProvider(guardedEthersFetchRequest(rpcUrl)).getNetwork();
-  return network.chainId;
-};
+export const guardedChainIdFactory: ChainIdFactory = (rpcUrl) => chainIdOver(guardedEthersFetchRequest(rpcUrl));
 
 /**
  * Read-only lookup against an ERC-8004 Identity Registry: who owns
@@ -190,7 +201,11 @@ export async function resolveAgentIdentity(
     }
     const contract = contractFactory(registryAddress, input.rpcUrl);
     const agentIdBig = BigInt(input.agentId);
-    [owner, tokenUri] = await withTimeout(Promise.all([contract.ownerOf(agentIdBig), contract.tokenURI(agentIdBig)]), CALL_TIMEOUT_MS);
+    try {
+      [owner, tokenUri] = await withTimeout(Promise.all([contract.ownerOf(agentIdBig), contract.tokenURI(agentIdBig)]), CALL_TIMEOUT_MS);
+    } finally {
+      contract.destroy?.();
+    }
   } catch (e) {
     return { ok: false, reason: `on-chain lookup failed: ${(e as Error).message}` };
   }

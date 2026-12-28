@@ -3,8 +3,8 @@
 // against a real listening server on an ephemeral port. Not a mock: this
 // starts the real http.Server this file exports and speaks real HTTP to it,
 // same discipline as the rest of this package's "actually run it" tests.
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { createServer as createHttpServer, type Server } from "node:http";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { createServer as createHttpServer, request as httpRequest, type Server } from "node:http";
 import { once } from "node:events";
 import { createApp } from "./http-server.js";
 
@@ -37,7 +37,7 @@ describe("http-server: real end-to-end MCP calls over HTTP", () => {
   // should not be registered — see http-server-record-delivery.test.ts for
   // the opposite case (PAY_TO set), which needs a fresh module import to
   // exercise that branch's module-load-time setup.
-  it("initializes and lists exactly the seven read-only tools when RECORD_DELIVERY_PAY_TO is unset", async () => {
+  it("initializes and lists exactly the eight read-only tools when RECORD_DELIVERY_PAY_TO is unset", async () => {
     const initRes = await postMcp({
       jsonrpc: "2.0",
       id: 1,
@@ -57,6 +57,7 @@ describe("http-server: real end-to-end MCP calls over HTTP", () => {
     expect(names).toContain("bridge_x402_receipt");
     expect(names).toContain("get_agent_snapshot");
     expect(names).toContain("resolve_agent_identity");
+    expect(names).toHaveLength(8); // the README names these eight
     expect(names).not.toContain("record_delivery");
     expect(names).not.toContain("publish_reputation_feedback");
   });
@@ -729,6 +730,20 @@ describe("http-server: bridge_x402_receipt decodes a real signed x402 offer-rece
 });
 
 describe("http-server: data-check (mandatory check 2)", () => {
+  it("refuses a JSON-RPC batch", async () => {
+    const call = {
+      jsonrpc: "2.0",
+      method: "tools/call",
+      params: { name: "get_delivery_history", arguments: { sellerAddress: "0x00000000000000000000000000000000000000aa" } },
+    };
+    const res = await postMcp([
+      { ...call, id: 11 },
+      { ...call, id: 12 },
+    ]);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("Batch requests are not supported");
+  });
+
   it("rejects malformed JSON with 400, never a raw parse error", async () => {
     const res = await postMcp("not json");
     expect(res.status).toBe(400);
@@ -749,6 +764,80 @@ describe("http-server: exposure-check (mandatory check 3)", () => {
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(Object.keys(body)).toEqual(["error"]);
+  });
+});
+
+/** A GET with exactly this request target on the wire. fetch() would build a URL from it first, and that is the thing under test. */
+function rawGetStatus(path: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest({ host: "127.0.0.1", port: new URL(baseUrl).port, path, method: "GET", timeout: 5_000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode ?? 0);
+    });
+    req.on("timeout", () => req.destroy(new Error(`no answer to GET ${path} within 5s`)));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+describe("http-server: unusual request targets", () => {
+  it.each(["//", "//:", "//[", "///"])("answers 404 to GET %s and keeps serving", async (path) => {
+    expect(await rawGetStatus(path)).toBe(404);
+    expect(await rawGetStatus("/.well-known/fiscal-controls.json")).toBe(200);
+  });
+
+  it("answers 500, not a crash, when something in the handler throws that nobody foresaw", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {
+      throw new Error("log sink is broken");
+    });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const res = await postMcp({ jsonrpc: "2.0", id: 90, method: "tools/list", params: {} });
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: "internal error" });
+    } finally {
+      log.mockRestore();
+      errors.mockRestore();
+    }
+  });
+});
+
+describe("http-server: the rate limit behind a proxy", () => {
+  const before = process.env.TRUST_PROXY;
+  beforeAll(() => {
+    process.env.TRUST_PROXY = "1";
+  });
+  afterAll(() => {
+    if (before === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = before;
+  });
+
+  /** An unreadable body is the cheapest request that still passes the limiter first: 400 while under it, 429 over it. */
+  const send = async (forwardedFor: string): Promise<number> => (await postMcp("x", { "x-forwarded-for": forwardedFor })).status;
+  async function thirtyOne(forwardedFor: (i: number) => string): Promise<number[]> {
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) statuses.push(await send(forwardedFor(i)));
+    return statuses;
+  }
+
+  it("keys on the address the proxy added, not on what the client put in front of it", async () => {
+    const statuses = await thirtyOne((i) => `198.51.100.${i}, 203.0.113.7`);
+    expect(statuses.slice(0, 30)).not.toContain(429);
+    expect(statuses[30]).toBe(429);
+    expect(await send("198.51.100.1, 203.0.113.8")).toBe(400); // another real client keeps its own budget
+  });
+
+  it("keys IPv6 on the /64", async () => {
+    const statuses = await thirtyOne((i) => `2001:db8:1:2::${(i + 1).toString(16)}`);
+    expect(statuses[30]).toBe(429);
+    expect(await send("2001:db8:1:3::1")).toBe(400);
+  });
+
+  it("counts from the right when TRUST_PROXY says there are two proxies", async () => {
+    process.env.TRUST_PROXY = "2";
+    const statuses = await thirtyOne((i) => `198.51.100.${i}, 192.0.2.9, 10.0.0.${i}`);
+    expect(statuses[30]).toBe(429);
+    expect(await send("198.51.100.1, 192.0.2.10, 10.0.0.1")).toBe(400);
   });
 });
 

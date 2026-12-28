@@ -212,11 +212,15 @@ De ledger-locatie is instelbaar via `CAPACITY_ATTEST_DATA_DIR` (default: `./data
 
 Sommige MCP-registers en -gidsen vereisen een bereikbaar HTTPS-eindpunt voordat ze een server vermelden. `capacity-attest-http` (`src/http-server.ts`) is die variant: een gewone Node-HTTP-server die het MCP Streamable HTTP-transport spreekt op `POST /mcp`.
 
-Hij is bewust smaller dan de stdio-server hierboven: alleen de twee read-only, zonder-bijeffect-tools worden blootgesteld (`get_delivery_history`, `resolve_agent_identity`). `record_delivery` bewust niet. De ledger van de stdio-server is een lokaal, één-installatie-ontwerp; schrijfacties achter een publiek, ongeauthenticeerd HTTP-eindpunt zetten roept een echte vraag op (in wiens ledger schrijft een anonieme aanroeper) die dit bestand niet voor je beantwoordt. Zie de opmerking bovenaan `http-server.ts` voor de volledige redenering, en voor hoe de 4 verplichte checks (auth, data-validatie, blootstelling, rate-limiting) worden toegepast.
+Zonder instellingen is hij alleen-lezen: `get_delivery_history`, `get_compute_track_record`, `get_fabrication_signals`, `compare_sellers`, `discover_delivery_history`, `bridge_x402_receipt`, `get_agent_snapshot` en `resolve_agent_identity`. Twee schrijvende tools bestaan alleen als je ze instelt, en elke aanroep ervan wordt over x402 betaald: `record_delivery` (zet `RECORD_DELIVERY_PAY_TO`) schrijft na de afgerekende vergoeding in het ene gedeelde grootboek van deze installatie, en `publish_reputation_feedback` (zet `REPUTATION_PUBLISHER_PRIVATE_KEY` en `PUBLISH_FEEDBACK_PAY_TO`) schrijft on-chain met de sleutel van de server, onder een uurlimiet. De vergoeding maakt massaal verzinnen duurder, ze zegt niet dat een claim waar is. Zie de opmerking bovenaan `http-server.ts` voor de volledige redenering, en voor hoe de 4 verplichte checks (auth, data-validatie, blootstelling, rate-limiting) worden toegepast.
 
 ```bash
 npm run start:http     # luistert standaard op :8402, override met PORT=
 ```
+
+Staat er een reverse proxy voor, zet dan `TRUST_PROXY` op het aantal proxies (meestal `1`), zodat de limiet de echte client telt. Elke proxy voegt zijn waarneming achteraan toe aan `X-Forwarded-For`; alleen de regels van rechts geteld worden vertrouwd. Niet gezet, dan wordt de header genegeerd.
+
+Stuur per verzoek een JSON-RPC-bericht; batches worden geweigerd (de huidige MCP-specificatie kent ze niet meer).
 
 ```bash
 curl -X POST http://localhost:8402/mcp \

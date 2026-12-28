@@ -10,7 +10,7 @@ import { checkX402Conformance } from "./check.js";
 
 let server: Server;
 let baseUrl: string;
-let mode: "rest" | "rest-header" | "rest-header-and-bad-body" | "mcp-payment-required" | "mcp-no-payment-required" | "mcp-input-error" | "non-402" | "bad-json" = "rest";
+let mode: "rest" | "rest-header" | "rest-header-and-bad-body" | "mcp-payment-required" | "mcp-no-payment-required" | "mcp-input-error" | "non-402" | "bad-json" | "huge" | "never-ends" = "rest";
 let restBody: unknown = null;
 let mcpPaymentRequiredBody: unknown = null;
 
@@ -53,6 +53,16 @@ beforeAll(async () => {
     }
     if (mode === "non-402") {
       res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true }));
+      return;
+    }
+    if (mode === "huge") {
+      res.writeHead(402, { "content-type": "application/json" }).end(Buffer.alloc(5 * 1024 * 1024, 32));
+      return;
+    }
+    if (mode === "never-ends") {
+      // Headers and one byte, then silence: only a total time limit ends this.
+      res.writeHead(402, { "content-type": "application/json" });
+      res.write("{");
       return;
     }
     if (mode === "bad-json") {
@@ -175,6 +185,23 @@ describe("checkX402Conformance, REST transport, against a local fake server", ()
     expect(report.ok).toBe(false);
     expect(report.issues[0]!.field).toBe("status");
     expect(report.httpStatus).toBe(200);
+  });
+
+  it("refuses an answer over 1 MB instead of reading it all", async () => {
+    mode = "huge";
+    const report = await checkX402Conformance(`${baseUrl}/rest-route`, { fetchImpl: fetch });
+    expect(report.ok).toBe(false);
+    expect(report.issues[0]!.message).toContain("larger than 1048576 bytes");
+    expect(report.httpStatus).toBe(402);
+  });
+
+  it("gives up on an answer that never finishes", async () => {
+    mode = "never-ends";
+    const started = Date.now();
+    const report = await checkX402Conformance(`${baseUrl}/rest-route`, { fetchImpl: fetch, timeoutMs: 500 });
+    expect(report.ok).toBe(false);
+    expect(report.issues[0]!.message).toContain("could not read the answer");
+    expect(Date.now() - started).toBeLessThan(10_000);
   });
 
   it("refuses a non-http(s) URL before ever touching the network", async () => {

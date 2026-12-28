@@ -24,6 +24,8 @@ import { createPaymentWrapper, x402ResourceServer } from "@x402/mcp";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { z } from "zod";
+import { runOwnershipCheck } from "./check-ownership.mjs";
+import { errorHandler } from "./error-handler.mjs";
 
 const PORT = Number(process.env.MCP_PORT || 4100);
 const NETWORK = "eip155:8453"; // Base mainnet, same network the existing route already settles on.
@@ -69,15 +71,7 @@ function buildServer() {
       ownerAddress: z.string().describe("The operator address claiming control of that endpoint (0x...)."),
       method: z.enum(["dns-txt", "well-known-file"]).describe("How control is proven."),
     },
-    paid(async (args) => {
-      const res = await fetch(FREE_CHECK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(args),
-      });
-      const body = await res.json();
-      return { content: [{ type: "text", text: JSON.stringify(body) }] };
-    })
+    paid((args) => runOwnershipCheck(args, { url: FREE_CHECK_URL }))
   );
 
   return server;
@@ -105,5 +99,7 @@ app.post("/mcp", async (req, res) => {
 app.get("/mcp", (_req, res) => {
   res.writeHead(405).end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null }));
 });
+
+app.use(errorHandler);
 
 app.listen(PORT, () => console.log(`tokenizen-mcp luistert op poort ${PORT}, pad /mcp`));

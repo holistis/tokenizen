@@ -102,6 +102,7 @@
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
+import { isIPv6 } from "node:net";
 import * as z from "zod/v4";
 import { ethers } from "ethers";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -131,6 +132,11 @@ import { corroborateSettlement, type CorroborationConfig } from "./settlement-co
 
 const PORT = Number(process.env.PORT ?? 8402);
 const MAX_BODY_BYTES = 64 * 1024; // generous for an MCP JSON-RPC call, small enough to bound memory per request
+
+// Ceilings for an EAS source whose rpcUrl an anonymous caller chose. 500 windows is more than one source answers within its 30s anyway.
+const EAS_BLOCK_RANGE = 2_000;
+const EAS_MAX_WINDOWS = 500;
+const EAS_MAX_ATTESTATIONS = 10_000;
 
 // record_delivery's mandatory fee. Unset PAY_TO keeps this server exactly as
 // read-only as it always was — see this file's header comment for why that
@@ -908,6 +914,14 @@ function buildServer(): McpServer {
                 .describe("Looked up in this package's own EAS_DEPLOYMENTS table for easAddress — pass easAddress directly instead for a deployment not in that table"),
               easAddress: z.string().optional().describe("Overrides the chainId lookup, or required if chainId is omitted/unlisted"),
               schemaUID: z.string().optional().describe("Defaults to this package's own SCHEMA_UID — override only to read a different schema"),
+              fromBlock: z
+                .number()
+                .int()
+                .min(0)
+                .optional()
+                .describe(
+                  `First block to scan, default 0. This server reads at most ${EAS_MAX_WINDOWS * EAS_BLOCK_RANGE} blocks per source, so on a longer chain set it`,
+                ),
             }),
           )
           .max(3, "at most 3 EAS sources per call")
@@ -922,32 +936,43 @@ function buildServer(): McpServer {
     },
     async ({ sellerAddress, easSources, httpSources }) => {
       const sources = [localLedgerSource()];
-      for (const s of easSources ?? []) {
-        const easAddress = s.easAddress ?? (s.chainId !== undefined ? EAS_DEPLOYMENTS[s.chainId]?.easAddress : undefined);
-        if (!easAddress) {
-          return errorResult(
-            `invalid_input: could not resolve an easAddress for chainId ${s.chainId} — pass easAddress explicitly for a deployment not in EAS_DEPLOYMENTS`,
-          );
-        }
-        // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
-        // it is routed through net-guard's guardedEthersFetchRequest rather
-        // than the plain string eas.ts's own library callers use directly.
-        sources.push(
-          easSource(rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), { easAddress, schemaUID: s.schemaUID }), `eas:${s.chainId ?? easAddress}`),
-        );
-      }
-      for (const url of httpSources ?? []) {
-        // guarded: same reasoning as easSources above, via httpClaimSource's
-        // own fetchImpl seam.
-        sources.push(httpClaimSource(url, { name: `http:${url}`, fetchImpl: guardedFetch }));
-      }
+      // Every reader made here is destroyed when this call ends.
+      const readers: Array<{ destroy(): void }> = [];
       try {
+        for (const s of easSources ?? []) {
+          const easAddress = s.easAddress ?? (s.chainId !== undefined ? EAS_DEPLOYMENTS[s.chainId]?.easAddress : undefined);
+          if (!easAddress) {
+            return errorResult(
+              `invalid_input: could not resolve an easAddress for chainId ${s.chainId} — pass easAddress explicitly for a deployment not in EAS_DEPLOYMENTS`,
+            );
+          }
+          // guarded: easSources' rpcUrl comes from an anonymous MCP caller, so
+          // it is routed through net-guard's guardedEthersFetchRequest rather
+          // than the plain string eas.ts's own library callers use directly.
+          const guardedReader = rpcAttestationReader(guardedEthersFetchRequest(s.rpcUrl), {
+            easAddress,
+            schemaUID: s.schemaUID,
+            fromBlock: s.fromBlock,
+            blockRange: EAS_BLOCK_RANGE,
+            maxWindows: EAS_MAX_WINDOWS,
+            maxAttestations: EAS_MAX_ATTESTATIONS,
+          });
+          readers.push(guardedReader);
+          sources.push(easSource(guardedReader, `eas:${s.chainId ?? easAddress}`));
+        }
+        for (const url of httpSources ?? []) {
+          // guarded: same reasoning as easSources above, via httpClaimSource's
+          // own fetchImpl seam.
+          sources.push(httpClaimSource(url, { name: `http:${url}`, fetchImpl: guardedFetch }));
+        }
         // guarded: every EAS/HTTP source already pushed above was built with
         // a guarded fetch/provider; localLedgerSource() never leaves this
         // machine. Nothing here calls the network directly.
         return textResult(await discoverDeliveryHistory(sellerAddress, sources));
       } catch (e) {
         return errorResult((e as Error).message);
+      } finally {
+        for (const reader of readers) reader.destroy();
       }
     },
   );
@@ -1247,16 +1272,29 @@ setInterval(
 ).unref();
 
 function clientIp(req: IncomingMessage): string {
-  // Deliberately does NOT trust X-Forwarded-For by default (trivially
-  // spoofable, would let a client evade the rate limit by setting its own
-  // header) unless TRUST_PROXY is explicitly set, for a deployment that
-  // really does sit behind a known reverse proxy.
-  if (process.env.TRUST_PROXY === "1") {
-    const xff = req.headers["x-forwarded-for"];
-    const first = Array.isArray(xff) ? xff[0] : xff?.split(",")[0]?.trim();
-    if (first) return first;
+  // X-Forwarded-For is not trusted unless TRUST_PROXY says how many proxies sit in front. Each proxy appends the address it saw, so
+  // only the entries counted from the RIGHT are ours; everything left of them is whatever the client chose to send.
+  const hops = Number(process.env.TRUST_PROXY);
+  if (Number.isInteger(hops) && hops >= 1) {
+    const header = req.headers["x-forwarded-for"];
+    const chain = (Array.isArray(header) ? header.join(",") : (header ?? "")).split(",").map((s) => s.trim()).filter(Boolean);
+    const client = chain[chain.length - hops];
+    if (client) return client;
   }
   return req.socket.remoteAddress ?? "unknown";
+}
+
+/** IPv6 is counted per /64: one client usually holds a whole /64. */
+function rateKey(ip: string): string {
+  const address = ip.trim().toLowerCase().split("%")[0]!;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(address);
+  if (mapped) return mapped[1]!;
+  if (!isIPv6(address)) return address;
+  const [head = "", tail] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => Number.parseInt(g, 16).toString(16)).join(":")}::/64`;
 }
 
 async function readBoundedBody(req: IncomingMessage, maxBytes: number): Promise<string> {
@@ -1271,13 +1309,24 @@ async function readBoundedBody(req: IncomingMessage, maxBytes: number): Promise<
 }
 
 /**
+ * The path of a request target, or null when the URL parser refuses it.
+ */
+function requestPathname(target: string | undefined): string | null {
+  try {
+    return new URL(target ?? "/", "http://localhost").pathname;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Build the request handler as its own function, separate from main()'s
  * `httpServer.listen()`, so a test can create its own http.Server on an
  * ephemeral port and speak real HTTP to it without starting a second
  * process or binding the fixed PORT this file uses when run directly.
  */
 export function createApp() {
-  return async (req: IncomingMessage, res: ServerResponse) => {
+  const handle = async (req: IncomingMessage, res: ServerResponse) => {
     // Every response path sets this so a browser-based MCP client on another
     // origin can actually reach the endpoint; this server holds no cookies
     // or session state for CORS to leak, so a permissive origin is not a
@@ -1295,7 +1344,7 @@ export function createApp() {
     // not the raw url — found by muraqib-al-mustamil, 12 nov 2026: a reverse proxy, monitoring
     // probe, or cache-busting "?v=..." behind the discovery URL must not silently 404 against
     // the exact point of this file (readable BEFORE risking a call).
-    if (new URL(req.url ?? "/", "http://localhost").pathname === "/.well-known/fiscal-controls.json") {
+    if (requestPathname(req.url) === "/.well-known/fiscal-controls.json") {
       if (req.method !== "GET" && req.method !== "HEAD") {
         res.writeHead(405, { "content-type": "application/json", allow: "GET, HEAD" }).end(JSON.stringify({ error: "method not allowed" }));
         return;
@@ -1319,8 +1368,7 @@ export function createApp() {
       return;
     }
 
-    const ip = clientIp(req);
-    if (isRateLimited(ip)) {
+    if (isRateLimited(rateKey(clientIp(req)))) {
       logEvent("rate_limited");
       res
         .writeHead(429, { "content-type": "application/json", "retry-after": "60" })
@@ -1336,6 +1384,14 @@ export function createApp() {
       // Data-check: malformed or oversized input never reaches the MCP
       // transport layer, and the client never sees the raw parse error.
       res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "invalid request body" }));
+      return;
+    }
+
+    // One message per request. The current MCP spec has no JSON-RPC batches, so refusing them takes nothing away from a current client.
+    if (Array.isArray(parsedBody)) {
+      res.writeHead(400, { "content-type": "application/json" }).end(
+        JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batch requests are not supported: send one message per request" } }),
+      );
       return;
     }
 
@@ -1363,6 +1419,14 @@ export function createApp() {
       }
     }
   };
+
+  // An unexpected error from the handler becomes a 500 response.
+  return (req: IncomingMessage, res: ServerResponse): Promise<void> =>
+    handle(req, res).catch((e: unknown) => {
+      console.error(`capacity-attest-http: request ${randomUUID()} failed:`, e);
+      if (res.headersSent) res.end();
+      else res.writeHead(500, { "content-type": "application/json" }).end(JSON.stringify({ error: "internal error" }));
+    });
 }
 
 /**
