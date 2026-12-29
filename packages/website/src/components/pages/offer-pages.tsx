@@ -934,11 +934,11 @@ const TALK = {
     priceAmount: "Indicative price: EUR 1,500 to 3,500, three to five working days. The final price follows a short conversation about scope.",
     recognitionLabel: "What this is worth right now",
     recognitionText:
-      "This week, the author of AMEP, an agent mandate verification protocol now drafted at the IETF, thanked us in public for a column we added to a shared conformance check, written from the published specification alone. Two other engineers in the same discussion confirmed a gap we had found in how AP2 payment receipts report their settled amount.",
+      "In December 2026, the author of AMEP, an agent mandate verification protocol now drafted at the IETF, thanked us in public for a column we added to a shared conformance check, written from the published specification alone. Two other engineers in the same discussion confirmed a gap we had found in how AP2 payment receipts report their settled amount. agent-receipt-verify is described in a research draft of OWASP Agentic Evidence, an OWASP project in incubation.",
     recognitionLinks: {
       amep: "The AMEP author's comment",
       issue: "The gap we reported to AP2",
-      owasp: "OWASP's Agentic-Evidence pull request",
+      owasp: "The OWASP research draft",
     },
     startLabel: "Start",
     subject: "A conversation with us",
@@ -962,11 +962,11 @@ const TALK = {
     priceAmount: "Richtprijs: 1.500 tot 3.500 euro, drie tot vijf werkdagen. Het definitieve bedrag volgt uit een kort gesprek over de omvang.",
     recognitionLabel: "Wat dit nu waard is",
     recognitionText:
-      "Deze week bedankte de auteur van AMEP, een protocol voor het verifiëren van agent-mandaten dat nu als concept bij de IETF ligt, ons publiekelijk voor een kolom die we toevoegden aan een gezamenlijke conformiteitscontrole, geschreven vanuit de gepubliceerde specificatie alleen. Twee andere engineers in dezelfde discussie bevestigden een gat dat wij vonden in hoe AP2-betaalbewijzen hun afgerekende bedrag vermelden.",
+      "In december 2026 bedankte de auteur van AMEP, een protocol voor het verifiëren van agent-mandaten dat nu als concept bij de IETF ligt, ons publiekelijk voor een kolom die we toevoegden aan een gezamenlijke conformiteitscontrole, geschreven vanuit de gepubliceerde specificatie alleen. Twee andere engineers in dezelfde discussie bevestigden een gat dat wij vonden in hoe AP2-betaalbewijzen hun afgerekende bedrag vermelden. agent-receipt-verify staat beschreven in een onderzoeksconcept van OWASP Agentic Evidence, een OWASP-project in de opstartfase.",
     recognitionLinks: {
       amep: "De reactie van de AMEP-auteur",
       issue: "Het gat dat wij meldden bij AP2",
-      owasp: "OWASP's Agentic-Evidence pull request",
+      owasp: "Het OWASP-onderzoeksconcept",
     },
     startLabel: "Start",
     subject: "Een gesprek met ons",
@@ -997,7 +997,7 @@ export function ConsultancyPage() {
         <p className="flex flex-wrap gap-x-5 gap-y-2">
           <LinkOut href="https://github.com/google-agentic-commerce/AP2/issues/402#issuecomment-8005209276">{c.recognitionLinks.amep}</LinkOut>
           <LinkOut href="https://github.com/google-agentic-commerce/AP2/issues/424">{c.recognitionLinks.issue}</LinkOut>
-          <LinkOut href="https://github.com/OWASP/Agentic-Evidence/pull/80">{c.recognitionLinks.owasp}</LinkOut>
+          <LinkOut href="https://github.com/OWASP/Agentic-Evidence/blob/main/docs/research/trust-vocabulary-crosswalk.md">{c.recognitionLinks.owasp}</LinkOut>
         </p>
       </Block>
       <Block label={c.startLabel}>
