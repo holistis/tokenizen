@@ -12,3 +12,6 @@ packages/*/data/*.jsonl
 
 # Internal drafts/notes, never public (outreach text awaiting king-approval, etc.)
 .internal/
+
+# Internal notes stay local
+denkwerk/
