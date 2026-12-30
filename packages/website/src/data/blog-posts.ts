@@ -2308,21 +2308,21 @@ Four people, four projects, no coordination between them. The shape repeating on
           { value: "284 situations", label: "our own decision table in agent-receipt-verify, hold, deliver or refuse, tested against planted faults", href: "https://github.com/holistis/agent-receipt-verify/blob/main/vectors/settlement-pending/README.md", hrefLabel: "The decision table" },
           { value: "Brandon, Voicescape", label: "proposed the same three states independently, from a production payment system on Hedera, in the same thread", href: "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7889307498", hrefLabel: "His comment" },
           { value: "B.T, Prokura", label: "made the same acting, settled, failed split from a different project, the same day", href: "https://github.com/google-agentic-commerce/AP2/issues/308#issuecomment-7911765470", hrefLabel: "His comment" },
-          { value: "OWASP PR 80", label: "an open research draft that already cites our table under the heading Three kinds of nothing", href: "https://github.com/OWASP/Agentic-Evidence/pull/80", hrefLabel: "The draft" },
+          { value: "OWASP PR 80", label: "a research draft, merged on 25 December, that cites our table under the heading Three kinds of nothing", href: "https://github.com/OWASP/Agentic-Evidence/pull/80", hrefLabel: "The draft" },
         ],
       },
       {
         type: "md",
         text: `## What we do not claim
 
-None of the four threads above has settled into anything official. AP2#308 has no maintainer decision yet on which state split, if any, becomes the sample's actual contract. OWASP#34 and its draft PR 80 are not a published standard, and the draft credits far more people than us for far more of its text. The working group behind the payment-dispute table we also contributed has not written its charter yet. We have no paying customer for any of this, and four people converging on one shape does not prove the shape is right, only that people who disagree about almost everything else did not disagree about this one.
+None of the four threads above has settled into anything official. AP2#308 has no maintainer decision yet on which state split, if any, becomes the sample's actual contract. OWASP#34 and the merged research draft are not a published standard, and the draft credits far more people than us for far more of its text. The working group behind the payment-dispute table we also contributed has not written its charter yet. We have no paying customer for any of this, and four people converging on one shape does not prove the shape is right, only that people who disagree about almost everything else did not disagree about this one.
 
 We are Tokenizen (tokenizen.nl) and we build agent-receipt-verify ourselves, so we are not a neutral party on whether our own table is a good fit.`,
       },
       {
         type: "cta",
         heading: "Read the threads yourself",
-        text: "Every claim above is a dated GitHub comment or an open pull request. Read them in order and judge the convergence for yourself.",
+        text: "Every claim above is a dated GitHub comment or a public pull request. Read them in order and judge the convergence for yourself.",
         links: [
           { label: "AP2 issue 308", href: "https://github.com/google-agentic-commerce/AP2/issues/308" },
           { label: "OWASP Agentic-Evidence pull request 80", href: "https://github.com/OWASP/Agentic-Evidence/pull/80" },
