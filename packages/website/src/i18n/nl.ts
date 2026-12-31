@@ -24,6 +24,7 @@ export const nl: Dictionary = {
       { href: "/tools", label: "Gereedschap" },
       { href: "/notes", label: "Notities" },
       { href: "/blog", label: "Blog" },
+      { href: "/cited-by", label: "Wie ons noemt" },
       { href: "/work-with-us", label: "Werk met ons" },
     ],
     checksLabel: "Gratis checks",

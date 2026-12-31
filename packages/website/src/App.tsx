@@ -17,6 +17,7 @@ import { TrackRecordPage } from "@/components/pages/track-record-page";
 import { RecountPage } from "@/components/pages/recount-page";
 import { WorkWithUsPage } from "@/components/pages/work-with-us-page";
 import { ProofPage } from "@/components/pages/proof-page";
+import { CitedByPage } from "@/components/pages/cited-by-page";
 import { BlogIndex, NotesIndex } from "@/components/pages/notes-index";
 import { ZeroOf600Article } from "@/components/pages/zero-of-600-article";
 import { ReceiptCannotNameArticle } from "@/components/pages/receipt-cannot-name-article";
@@ -57,6 +58,7 @@ const ARTICLES: Record<string, () => JSX.Element> = {
   "/consultancy": ConsultancyPage,
   "/work-with-us": WorkWithUsPage,
   "/proof": ProofPage,
+  "/cited-by": CitedByPage,
   "/about": AboutPage,
 };
 
