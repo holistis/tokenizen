@@ -130,7 +130,6 @@ export function ProofTeaser({ locale }: { locale: Locale }) {
               </Bullet>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-relaxed text-[color:var(--soft)]">{t.checked.alias}</p>
           <p className="mt-3">
             <a
               href={CHECKED_LIST_URL}

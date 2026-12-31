@@ -203,7 +203,7 @@ export const PROOF_COPY: Record<
       all: (rows: number) => string;
       short: Record<string, string>;
       /** The live count of engineers who checked our work. The number itself is never written here: the page reads it (components/proof/checked-by-count.tsx). */
-      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string; names: { who: string; what: string; href: string }[]; alias: string };
+      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string; names: { who: string; what: string; href: string }[] };
     };
   }
 > = {
@@ -229,7 +229,6 @@ export const PROOF_COPY: Record<
           { who: "Playwright", what: "changed its CI advice after our report.", href: "https://github.com/microsoft/playwright/pull/42563" },
           { who: "Better Auth", what: "shipped our proposed fix in their own code, our founder as co-author.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
         ],
-        alias: "On GitHub we are holistis.",
       },
     },
     chips: {
@@ -268,7 +267,6 @@ export const PROOF_COPY: Record<
           { who: "Playwright", what: "paste CI-advies aan na ons.", href: "https://github.com/microsoft/playwright/pull/42563" },
           { who: "Better Auth", what: "bouwde ons voorstel zelf, oprichter is medeauteur.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
         ],
-        alias: "Op GitHub: holistis.",
       },
     },
     chips: {
