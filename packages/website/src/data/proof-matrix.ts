@@ -203,7 +203,7 @@ export const PROOF_COPY: Record<
       all: (rows: number) => string;
       short: Record<string, string>;
       /** The live count of engineers who checked our work. The number itself is never written here: the page reads it (components/proof/checked-by-count.tsx). */
-      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string; names: { who: string; what: string; href: string }[] };
+      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string };
     };
   }
 > = {
@@ -221,14 +221,7 @@ export const PROOF_COPY: Record<
         numberLabel: "other engineers have checked, rerun or accepted our work.",
         unavailable: "The live count could not be loaded just now. The number and every name are on our GitHub profile.",
         source: "Read live from the file behind our GitHub profile.",
-        listLink: "See every name, what each one did and where to check it",
-        names: [
-          { who: "Kong", what: "CVE-2026-92440 (High), our founder credited as finder.", href: "https://www.cve.org/CVERecord?id=CVE-2026-92440" },
-          { who: "Puppeteer", what: "merged five of our bug fixes.", href: "https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+is%3Amerged+author%3Aholistis" },
-          { who: "Pydantic AI", what: "security advisory (Low), credited to us.", href: "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-gm2p-369w-rcgv" },
-          { who: "Playwright", what: "changed its CI advice after our report.", href: "https://github.com/microsoft/playwright/pull/42563" },
-          { who: "Better Auth", what: "shipped our proposed fix in their own code, our founder as co-author.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
-        ],
+        listLink: "See who has credited our work",
       },
     },
     chips: {
@@ -259,14 +252,7 @@ export const PROOF_COPY: Record<
         numberLabel: "andere engineers hebben ons werk nagekeken, opnieuw gedraaid of geaccepteerd.",
         unavailable: "Het actuele aantal kon nu niet geladen worden. Het aantal en elke naam staan op ons GitHub-profiel.",
         source: "Live uit ons GitHub-profiel.",
-        listLink: "Elke naam, met bewijs",
-        names: [
-          { who: "Kong", what: "CVE-2026-92440 (High), oprichter genoemd als vinder.", href: "https://www.cve.org/CVERecord?id=CVE-2026-92440" },
-          { who: "Puppeteer", what: "nam vijf bugfixes van ons over.", href: "https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+is%3Amerged+author%3Aholistis" },
-          { who: "Pydantic AI", what: "melding (Low) op onze naam.", href: "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-gm2p-369w-rcgv" },
-          { who: "Playwright", what: "paste CI-advies aan na ons.", href: "https://github.com/microsoft/playwright/pull/42563" },
-          { who: "Better Auth", what: "bouwde ons voorstel zelf, oprichter is medeauteur.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
-        ],
+        listLink: "Wie ons werk noemt",
       },
     },
     chips: {

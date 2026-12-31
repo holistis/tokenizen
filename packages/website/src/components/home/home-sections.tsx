@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaHero, Scene, Tilt, useReveal } from "@/components/home/cinema";
 import { FindingCoins } from "@/components/pages/verified-finds-block";
-import { Bullet, CheckedByCount } from "@/components/proof/checked-by-count";
+import { CheckedByCount } from "@/components/proof/checked-by-count";
 import { ProofBy, ProofCheckLink, ProofFigure, ProofWhen } from "@/components/proof/proof-parts";
 import { CINEMA, CONTACT_EMAIL, HOME, OFFERS, type Locale, type Offer } from "@/data/home-copy";
 import { highlightRows, PROOF_COPY, PROOF_ROWS } from "@/data/proof-matrix";
@@ -119,24 +119,13 @@ export function ProofTeaser({ locale }: { locale: Locale }) {
         </div>
         <div className="mt-10">
           <CheckedByCount c={t.checked} size="medium" />
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[color:var(--soft)]">{t.checked.source}</p>
-          <ul className="mt-6 max-w-2xl space-y-2">
-            {t.checked.names.map((name) => (
-              <Bullet key={name.who}>
-                <a href={name.href} target="_blank" rel="noreferrer noopener" className="font-semibold text-white underline-offset-2 hover:underline">
-                  {name.who}:
-                </a>{" "}
-                {name.what}
-              </Bullet>
-            ))}
-          </ul>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[color:var(--soft)]">
+            <a href={CHECKED_LIST_URL} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2 hover:text-white">
+              {t.checked.source}
+            </a>
+          </p>
           <p className="mt-3">
-            <a
-              href={CHECKED_LIST_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline"
-            >
+            <a href={localePath(locale, "/cited-by")} className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)] underline-offset-2 hover:underline">
               {t.checked.listLink}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>

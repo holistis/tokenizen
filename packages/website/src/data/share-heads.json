@@ -130,6 +130,32 @@
         }
       ]
     },
+    "/cited-by": {
+      "lang": "en",
+      "title": "Who has credited our work | tokenizen",
+      "description": "Projects that credited, merged, fixed or use our work, each with a public link where you can check it.",
+      "canonical": "https://tokenizen.nl/cited-by",
+      "ogLocale": "en_US",
+      "ogUrl": "https://tokenizen.nl/cited-by",
+      "ogTitle": "Who has credited our work | tokenizen",
+      "ogDescription": "Projects that credited, merged, fixed or use our work, each with a public link where you can check it.",
+      "twitterTitle": "Who has credited our work | tokenizen",
+      "twitterDescription": "Projects that credited, merged, fixed or use our work, each with a public link where you can check it.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/cited-by"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/cited-by"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/cited-by"
+        }
+      ]
+    },
     "/consultancy": {
       "lang": "en",
       "title": "Talk to us | tokenizen",
@@ -387,6 +413,32 @@
         {
           "hreflang": "x-default",
           "href": "https://tokenizen.nl/checks"
+        }
+      ]
+    },
+    "/nl/cited-by": {
+      "lang": "nl",
+      "title": "Wie ons werk noemt | tokenizen",
+      "description": "Projecten die ons werk noemden, overnamen, oplosten of gebruiken, elk met een openbare link om het na te gaan.",
+      "canonical": "https://tokenizen.nl/nl/cited-by",
+      "ogLocale": "nl_NL",
+      "ogUrl": "https://tokenizen.nl/nl/cited-by",
+      "ogTitle": "Wie ons werk noemt | tokenizen",
+      "ogDescription": "Projecten die ons werk noemden, overnamen, oplosten of gebruiken, elk met een openbare link om het na te gaan.",
+      "twitterTitle": "Wie ons werk noemt | tokenizen",
+      "twitterDescription": "Projecten die ons werk noemden, overnamen, oplosten of gebruiken, elk met een openbare link om het na te gaan.",
+      "alternates": [
+        {
+          "hreflang": "en",
+          "href": "https://tokenizen.nl/cited-by"
+        },
+        {
+          "hreflang": "nl",
+          "href": "https://tokenizen.nl/nl/cited-by"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://tokenizen.nl/cited-by"
         }
       ]
     },

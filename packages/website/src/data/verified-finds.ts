@@ -37,7 +37,7 @@ export const VERIFIED_FINDS: VerifiedFinding[] = [
     tier: "gold",
     project: "Puppeteer",
     date: "2026-11-25",
-    facts: ["4 bugs fixed: cookies, waitForSelector, abort signal x2","Pull requests 15790, 15791, 15792, 15804","Latest merged 25 November 2026","95,828 stars"],
+    facts: ["5 bugs fixed: cookies, waitForSelector, abort signal x2, user data folder","Pull requests 15790, 15791, 15792, 15802, 15804","Latest merged 25 November 2026","95,828 stars"],
     href: "https://github.com/puppeteer/puppeteer/pull/15790",
   },
   {

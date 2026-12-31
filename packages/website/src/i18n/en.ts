@@ -40,6 +40,10 @@ export const en: Dictionary = {
         "label": "Blog"
       },
       {
+        "href": "/cited-by",
+        "label": "Who cites us"
+      },
+      {
         "href": "/work-with-us",
         "label": "Work with us"
       }

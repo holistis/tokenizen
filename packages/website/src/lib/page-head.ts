@@ -26,6 +26,7 @@ export const BILINGUAL_PATHS = [
   "/consultancy",
   "/work-with-us",
   "/proof",
+  "/cited-by",
   "/about",
   "/cra-check",
   "/x402-check",
