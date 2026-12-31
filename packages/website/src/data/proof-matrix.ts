@@ -203,7 +203,7 @@ export const PROOF_COPY: Record<
       all: (rows: number) => string;
       short: Record<string, string>;
       /** The live count of engineers who checked our work. The number itself is never written here: the page reads it (components/proof/checked-by-count.tsx). */
-      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string };
+      checked: { lead: string; numberLabel: string; unavailable: string; source: string; listLink: string; names: { who: string; what: string; href: string }[]; alias: string };
     };
   }
 > = {
@@ -220,8 +220,16 @@ export const PROOF_COPY: Record<
         lead: "Other engineers have checked our work, and you can open every one of them.",
         numberLabel: "other engineers have checked, rerun or accepted our work.",
         unavailable: "The live count could not be loaded just now. The number and every name are on our GitHub profile.",
-        source: "Read live from the same file that fills our GitHub profile, so the two always show the same count.",
+        source: "Read live from the file behind our GitHub profile.",
         listLink: "See every name, what each one did and where to check it",
+        names: [
+          { who: "Kong", what: "CVE-2026-92440 (High), our founder credited as finder.", href: "https://www.cve.org/CVERecord?id=CVE-2026-92440" },
+          { who: "Puppeteer", what: "merged five of our bug fixes.", href: "https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+is%3Amerged+author%3Aholistis" },
+          { who: "Pydantic AI", what: "security advisory (Low), credited to us.", href: "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-gm2p-369w-rcgv" },
+          { who: "Playwright", what: "changed its CI advice after our report.", href: "https://github.com/microsoft/playwright/pull/42563" },
+          { who: "Better Auth", what: "shipped our proposed fix in their own code, our founder as co-author.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
+        ],
+        alias: "On GitHub we are holistis.",
       },
     },
     chips: {
@@ -244,15 +252,23 @@ export const PROOF_COPY: Record<
     teaser: {
       eyebrow: "Bewijs",
       heading: "Getallen die je kunt nagaan.",
-      intro: "Een paar van de getallen die we publiceren. Bij elk staat een bron, een datum en een manier om het opnieuw te doen, en we laten ook zien waar we misten.",
+      intro: "Bij elk getal een bron, datum en hercontrole, ook waar we misten.",
       all: (rows) => `Alle ${rows} getallen, met hun bronnen`,
       short: { recount: "De oordeelsbestanden en een script om opnieuw te tellen zijn openbaar. Iemand buiten ons team heeft het al nagerekend." },
       checked: {
         lead: "Andere engineers hebben ons werk nagekeken, en je kunt ze stuk voor stuk openen.",
         numberLabel: "andere engineers hebben ons werk nagekeken, opnieuw gedraaid of geaccepteerd.",
         unavailable: "Het actuele aantal kon nu niet geladen worden. Het aantal en elke naam staan op ons GitHub-profiel.",
-        source: "Live gelezen uit hetzelfde bestand dat ons GitHub-profiel vult, dus allebei tonen ze altijd hetzelfde aantal.",
-        listLink: "Bekijk elke naam, wat elk deed en waar je het kunt nagaan",
+        source: "Live uit ons GitHub-profiel.",
+        listLink: "Elke naam, met bewijs",
+        names: [
+          { who: "Kong", what: "CVE-2026-92440 (High), oprichter genoemd als vinder.", href: "https://www.cve.org/CVERecord?id=CVE-2026-92440" },
+          { who: "Puppeteer", what: "nam vijf bugfixes van ons over.", href: "https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+is%3Amerged+author%3Aholistis" },
+          { who: "Pydantic AI", what: "melding (Low) op onze naam.", href: "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-gm2p-369w-rcgv" },
+          { who: "Playwright", what: "paste CI-advies aan na ons.", href: "https://github.com/microsoft/playwright/pull/42563" },
+          { who: "Better Auth", what: "bouwde ons voorstel zelf, oprichter is medeauteur.", href: "https://github.com/better-auth/utils/pull/39#issuecomment-6386081939" },
+        ],
+        alias: "Op GitHub: holistis.",
       },
     },
     chips: {
