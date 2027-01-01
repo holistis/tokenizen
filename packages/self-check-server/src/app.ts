@@ -66,6 +66,7 @@ import { handleConformance } from "./x402-conformance.js";
 import { handleBadge, handleBadgeJson } from "./x402-badge.js";
 import { createX402Checker, handleX402Check, type X402CheckerOptions } from "./x402-check.js";
 import { createCraChecker, handleCraCheck, type CraCheckerOptions } from "./cra-check.js";
+import { createReportMail, type ReportMailOptions } from "./report-mail.js";
 import { usageLog, type UsageWriter } from "./usage-log.js";
 import { scanReceiptsHandlers } from "./scan-receipts-serve.js";
 import { bodyCallsATool, craMcpLimitedAsToolResult, craMcpMethodNotAllowed, craMcpRejectBatch, handleCraMcp } from "./cra-mcp.js";
@@ -136,6 +137,8 @@ export interface CreateAppOptions {
    * limit, 6 requests / 10 minutes by default. See cra-check.ts for the limits that sit behind it.
    */
   craCheck?: CraCheckerOptions & { rateLimit?: { windowMs: number; max: number } };
+  /** The free report by mail (/api/report/*). Off unless a mail sender is given. See report-mail.ts. */
+  reportMail?: ReportMailOptions & { rateLimit?: { windowMs: number; max: number } };
   /**
    * Where the one-line count of every free-check answer is written (usage-log.ts: route, status, own-client flag, nothing that identifies
    * a visitor). Unset means nothing is written, which is what the tests want; server.ts sets it to the process log.
@@ -338,6 +341,14 @@ export function createApp(options: CreateAppOptions = {}): Express {
   // Small body limit: every field here is short (a URL, an address, a
   // method name) — nothing about this API legitimately needs a large body.
   app.use(express.json({ limit: "16kb" }));
+
+  // The report by mail. Asking is tightly limited per caller (it sends a mail); confirming shares the loose limit of the cheap routes.
+  const { rateLimit: reportRateLimit, ...reportMailOptions } = options.reportMail ?? {};
+  const reportMail = createReportMail(craChecker, reportMailOptions);
+  const reportLimiter = createRateLimiter({ windowMs: reportRateLimit?.windowMs ?? 60 * 60 * 1000, max: reportRateLimit?.max ?? 5 });
+  app.get("/api/report/status", challengeLimiter, reportMail.status);
+  app.post("/api/report/request", reportLimiter, reportMail.request);
+  app.post("/api/report/confirm", challengeLimiter, reportMail.confirm);
 
   app.get("/api/health", (_req, res) => {
     res.status(200).json({ ok: true });

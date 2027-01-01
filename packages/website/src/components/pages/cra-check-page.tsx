@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { craToDutch } from "@/components/pages/cra-nl";
+import { confirmTokenFromHash, ReportByMail, ReportConfirm, useMailAvailable } from "@/components/pages/report-mail";
 import { useLocale, type Locale } from "@/i18n/context";
 import { CheckApiError, checkCraRepo, type CraCheckResult, type CraControl, type CraStatus } from "@/lib/check-api";
 
@@ -364,6 +365,8 @@ export function CraCheckPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CraCheckResult | null>(null);
+  const mail = useMailAvailable();
+  const [confirmToken] = useState(() => (typeof window === "undefined" ? "" : confirmTokenFromHash(window.location.hash)));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -397,6 +400,8 @@ export function CraCheckPage() {
           <p>{copy.context}</p>
           <p className="text-sm text-muted-foreground">{copy.privacy}</p>
         </div>
+
+        {confirmToken ? <ReportConfirm token={confirmToken} locale={locale} /> : null}
 
         <Card className="mt-8">
           <h2 className="font-display text-lg font-semibold leading-snug">{copy.formTitle}</h2>
@@ -434,6 +439,7 @@ export function CraCheckPage() {
           </CardContent>
         </Card>
 
+        {result && mail ? <ReportByMail key={result.repo} repo={result.repo} locale={locale} /> : null}
         {result ? <CraCheckResultView result={result} /> : null}
 
         <div className="mt-10 space-y-3 text-sm text-muted-foreground">
