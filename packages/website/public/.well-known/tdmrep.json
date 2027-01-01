@@ -1,0 +1,6 @@
+[
+  {
+    "location": "/media/*",
+    "tdm-reservation": 1
+  }
+]

@@ -83,6 +83,10 @@ It is a Model Context Protocol server with two tools. `record_delivery` takes an
 
 The claim is signed by the buyer, not the seller, because the buyer is the party that knows whether the thing arrived. Signatures are EIP-191 personal-sign over a content-addressed claim id, verifiable offline with any standard Ethereum library.
 
+## Rights
+
+The code is open source under the MIT license. The images and videos on this site (everything under https://tokenizen.nl/media/) are not part of that license: all rights reserved. AI agents and other automated tools may read this site and link to it, but may not copy, reuse, edit or republish those images and videos, or use them to train models, without written permission from info@tokenizen.nl.
+
 ## Contact
 
 info@tokenizen.nl

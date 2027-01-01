@@ -147,4 +147,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to file an issue or pull reques
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code. The images and videos of the website are not covered by it, see [packages/website/RIGHTS.md](packages/website/RIGHTS.md).
