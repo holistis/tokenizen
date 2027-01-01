@@ -1,3 +1,4 @@
+import { Stage } from "@/components/home/stage";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaHero, Scene, Tilt, useReveal } from "@/components/home/cinema";
@@ -53,6 +54,9 @@ export function Hero({ locale }: { locale: Locale }) {
               {c.ctaSecondary}
             </a>
           </div>
+        </div>
+        <div className="mt-4 [&>*]:mb-0">
+          <Stage moving name="bord" alt={locale === "nl" ? "Een bord met vier kolommen: gemaakt, nagekeken, getekend, bevestigd. Een kaart wordt afgekeurd, hersteld en komt er dan door." : "A board with four columns: made, checked, signed, verified. One card is rejected, fixed and then gets through."} />
         </div>
       </div>
     </CinemaHero>

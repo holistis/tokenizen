@@ -1,4 +1,3 @@
-import { Stage } from "@/components/home/stage";
 import { useEffect } from "react";
 
 import { Hero, ProofTeaser, TalkScene, VerifiedFindsScene, WhatWeDo } from "@/components/home/home-sections";
@@ -45,9 +44,6 @@ export function HomePage() {
   return (
     <div className="cinema">
       <Hero locale={loc} />
-      <div className="container pt-12 md:pt-16">
-        <Stage moving name="bord" alt={loc === "nl" ? "Een bord met vier kolommen: gemaakt, nagekeken, getekend, bevestigd. Een kaart wordt afgekeurd, hersteld en komt er dan door." : "A board with four columns: made, checked, signed, verified. One card is rejected, fixed and then gets through."} />
-      </div>
       <WhatWeDo locale={loc} />
       <ProofTeaser locale={loc} />
       <VerifiedFindsScene locale={loc} />
