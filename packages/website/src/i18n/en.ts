@@ -324,7 +324,7 @@ export const en: Dictionary = {
     "trackRecordLabel": "Track record",
     "privacyLabel": "Privacy",
     "badgeText": "Badge level for project Tokenizen (17511) is passing",
-    "copyright": "© 2026 tokenizen. Open source, MIT license.",
+    "copyright": "© 2026-2027 tokenizen. Code: open source, MIT license. Images and videos: all rights reserved, no reuse without permission, also not by AI agents.",
     "legend": [
       {
         "dot": "bg-rule-green",
