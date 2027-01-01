@@ -1,3 +1,4 @@
+import { Stage } from "@/components/home/stage";
 import { useEffect, type ReactNode } from "react";
 
 import { CinemaPage } from "@/components/home/cinema";
@@ -199,7 +200,12 @@ export const LEGAL_PAGES = {
 } satisfies Record<string, LegalPageProps>;
 
 export function SignalLogPage() {
-  return <LegalPage {...LEGAL_PAGES["signal-log"]} extra={<SignalLogBuy />} />;
+  return <LegalPage {...LEGAL_PAGES["signal-log"]} extra={
+    <>
+      <Stage name="logboek" alt="A chain of blocks that breaks where one block was changed" />
+      <SignalLogBuy />
+    </>
+  } />;
 }
 
 export function TermsPage() {

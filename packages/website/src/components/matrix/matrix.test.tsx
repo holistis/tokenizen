@@ -524,7 +524,7 @@ describe("the homepage", () => {
 
   it("uses only the pictures that exist, with a size, an empty alt, and the first one loaded at once", () => {
     const html = page("en", <HomePage />);
-    const imgs = (html.match(/<img [^>]*>/g) ?? []).filter((tag) => !tag.includes("/media/site/people/"));
+    const imgs = (html.match(/<img [^>]*>/g) ?? []).filter((tag) => !tag.includes("/media/site/people/") && !tag.includes("/media/scenes/"));
     expect(imgs.length).toBeGreaterThanOrEqual(2);
     imgs.forEach((tag, i) => {
       expect(tag).toContain('alt=""');
@@ -537,6 +537,11 @@ describe("the homepage", () => {
       expect(file, tag).toBeTruthy();
       expect(existsSync(fileURLToPath(new URL(`../../../public/media/site/${file}`, import.meta.url))), `${file} exists`).toBe(true);
     });
+    // the rendered scene: the loop and its still both have to exist
+    for (const file of ["bord.mp4", "bord.jpg"]) {
+      expect(html).toContain(`/media/scenes/${file}`);
+      expect(existsSync(fileURLToPath(new URL(`../../../public/media/scenes/${file}`, import.meta.url))), file).toBe(true);
+    }
     for (const photo of ["abdellah-ouadoudi", "ahmed-ouadoudi"]) {
       expect(existsSync(fileURLToPath(new URL(`../../../public/media/site/people/${photo}.webp`, import.meta.url))), photo).toBe(true);
     }

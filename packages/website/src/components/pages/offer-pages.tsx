@@ -3,6 +3,7 @@ import { ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaPage, Tilt } from "@/components/home/cinema";
 import { Brothers } from "@/components/home/lower-sections";
+import { Stage } from "@/components/home/stage";
 import { ChainDemo } from "@/components/matrix/chain-demo";
 import { MeasureGrids } from "@/components/matrix/measure-grid";
 import { MissStrip } from "@/components/matrix/miss-strip";
@@ -166,6 +167,7 @@ export function ChecksPage() {
   const to = (rest: string) => localePath(loc, rest);
   return (
     <OfferFrame image="lens" chip={c.chip} title={c.title} lead={c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
+      <Stage name="checks" alt={loc === "nl" ? "Een stapel bestanden met acht signalen eromheen, niet allemaal groen" : "A stack of files with eight signals around it, not all green"} />
       <Block label={c.three}>
         <ul className="space-y-6">
           {c.tools.map((t) => (
@@ -367,6 +369,7 @@ export function ScanPage() {
   const to = (rest: string) => localePath(loc, rest);
   return (
     <OfferFrame image="prisma" chip={c.chip} title={c.title} lead={c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
+      <Stage name="scan" alt={loc === "nl" ? "Een scanlijn over regels code, met twee plekken om na te kijken" : "A scan line over lines of code, with two places to check by hand"} />
       <Block label={c.deepLabel}>
         <p>{c.deepText}</p>
         <p>
@@ -868,6 +871,7 @@ export function ToolsPage() {
   return (
     <>
       <OfferFrame image="gereedschap" chip={c.chip} title={c.title} lead={c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
+      <Stage name="bon" alt={loc === "nl" ? "Een betaling gaat van koper naar verkoper en een ondertekende bon komt terug" : "A payment goes from buyer to seller and a signed receipt comes back"} />
         {c.groups.map((group) => (
           <Block key={group.label} label={group.label}>
             <p>{group.intro}</p>
