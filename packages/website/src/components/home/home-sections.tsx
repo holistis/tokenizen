@@ -1,4 +1,5 @@
 import { Stage } from "@/components/home/stage";
+import { SCAN_DOWN_SHORT, useScanServiceDown } from "@/components/pages/scan-service";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 
 import { CinemaHero, Scene, Tilt, useReveal } from "@/components/home/cinema";
@@ -55,10 +56,8 @@ export function Hero({ locale }: { locale: Locale }) {
             </a>
           </div>
         </div>
-        <div className="mt-4 [&>*]:mb-0">
-          <Stage moving name="bord" alt={locale === "nl" ? "Een bord met vier kolommen: gemaakt, nagekeken, getekend, bevestigd. Een kaart wordt afgekeurd, hersteld en komt er dan door." : "A board with four columns: made, checked, signed, verified. One card is rejected, fixed and then gets through."} />
-        </div>
       </div>
+      <Stage moving name="bord" alt={locale === "nl" ? "Een bord met vier kolommen: gemaakt, nagekeken, getekend, bevestigd. Een kaart wordt afgekeurd, hersteld en komt er dan door." : "A board with four columns: made, checked, signed, verified. One card is rejected, fixed and then gets through."} />
     </CinemaHero>
   );
 }
@@ -68,6 +67,7 @@ export function WhatWeDo({ locale }: { locale: Locale }) {
   const c = CINEMA[locale].whatWeDo;
   const reveal = useReveal<HTMLDivElement>();
   const offers = new Map(OFFERS[locale].map((offer) => [offer.id, offer]));
+  const scanDown = useScanServiceDown();
   return (
     <section id="aanbod" aria-label={c.heading} className="scroll-mt-16 py-16 md:py-24">
       <div className="container">
@@ -92,7 +92,7 @@ export function WhatWeDo({ locale }: { locale: Locale }) {
                       <a href={offerHref(offer, locale)} className="flex min-h-11 items-center justify-between gap-4 py-3 hover:text-[color:var(--glow)]">
                         <span>
                           <span className="block text-base text-white">{CINEMA[locale].tileName[id] ?? offer.name}</span>
-                          <span className="block font-mono text-xs text-white/70">{CINEMA[locale].tilePrice[id]}</span>
+                          <span className="block font-mono text-xs text-white/70">{id === "scan" && scanDown ? SCAN_DOWN_SHORT[locale] : CINEMA[locale].tilePrice[id]}</span>
                         </span>
                         <ArrowUpRight className="size-4 shrink-0 text-[color:var(--glow)]" aria-hidden="true" />
                       </a>
@@ -172,9 +172,11 @@ export function VerifiedFindsScene({ locale }: { locale: Locale }) {
     <Scene id="bevestigd" image="kluisdeur" side="left" label={c.heading} wide>
       <p className={eyebrow}>{c.eyebrow}</p>
       <h2 className={title}>{c.heading}</h2>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-[color:var(--soft)]">{c.intro}</p>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-[color:var(--soft)]">
+        {c.intro} <span className="coin-flip-line">{c.flipLine}</span>
+      </p>
       <div className="mt-4">
-        <FindingCoins locale={locale} />
+        <FindingCoins locale={locale} phoneLimit={4} />
       </div>
     </Scene>
   );

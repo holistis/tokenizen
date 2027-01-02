@@ -80,7 +80,7 @@ export const nl: Dictionary = {
   },
   whyNow: {
     eyebrow: "Waarom nu",
-    h2: "Drie ontwikkelingen vallen dit jaar samen.",
+    h2: "Drie ontwikkelingen kwamen in 2026 samen.",
     body: "In onze eigen negen scans van augustus 2026 was het patroon hetzelfde: de koperskant van de agent-economie krijgt alle aandacht. De verkoperskant en het object zelf (het bewijs) blijft onderbelicht, precies op het moment dat regelgeving en betaalrails er wél om vragen.",
     reasons: [
       {
@@ -316,11 +316,6 @@ export const nl: Dictionary = {
     privacyLabel: "Privacy",
     badgeText: "Badge level for project Tokenizen (17511) is passing",
     copyright: "© 2026-2027 tokenizen. Code: open source, MIT-licentie. Beelden en video's: alle rechten voorbehouden, niet overnemen zonder toestemming, ook niet door AI-agents.",
-    legend: [
-      { dot: "bg-rule-green", label: "wel: bouwen we" },
-      { dot: "bg-rule-yellow", label: "met guardrail" },
-      { dot: "bg-rule-red", label: "nooit, vast uitgesloten" },
-    ],
   },
   trustRadar: {
     metaTitle: "Trust Radar | tokenizen",

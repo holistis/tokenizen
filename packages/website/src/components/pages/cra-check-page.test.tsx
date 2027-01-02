@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CraCheckPage, CraCheckResultView, clientErrorText, craPageMeta } from "@/components/pages/cra-check-page";
-import { PHRASES } from "@/components/pages/cra-nl";
+import { CraCheckPage, CraCheckResultView, clientErrorText, craPageMeta, normaliseRepoInput } from "@/components/pages/cra-check-page";
+import { PHRASES } from "../../../../self-check-server/src/cra-nl";
 import { LocaleProvider, type Locale } from "@/i18n/context";
 import { CheckApiError, checkCraRepo, type CraCheckResult, type CraControl, type CraStatus } from "@/lib/check-api";
 
@@ -423,5 +423,11 @@ describe("CraCheckResultView in Dutch: the fixed sentences of the server", () =>
     for (const text of ["A new topic the server added", "a new kind of evidence", "A brand new sentence, not in the phrasebook.", "Add a brand new thing.", "a different advisories sentence", "A different notice.", "something new"]) {
       expect(html).toContain(text);
     }
+  });
+});
+
+describe("an address copied from the browser", () => {
+  it.each(["https://github.com/octocat/Hello-World?tab=readme-ov-file", "github.com/octocat/Hello-World#readme", "https://github.com/octocat/Hello-World.git?x=1"])("is taken from %j", (typed) => {
+    expect(normaliseRepoInput(typed)).toBe("octocat/Hello-World");
   });
 });

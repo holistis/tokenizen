@@ -54,6 +54,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
+// The pages look at whether the scan service answers, unless ordering is paused (scan-service.tsx). The checked-in text must not depend on what that server does today.
+await page.route("**/v1/health", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }));
 const homeTitle = (await page.goto(base + "/", { waitUntil: "networkidle" }), await page.title());
 
 const fix = (value) => (typeof value === "string" ? value.split(base).join(ORIGIN) : value);

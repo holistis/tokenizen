@@ -604,12 +604,12 @@
    front finish so the row reads as one equal set of confirmed findings, not a ranking; data-tier is kept on the element for the record but no
    longer changes its look. The one finding marked data-featured only gets a larger size and a "Most recent" label, same color as the rest. */
 .coin-tilt {
-  width: 11rem;
+  width: 12rem;
   margin-inline: auto;
   perspective: 1400px;
 }
 .coin-tilt[data-featured="true"] {
-  width: 13.5rem;
+  width: 14.5rem;
 }
 .coin {
   display: block;
@@ -947,6 +947,27 @@
   max-width: 7.75rem;
   text-align: right;
 }
+/* Op een smalle telefoon drukte de controlelink de datum in drie of vier regels: daar staat alles onder elkaar. Twee klassen, zodat de
+   regel voor 640 px verderop hem niet overschrijft. */
+@media (max-width: 479px) {
+  .proof-card,
+  .proof-row {
+    grid-template-columns: 100%;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "number"
+      "says"
+      "by"
+      "when"
+      "check";
+  }
+  .proof-card .proof-check,
+  .proof-row .proof-check {
+    justify-self: start;
+    max-width: none;
+    text-align: left;
+  }
+}
 .proof-link {
   display: inline-block;
   padding-block: 0.2rem;
@@ -1173,6 +1194,49 @@
   }
 }
 
+/* De bewegende beelden horen bij de pagina en zijn geen plaatje in een lijstje: geen rand en geen vak, de randen lopen zacht weg. Met
+   "screen" valt het donker van het beeld weg in het donker van de pagina en blijft alleen het licht staan. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+  margin: -1rem auto;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 74%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 74%, transparent);
+  mask-composite: intersect;
+}
+/* Iets meer contrast: het bijna zwarte blauw van de beelden wordt echt zwart en valt dan helemaal weg. */
+.stage > video,
+.stage > img {
+  filter: contrast(1.12);
+}
+/* Op een onderliggende pagina is het beeld geen glazen tekstvak, en bovenaan loopt het door vanuit de kop. */
+.cinema-body > .stage:first-child {
+  margin-top: -3.5rem;
+}
+.cinema-body > .stage {
+  max-width: 64rem !important;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (max-width: 767px) {
+  .stage,
+  .cinema-body > .stage {
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+  }
+}
+
 /* Leespagina: de foto blijft staan, de tekst schuift er over op glas. */
 .reading {
   position: relative;
@@ -1256,13 +1320,91 @@
     animation: none;
   }
 }
-/* De munt wordt op een smalle telefoon iets groter, zodat de feiten op de achterkant in 12 px passen. */
-@media (max-width: 479px) {
-  .coin-tilt {
-    width: 12.5rem;
+/* Op een telefoon was de muntenwand vier schermen lang, en waar de letters groter zijn (telefoon, tablet, elk aanraakscherm) viel tekst
+   buiten het rondje. Daar is elke vondst een kaart: een gouden kop met de naam, de feiten en de bewijslink meteen eronder. Dezelfde
+   elementen, geen tweede tekst. De voorwaarde staat ook in finding-coin.tsx (CARD_LAYOUT). */
+.coin-more {
+  display: none;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .coin-more {
+    display: flex;
   }
-  .coin-tilt[data-featured="true"] {
-    width: 14rem;
+  .coin-flip-line {
+    display: none;
+  }
+  .coin-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    align-items: start;
+    gap: 0.6rem;
+  }
+  .coin-wall .coin-tilt {
+    width: 100%;
+    perspective: none;
+    transform: none;
+  }
+  .coin-wall[data-folded="true"] .coin-tilt[data-extra="true"] {
+    display: none;
+  }
+  .coin-wall .coin {
+    aspect-ratio: auto;
+    border-radius: 0.8rem;
+    cursor: default;
+  }
+  .coin-wall .coin-inner,
+  .coin-wall .coin[data-flipped] .coin-inner {
+    position: static;
+    transform: none;
+  }
+  .coin-wall .coin-face {
+    position: static;
+    backface-visibility: visible;
+    overflow: visible;
+  }
+  .coin-wall .coin .coin-face--front {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    border-radius: 0.8rem 0.8rem 0 0;
+    box-shadow: none;
+    text-align: left;
+  }
+  .coin-wall a.coin .coin-face--front {
+    border-radius: 0.8rem;
+  }
+  .coin-wall .coin-face--back {
+    display: block;
+    transform: none;
+    border-width: 0 1px 1px;
+    border-radius: 0 0 0.8rem 0.8rem;
+    padding: 0.55rem 0.9rem 0.1rem;
+    font-size: 0.75rem;
+    text-align: left;
+  }
+  .coin-wall .coin-face--back > span + span::before {
+    content: " · ";
+  }
+  .coin-wall .coin-face--back > a {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.4rem 0;
+  }
+  .coin-wall .coin-shine {
+    display: none;
+  }
+  .coin-wall .coin .coin-project-name {
+    font-size: 1rem;
+  }
+  /* Naast de naam, op het lichte deel van het goud: rechts is de kaart te donker om te lezen. */
+  .coin-wall .coin-featured-label {
+    order: 1;
   }
 }
 

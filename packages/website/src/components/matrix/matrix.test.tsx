@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DEEP_SCAN_PAUSED, SCAN_DOWN_SHORT } from "@/components/pages/scan-service";
 import { BUSINESS_LINE } from "@/components/footer";
 import { HomePage, legacyAnchorTarget, movedAnchorTarget } from "@/components/home/home-page";
 import { offerHref, WhatWeDo } from "@/components/home/home-sections";
@@ -371,7 +372,8 @@ describe("the homepage", () => {
     for (const offer of OFFERS[locale]) {
       const href = offerHref(offer, locale);
       expect(html, offer.id).toContain(`href="${href}"`);
-      expect(html, offer.id).toContain(CINEMA[locale].tilePrice[offer.id]);
+      // While ordering is paused the scan tile says so instead of naming a price.
+      expect(html, offer.id).toContain(offer.id === "scan" && DEEP_SCAN_PAUSED ? SCAN_DOWN_SHORT[locale] : CINEMA[locale].tilePrice[offer.id]);
       const path = href.replace(/^\/nl(?=\/)/, "");
       if (path.startsWith("/notes/")) expect(findPostByPath(path), path).toBeDefined();
       else expect(sitemap, path).toContain(`<loc>https://tokenizen.nl${path}</loc>`);

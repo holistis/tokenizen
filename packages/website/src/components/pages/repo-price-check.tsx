@@ -107,7 +107,7 @@ const COPY: Record<RepoCheckLocale, Copy> = {
 export const REPO_CHECK_COPY = COPY;
 
 /** The answer of one check, as text only. */
-export function RepoCheckResultView({ outcome, locale }: { outcome: RepoCheckOutcome; locale: RepoCheckLocale }) {
+export function RepoCheckResultView({ outcome, locale, paused = false }: { outcome: RepoCheckOutcome; locale: RepoCheckLocale; paused?: boolean }) {
   const c = COPY[locale];
   if (outcome.kind === "error") {
     return (
@@ -125,7 +125,7 @@ export function RepoCheckResultView({ outcome, locale }: { outcome: RepoCheckOut
         <dd>{formatKb(outcome.sizeKb, locale)}</dd>
         <dt className="text-muted-foreground">{c.lines}</dt>
         <dd>{outcome.estimatedLines === null ? c.linesMissing : formatCount(outcome.estimatedLines, locale)}</dd>
-        {outcome.quote ? (
+        {outcome.quote && !paused ? (
           <>
             <dt className="text-muted-foreground">{c.price}</dt>
             <dd>{formatUsd(outcome.quote.cents, locale)}</dd>
@@ -133,13 +133,13 @@ export function RepoCheckResultView({ outcome, locale }: { outcome: RepoCheckOut
         ) : null}
       </dl>
       {outcome.noSolidity ? <p>{c.noSolidity}</p> : null}
-      {outcome.quote ? <p className="text-muted-foreground">{c.basis(outcome.quote, outcome.sizeKb)}</p> : <p className="text-muted-foreground">{c.noQuote}</p>}
+      {outcome.quote && !paused ? <p className="text-muted-foreground">{c.basis(outcome.quote, outcome.sizeKb)}</p> : <p className="text-muted-foreground">{c.noQuote}</p>}
     </div>
   );
 }
 
 /** The form. The submit path itself lives in runRepoCheck, which is tested with a mocked fetch. */
-export function RepoPriceCheck({ locale }: { locale: RepoCheckLocale }) {
+export function RepoPriceCheck({ locale, paused = false }: { locale: RepoCheckLocale; paused?: boolean }) {
   const c = COPY[locale];
   const [repo, setRepo] = useState("");
   const [loading, setLoading] = useState(false);
@@ -195,7 +195,7 @@ export function RepoPriceCheck({ locale }: { locale: RepoCheckLocale }) {
             {c.empty}
           </p>
         ) : null}
-        {outcome ? <RepoCheckResultView outcome={outcome} locale={locale} /> : null}
+        {outcome ? <RepoCheckResultView outcome={outcome} locale={locale} paused={paused} /> : null}
       </div>
     </div>
   );

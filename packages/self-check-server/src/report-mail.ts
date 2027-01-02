@@ -14,6 +14,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Request as ExpressRequest, Response as ExpressResponse } from "express";
+import { craToDutch } from "./cra-nl.js";
 import type { CraChecker } from "./cra-check.js";
 import { parseRepo, type RepoReport } from "./cra-repo-check.js";
 
@@ -109,6 +110,7 @@ function deepScanOffer(siteUrl: string, nl: boolean): string[] {
 
 export function reportMail(to: string, report: RepoReport, siteUrl: string, lang: Language, offerDeepScan = false): Mail {
   const nl = lang === "nl";
+  const tr = nl ? craToDutch : (text: string) => text;
   const missing = report.controls.filter((c) => c.status === "not_visible");
   const seen = report.controls.filter((c) => c.status === "visible");
   const unknown = report.controls.filter((c) => c.status === "not_measured");
@@ -117,7 +119,7 @@ export function reportMail(to: string, report: RepoReport, siteUrl: string, lang
     nl ? "Hallo," : "Hello,",
     "",
     nl
-      ? `Hier is je gratis rapport voor ${report.repo}, gemeten op ${readableDate(report.measuredAt, lang)}. De punten zelf zijn in het Engels.`
+      ? `Hier is je gratis rapport voor ${report.repo}, gemeten op ${readableDate(report.measuredAt, lang)}.`
       : `Here is your free report for ${report.repo}, measured on ${readableDate(report.measuredAt, lang)}.`,
     "",
     nl
@@ -128,12 +130,12 @@ export function reportMail(to: string, report: RepoReport, siteUrl: string, lang
   if (missing.length) {
     lines.push(nl ? "WAT JE KUNT VERBETEREN" : "WHAT YOU CAN IMPROVE", "");
     missing.forEach((c, i) => {
-      lines.push(`${i + 1}. ${c.topic}`, c.explanation, ...(c.fix ? [`${nl ? "Oplossing" : "Fix"}: ${c.fix}`] : []), "");
+      lines.push(`${i + 1}. ${tr(c.topic)}`, tr(c.explanation), ...(c.fix ? [`${nl ? "Oplossing" : "Fix"}: ${tr(c.fix)}`] : []), "");
     });
   }
-  if (seen.length) lines.push(nl ? "WAT AL GOED ZICHTBAAR IS" : "ALREADY VISIBLE", ...seen.map((c) => `- ${c.topic}`), "");
-  if (unknown.length) lines.push(nl ? "NIET GEMETEN" : "NOT MEASURED", ...unknown.map((c) => `- ${c.topic}`), "");
-  lines.push(report.notice, "");
+  if (seen.length) lines.push(nl ? "WAT AL GOED ZICHTBAAR IS" : "ALREADY VISIBLE", ...seen.map((c) => `- ${tr(c.topic)}`), "");
+  if (unknown.length) lines.push(nl ? "NIET GEMETEN" : "NOT MEASURED", ...unknown.map((c) => `- ${tr(c.topic)}`), "");
+  lines.push(tr(report.notice), "");
   if (offerDeepScan) lines.push(...deepScanOffer(siteUrl, nl));
   lines.push(
     nl

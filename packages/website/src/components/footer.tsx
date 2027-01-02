@@ -1,7 +1,6 @@
 import { Github, Mail } from "lucide-react";
 
 import { useLocale } from "@/i18n/context";
-import { parsePath } from "@/lib/locale-paths";
 import { resolveNavHref } from "@/components/header";
 
 const GITHUB_URL = "https://github.com/holistis/tokenizen";
@@ -15,19 +14,8 @@ export const OPENSSF_BADGE_SRC = "/badges/openssf-best-practices.svg";
 // The trader behind the paid service, shown on every page (a webshop must show it). The same data is in the terms and the privacy statement.
 export const BUSINESS_LINE = "AO Services · KvK 86816632 · BTW NL004319767B61 · Eindhoven, Nederland · tel +31 6 40840108";
 
-// The three coloured dots explain the coloured rules in the "limits" section of
-// the homepage. On any other page (the blog, the self-check) there is no such
-// section, so the legend there is a row of dots that explains nothing.
-export function showsRuleLegend(pathname?: string): boolean {
-  const path = (pathname ?? (typeof window === "undefined" ? "/" : window.location.pathname)).replace(/\/+$/, "") || "/";
-  // The dots explain the coloured limits of the section on the tools page (Capacity Attest). The homepage has no such section any more.
-  return parsePath(path).rest === "/tools";
-}
-
 export function Footer() {
   const { t, locale } = useLocale();
-  const legend = showsRuleLegend();
-
   return (
     <footer id="contact" className="scroll-mt-16 border-t border-border py-12">
       <div className="container flex flex-col gap-8">
@@ -96,16 +84,6 @@ export function Footer() {
             </p>
           </div>
 
-          {legend ? (
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {t.footer.legend.map((item) => (
-                <li key={item.label} className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                  <span className={`size-2 rounded-full ${item.dot}`} aria-hidden="true" />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       </div>
     </footer>

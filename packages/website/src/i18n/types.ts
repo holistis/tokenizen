@@ -145,7 +145,6 @@ export interface Dictionary {
     privacyLabel: string;
     badgeText: string;
     copyright: string;
-    legend: Array<{ dot: string; label: string }>;
   };
   trustRadar: {
     metaTitle: string;

@@ -279,7 +279,7 @@ export function CinemaPage({ image, chip, title, lead, children }: { image: stri
   return (
     <div className="cinema">
       <PageHero image={image} chip={chip} title={title} lead={lead} />
-      <div className="container cinema-body py-12 md:py-16">{children}</div>
+      <div className="container cinema-body py-8 md:py-16">{children}</div>
     </div>
   );
 }

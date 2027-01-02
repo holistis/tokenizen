@@ -3,11 +3,11 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { PATTERNS, PHRASES, craToDutch } from "@/components/pages/cra-nl";
+import { PATTERNS, PHRASES, craToDutch } from "./cra-nl.js";
 
 // The Dutch phrasebook is only as good as its tie to the server file that writes the English. These tests read that file (the source of
 // truth) and fail when a Dutch entry has gone stale or a new English sentence has no Dutch yet.
-const SERVER_FILE = fileURLToPath(new URL("../../../../self-check-server/src/cra-repo-check.ts", import.meta.url));
+const SERVER_FILE = fileURLToPath(new URL("./cra-repo-check.ts", import.meta.url));
 const source = readFileSync(SERVER_FILE, "utf8");
 const tree = ts.createSourceFile(SERVER_FILE, source, ts.ScriptTarget.ES2022, true);
 
@@ -202,7 +202,7 @@ describe("craToDutch", () => {
 
   it("turns the age of the last change into Dutch, with singular and plural, and only for the two phrases the server uses", () => {
     expect(craToDutch("last commit on the default branch 12 days ago, last release 30 days ago")).toBe("laatste commit op de standaardbranch 12 dagen geleden, laatste release 30 dagen geleden");
-    expect(craToDutch("last push to any branch 1 days ago, no release seen")).toBe("laatste push naar een willekeurige branch 1 dag geleden, geen release gezien");
+    expect(craToDutch("last push to any branch 1 days ago, no release seen")).toBe("laatste push naar welke branch dan ook 1 dag geleden, geen release gezien");
     expect(craToDutch("last commit on the default branch 0 days ago, last release 1 days ago")).toBe("laatste commit op de standaardbranch 0 dagen geleden, laatste release 1 dag geleden");
     // Not guessed: an unknown start, or an unknown end, leaves the whole line as the server sent it.
     expect(craToDutch("last tag 3 days ago, no release seen")).toBe("last tag 3 days ago, no release seen");
@@ -211,7 +211,7 @@ describe("craToDutch", () => {
       "De laatste commit op de standaardbranch was 200 dagen geleden. De CRA verwacht dat kwetsbaarheden tijdens de ondersteuningsperiode snel worden verholpen. Recente activiteit is daar maar een zwak teken van, en een stabiel product kan om goede redenen rustig zijn.",
     );
     expect(craToDutch("The last push to any branch was 1 days ago. The CRA expects vulnerabilities to be fixed quickly during the support period. Recent activity is only a weak sign of that, and a stable product can be quiet for good reasons.")).toContain(
-      "De laatste push naar een willekeurige branch was 1 dag geleden.",
+      "De laatste push naar welke branch dan ook was 1 dag geleden.",
     );
     expect(craToDutch("The last release was 200 days ago. The CRA expects vulnerabilities to be fixed quickly during the support period. Recent activity is only a weak sign of that, and a stable product can be quiet for good reasons.")).toContain("The last release was 200 days ago.");
   });

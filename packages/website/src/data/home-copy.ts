@@ -374,12 +374,12 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
     },
     merged: {
       label: "Merged into someone else's project",
-      text: "Our pull request to an open-source AI coding tool with more than 10,000 stars was merged. In its test, the leaks of fake secret keys went from 20 of 68 cases to 4.",
+      text: "Our pull request to an open-source AI coding tool with thousands of stars was merged. In its test, the leaks of fake secret keys went from 20 of 68 cases to 4.",
       caveat: "The test covers only the function that hides keys. Still leaking: a bare 40-character AWS key and a password in plain words.",
       pr: "Open the pull request",
       note: "Read the note",
     },
-    note: "The photographs on this page are illustrations made with AI.",
+    note: "The background photographs are illustrations made with AI.",
   },
   nl: {
     whatWeDo: {
@@ -467,11 +467,11 @@ export const CINEMA: Record<Locale, CinemaCopy> = {
     },
     merged: {
       label: "Opgenomen in andermans project",
-      text: "Ons pull request voor een open-source AI-codeertool met meer dan 10.000 sterren is samengevoegd. In zijn test gingen de lekken van nepsleutels van 20 van de 68 gevallen naar 4.",
+      text: "Ons pull request voor een open-source AI-codeertool met duizenden sterren is samengevoegd. In zijn test gingen de lekken van nepsleutels van 20 van de 68 gevallen naar 4.",
       caveat: "De test dekt alleen de functie die sleutels verbergt. Wat nog lekt: een kale AWS-sleutel van 40 tekens en een wachtwoord in gewone woorden.",
       pr: "Open het pull request",
       note: "Lees de notitie (Engels)",
     },
-    note: "De foto's op deze pagina zijn illustraties, met AI gemaakt.",
+    note: "De achtergrondfoto's zijn illustraties, met AI gemaakt.",
   },
 };
