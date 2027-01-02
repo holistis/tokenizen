@@ -34,6 +34,11 @@ export function checkLinks(checks: NavLink[], locale: string): NavLink[] {
 // below 1536 px: measured on the built site, the GitHub button stuck out of the screen at
 // 1024, 1280 and 1440 px (in Dutch even at 1440 px) and three labels wrapped onto several
 // lines. Below 2xl the hamburger takes over.
+// The menu opens right under its button, on every screen. It used to span the whole width with the entries at the far left: on a wide
+// window or a zoomed-in phone the reader pressed the button on the right and saw nothing there.
+export const MENU_PANEL =
+  "absolute right-0 top-full z-50 mt-2.5 w-[min(20rem,calc(100vw-2rem))] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background shadow-2xl 2xl:hidden";
+
 const NAV_LINK = "whitespace-nowrap font-mono text-xs uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground";
 
 function ChecksDropdown({ label, items }: { label: string; items: NavLink[] }) {
@@ -90,14 +95,22 @@ export function Header() {
   const { t, locale } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const checks = checkLinks(t.header.checks, locale);
+  const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
+    const onPointer = (e: PointerEvent) => {
+      if (actions.current && !actions.current.contains(e.target as Node)) setMenuOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [menuOpen]);
 
   return (
@@ -119,7 +132,7 @@ export function Header() {
           <ChecksDropdown label={t.header.checksLabel} items={checks} />
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div ref={actions} className="relative flex items-center gap-2">
           <LanguageToggle />
           {/* On a phone three more small buttons next to the menu button do not fit under a thumb: the theme choice sits in the menu there. */}
           <div className="hidden sm:block">
@@ -141,62 +154,55 @@ export function Header() {
           >
             {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
           </button>
-        </div>
-      </div>
-
-      {menuOpen ? (
-        // The menu hangs inside a sticky header, so the page behind it cannot be scrolled to reach what is cut off.
-        // On a phone held sideways the list is taller than the screen: it scrolls itself.
-        <nav
-          id="mobile-menu"
-          aria-label={t.header.mobileNavLabel}
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background 2xl:hidden"
-        >
-          <ul className="container flex flex-col gap-1 py-3">
-            <li className="flex items-center justify-between gap-3 px-2 pb-3 sm:hidden">
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.themeToggle.groupLabel}</span>
-              <ThemeToggle />
-            </li>
-            {t.header.links.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={resolveNavHref(link.href, locale)}
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-md px-2 py-3 font-mono text-sm uppercase tracking-wide text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li className="mt-2 border-t border-border pt-3">
-              <p className="px-2 pb-1 font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.header.checksLabel}</p>
-              <ul className="flex flex-col gap-1">
-                {checks.map((item) => (
-                  <li key={item.href}>
+          {menuOpen ? (
+            <nav id="mobile-menu" aria-label={t.header.mobileNavLabel} className={MENU_PANEL}>
+              <ul className="flex flex-col gap-1 p-2">
+                <li className="flex items-center justify-between gap-3 px-2 pb-3 sm:hidden">
+                  <span className="font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.themeToggle.groupLabel}</span>
+                  <ThemeToggle />
+                </li>
+                {t.header.links.map((link) => (
+                  <li key={link.href}>
                     <a
-                      href={item.href}
+                      href={resolveNavHref(link.href, locale)}
+                      onClick={() => setMenuOpen(false)}
                       className="block rounded-md px-2 py-3 font-mono text-sm uppercase tracking-wide text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
-                      {item.label}
+                      {link.label}
                     </a>
                   </li>
                 ))}
+                <li className="mt-2 border-t border-border pt-3">
+                  <p className="px-2 pb-1 font-mono text-xs font-medium uppercase tracking-[0.15em] text-primary">{t.header.checksLabel}</p>
+                  <ul className="flex flex-col gap-1">
+                    {checks.map((item) => (
+                      <li key={item.href}>
+                        <a
+                          href={item.href}
+                          className="block rounded-md px-2 py-3 font-mono text-sm uppercase tracking-wide text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+                <li className="border-t border-border pt-1">
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="mt-1 flex items-center gap-2 rounded-md px-2 py-3 font-mono text-sm uppercase tracking-wide text-primary"
+                  >
+                    <Github className="size-3.5" aria-hidden="true" />
+                    {t.header.github}
+                  </a>
+                </li>
               </ul>
-            </li>
-            <li className="border-t border-border pt-1">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="mt-1 flex items-center gap-2 rounded-md px-2 py-3 font-mono text-sm uppercase tracking-wide text-primary"
-              >
-                <Github className="size-3.5" aria-hidden="true" />
-                {t.header.github}
-              </a>
-            </li>
-          </ul>
-        </nav>
-      ) : null}
+            </nav>
+          ) : null}
+        </div>
+      </div>
     </header>
   );
 }
