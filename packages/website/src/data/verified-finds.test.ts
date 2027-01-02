@@ -9,7 +9,7 @@ import { VERIFIED_FINDS } from "@/data/verified-finds";
 const GOES_STALE = /\bstars?\b|\bsterren\b|\bdownloads?\b/i;
 
 const css = readFileSync(join(__dirname, "../index.css"), "utf8");
-const cardRule = new RegExp(`@media ${CARD_LAYOUT.replace(/[()]/g, "\\$&")} \\{\\s*\\.coin-more`);
+const cardRule = new RegExp(`@media ${CARD_LAYOUT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{\\s*\\.coin-more`);
 
 describe("the coin facts", () => {
   it("name no count that goes stale on its own, in either language", () => {
