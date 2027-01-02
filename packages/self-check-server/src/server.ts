@@ -4,7 +4,7 @@
 
 import { pathToFileURL } from "node:url";
 import { createApp } from "./app.js";
-import { resendSender } from "./report-mail.js";
+import { deepScanProbe, resendSender } from "./report-mail.js";
 
 function parsePort(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   const mailKey = process.env.REPORT_MAIL_KEY?.trim();
   const mailFrom = process.env.REPORT_MAIL_FROM?.trim() || "tokenizen <info@tokenizen.nl>";
   const app = createApp({
-    ...(mailKey ? { reportMail: { send: resendSender(mailKey, mailFrom) } } : {}),
+    ...(mailKey ? { reportMail: { send: resendSender(mailKey, mailFrom), deepScanUp: deepScanProbe("https://scan.tokenizen.nl") } } : {}),
     trustProxy,
     ...(allowedOrigins ? { allowedOrigins } : {}),
     craCheck: { enabled: craEnabled, ...(githubToken ? { githubToken } : {}) },

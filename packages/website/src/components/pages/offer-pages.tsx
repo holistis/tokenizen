@@ -9,6 +9,7 @@ import { MeasureGrids } from "@/components/matrix/measure-grid";
 import { MissStrip } from "@/components/matrix/miss-strip";
 import { useMeta } from "@/components/pages/legal-page";
 import { REPO_CHECK_COPY, RepoPriceCheck } from "@/components/pages/repo-price-check";
+import { ScanDownNotice, useScanServiceDown } from "@/components/pages/scan-service";
 import { VerifiedFinds } from "@/components/pages/verified-finds-block";
 import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, GITHUB_URL, HOME, type Locale } from "@/data/home-copy";
 import { VERIFIED_FINDS_COPY } from "@/data/verified-finds";
@@ -367,9 +368,11 @@ export function ScanPage() {
   const loc = useLang();
   const c = SCAN[loc];
   const to = (rest: string) => localePath(loc, rest);
+  const down = useScanServiceDown();
   return (
     <OfferFrame image="prisma" chip={c.chip} title={c.title} lead={c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
       <Stage moving name="scan" alt={loc === "nl" ? "Een scanlijn over regels code, met twee plekken om na te kijken" : "A scan line over lines of code, with two places to check by hand"} />
+      {down && <ScanDownNotice locale={loc === "nl" ? "nl" : "en"} />}
       <Block label={c.deepLabel}>
         <p>{c.deepText}</p>
         <p>

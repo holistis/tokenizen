@@ -21,8 +21,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING_TTL_MS = DAY_MS;
 const MAX_PENDING = 2000;
 const MAX_PER_ADDRESS_PER_DAY = 3;
-/** Every mail counts, confirmations and reports alike. Stays under the daily allowance of the mail provider's free tier (100). */
-const DEFAULT_MAX_MAILS_PER_DAY = 90;
+/**
+ * Every mail counts, confirmations and reports alike. The free tier of the mail provider allows 100 a day for the whole account,
+ * and that account sends other mail too, so this feature takes less than half.
+ */
+const DEFAULT_MAX_MAILS_PER_DAY = 40;
 
 export interface Mail {
   to: string;
@@ -73,7 +76,38 @@ export function confirmMail(to: string, repo: string, link: string, lang: Langua
   };
 }
 
-export function reportMail(to: string, report: RepoReport, siteUrl: string, lang: Language): Mail {
+/** Asks the scan service whether it answers. The mail offers the paid scan only then: no offer for what cannot be delivered. */
+export function deepScanProbe(baseUrl: string, fetchImpl: typeof fetch = fetch): () => Promise<boolean> {
+  const url = `${baseUrl.replace(/\/+$/, "")}/v1/health`;
+  return async () => {
+    try {
+      return (await fetchImpl(url, { signal: AbortSignal.timeout(3_000) })).ok;
+    } catch {
+      return false;
+    }
+  };
+}
+
+function readableDate(iso: string, lang: Language): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" }).format(date);
+}
+
+function deepScanOffer(siteUrl: string, nl: boolean): string[] {
+  return [
+    nl ? "VERDER KIJKEN (betaald, alleen voor Solidity)" : "GOING FURTHER (paid, Solidity only)",
+    nl
+      ? `Staat er Solidity in je project? De diepe scan leest de contracten en meldt mogelijke zwakke plekken. Je ziet de prijs vooraf en betaalt met iDEAL of kaart. Voorwaarden en terugbetaling: ${siteUrl}/nl/deep-scan`
+      : `Is there Solidity in your project? The deep scan reads the contracts and reports possible weak spots. You see the price first and pay with iDEAL or card. Terms and refunds: ${siteUrl}/deep-scan`,
+    nl
+      ? `Liever crypto? De scan is ook te koop in USDC op Base (x402), met vaste prijsklassen: ${siteUrl}/nl/scan`
+      : `Prefer crypto? The scan is also sold in USDC on Base (x402), in fixed price tiers: ${siteUrl}/scan`,
+    "",
+  ];
+}
+
+export function reportMail(to: string, report: RepoReport, siteUrl: string, lang: Language, offerDeepScan = false): Mail {
   const nl = lang === "nl";
   const missing = report.controls.filter((c) => c.status === "not_visible");
   const seen = report.controls.filter((c) => c.status === "visible");
@@ -83,8 +117,8 @@ export function reportMail(to: string, report: RepoReport, siteUrl: string, lang
     nl ? "Hallo," : "Hello,",
     "",
     nl
-      ? `Hier is je gratis rapport voor ${report.repo}, gemeten op ${report.measuredAt}. De punten zelf zijn in het Engels.`
-      : `Here is your free report for ${report.repo}, measured on ${report.measuredAt}.`,
+      ? `Hier is je gratis rapport voor ${report.repo}, gemeten op ${readableDate(report.measuredAt, lang)}. De punten zelf zijn in het Engels.`
+      : `Here is your free report for ${report.repo}, measured on ${readableDate(report.measuredAt, lang)}.`,
     "",
     nl
       ? `Zichtbaar: ${seen.length}. Niet zichtbaar: ${missing.length}. Niet te meten: ${unknown.length}.`
@@ -100,15 +134,8 @@ export function reportMail(to: string, report: RepoReport, siteUrl: string, lang
   if (seen.length) lines.push(nl ? "WAT AL GOED ZICHTBAAR IS" : "ALREADY VISIBLE", ...seen.map((c) => `- ${c.topic}`), "");
   if (unknown.length) lines.push(nl ? "NIET GEMETEN" : "NOT MEASURED", ...unknown.map((c) => `- ${c.topic}`), "");
   lines.push(report.notice, "");
+  if (offerDeepScan) lines.push(...deepScanOffer(siteUrl, nl));
   lines.push(
-    nl ? "VERDER KIJKEN (betaald, alleen voor Solidity)" : "GOING FURTHER (paid, Solidity only)",
-    nl
-      ? `Staat er Solidity in je project? De diepe scan leest de contracten en meldt mogelijke zwakke plekken. Je ziet de prijs vooraf en betaalt met iDEAL of kaart. Voorwaarden en terugbetaling: ${siteUrl}/nl/deep-scan`
-      : `Is there Solidity in your project? The deep scan reads the contracts and reports possible weak spots. You see the price first and pay with iDEAL or card. Terms and refunds: ${siteUrl}/deep-scan`,
-    nl
-      ? `Liever crypto? De scan is ook te koop in USDC op Base (x402), met vaste prijsklassen: ${siteUrl}/nl/scan`
-      : `Prefer crypto? The scan is also sold in USDC on Base (x402), in fixed price tiers: ${siteUrl}/scan`,
-    "",
     nl
       ? "Dit is eenmalig, je staat niet op een lijst. Vragen? Antwoord gewoon op deze mail."
       : "This is a one-off mail, you are not on a list. Questions? Just reply to this mail.",
@@ -126,6 +153,8 @@ export interface ReportMailOptions {
   siteUrl?: string;
   maxMailsPerDay?: number;
   now?: () => number;
+  /** Is the paid scan for sale right now? Absent means no, and the report mail then does not mention it. */
+  deepScanUp?: () => Promise<boolean>;
 }
 
 interface Pending {
@@ -216,8 +245,9 @@ export function createReportMail(checker: CraChecker, options: ReportMailOptions
         return refuse(404, "repo_not_found");
       }
       if (outcome.kind !== "done") return refuse(503, "check_unavailable");
+      const offer = options.deepScanUp ? await options.deepScanUp().catch(() => false) : false;
       sent.push(t);
-      if (!(await send(reportMail(entry.to, outcome.report, siteUrl, entry.lang)))) return refuse(502, "send_failed");
+      if (!(await send(reportMail(entry.to, outcome.report, siteUrl, entry.lang, offer)))) return refuse(502, "send_failed");
       pending.delete(parsed.data.token);
       res.status(200).json({ ok: true, repo: entry.repo });
     } finally {

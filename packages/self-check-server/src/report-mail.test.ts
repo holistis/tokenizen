@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { createApp } from "./app.js";
-import { confirmMail, createReportMail, reportMail, resendSender, type Mail } from "./report-mail.js";
+import { confirmMail, createReportMail, deepScanProbe, reportMail, resendSender, type Mail } from "./report-mail.js";
 import { assessRepo } from "./cra-repo-check.js";
 
 let server: Server | undefined;
@@ -156,5 +156,45 @@ describe("confirming", () => {
     const again = response();
     await service.confirm({ body: { token } } as never, again.res);
     expect(again.out.code).toBe(200);
+  });
+});
+
+describe("the paid scan in the report mail", () => {
+  it("is not offered unless the scan service is said to be up", () => {
+    const quiet = reportMail("you@example.org", report, "https://tokenizen.nl", "nl");
+    expect(quiet.text).not.toContain("/deep-scan");
+    expect(quiet.text).not.toContain("x402");
+    const offering = reportMail("you@example.org", report, "https://tokenizen.nl", "nl", true);
+    expect(offering.text).toContain("https://tokenizen.nl/nl/deep-scan");
+    expect(offering.text).toContain("https://tokenizen.nl/nl/scan");
+  });
+
+  it.each([
+    ["answers", async () => true, true],
+    ["does not answer", async () => false, false],
+    ["breaks", async () => Promise.reject(new Error("down")), false],
+  ])("follows the service that %s", async (_name, deepScanUp, offered) => {
+    const mails: Mail[] = [];
+    const service = createReportMail({ enabled: true, check: async () => ({ kind: "done", report, cached: false }) }, { send: async (m) => (mails.push(m), true), deepScanUp });
+    const res = { setHeader() {}, status() { return res; }, json() {} };
+    await service.request({ body: { repo: "a/b", email: "you@example.org" } } as never, res as never);
+    const token = /#confirm=([A-Za-z0-9_-]{43})/.exec(mails[0]!.text)![1]!;
+    await service.confirm({ body: { token } } as never, res as never);
+    expect(mails).toHaveLength(2);
+    expect(mails[1]!.text.includes("/deep-scan")).toBe(offered);
+  });
+
+  it("asks the health route and treats every failure as down", async () => {
+    const asked: string[] = [];
+    const up = deepScanProbe("https://scan.example/", (async (url: string) => (asked.push(url), new Response("{}", { status: 200 }))) as unknown as typeof fetch);
+    expect(await up()).toBe(true);
+    expect(asked).toEqual(["https://scan.example/v1/health"]);
+    expect(await deepScanProbe("https://scan.example", (async () => new Response("", { status: 502 })) as unknown as typeof fetch)()).toBe(false);
+    expect(await deepScanProbe("https://scan.example", (async () => Promise.reject(new Error("no route"))) as unknown as typeof fetch)()).toBe(false);
+  });
+
+  it("writes the date as a date a person reads", () => {
+    const text = reportMail("you@example.org", { ...report, measuredAt: "2027-01-02T07:30:30.636Z" }, "https://tokenizen.nl", "nl").text;
+    expect(text).toContain("gemeten op 2 januari 2027.");
   });
 });
