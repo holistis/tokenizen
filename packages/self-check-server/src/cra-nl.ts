@@ -1,7 +1,7 @@
-// cra-nl.ts: Dutch for the fixed sentences that packages/self-check-server/src/cra-repo-check.ts sends with a CRA check result.
+// cra-nl.ts: Dutch for the fixed sentences that cra-repo-check.ts puts in a CRA check result.
 //
-// The server writes English only. This file is a client-side phrasebook so that a Dutch reader does not get English sentences in the
-// part of the page that is read most. The rules, all enforced by cra-nl.test.ts:
+// The check writes English only. This phrasebook serves the Dutch report mail (report-mail.ts) and the Dutch result on the website, so
+// that a Dutch reader does not get English sentences in the part that is read most. The rules, all enforced by cra-nl.test.ts:
 //   - A phrase is keyed by the EXACT English sentence the server sends. Every key must occur verbatim in cra-repo-check.ts, so a server
 //     change that makes a Dutch sentence stale fails a test instead of showing an old translation of a new sentence.
 //   - Sentences with a part that varies (a path, a number of days) are patterns: the English skeleton with "${}" for any text and
@@ -154,7 +154,7 @@ const days = (n: string) => (n === "1" ? "1 dag" : `${n} dagen`);
 
 /** What the age of the last change is measured from: the two fixed phrases the server uses, in Dutch, or null for anything else. */
 function whatNl(what: string): string | null {
-  return what === "last commit on the default branch" || what === "last push to any branch" ? PHRASES[what] : null;
+  return what === "last commit on the default branch" || what === "last push to any branch" ? (PHRASES[what] ?? null) : null;
 }
 
 export interface Pattern {
@@ -167,21 +167,21 @@ export interface Pattern {
 export const PATTERNS: readonly Pattern[] = [
   {
     en: "${}" + WHERE_EN,
-    nl: ([path]) => `${path}${WHERE_NL}`,
+    nl: ([path = ""]) => `${path}${WHERE_NL}`,
   },
   {
     en: "A security policy file is there (${}), but it could not be examined completely, so we cannot say whether it names a contact address or a way to report.",
-    nl: ([where]) =>
+    nl: ([where = ""]) =>
       `Er staat een bestand met beveiligingsbeleid (${whereNl(where)}), maar dat kon niet helemaal worden onderzocht, dus we kunnen niet zeggen of het een contactadres noemt of een manier om te melden.`,
   },
   {
     en: "A security policy file exists (${}) and all of it was read, but it names no contact address or reporting link. A link to a general homepage does not count. The CRA asks for a coordinated vulnerability disclosure policy and a contact address for reports.",
-    nl: ([where]) =>
+    nl: ([where = ""]) =>
       `Er bestaat een bestand met beveiligingsbeleid (${whereNl(where)}) en het is helemaal gelezen, maar het noemt geen contactadres of meldlink. Een link naar een algemene homepage telt niet mee. De CRA vraagt om een beleid voor gecoördineerde bekendmaking van kwetsbaarheden en een contactadres voor meldingen.`,
   },
   {
     en: "${} ${n} days ago${}",
-    nl: ([what, n, rest]) => {
+    nl: ([what = "", n = "", rest = ""]) => {
       const phrase = whatNl(what);
       const tail = phrase === null ? null : translate(rest);
       return phrase === null || tail === null ? null : `${phrase} ${days(n)} geleden${tail}`;
@@ -189,11 +189,11 @@ export const PATTERNS: readonly Pattern[] = [
   },
   {
     en: ", last release ${n} days ago",
-    nl: ([n]) => `, laatste release ${days(n)} geleden`,
+    nl: ([n = ""]) => `, laatste release ${days(n)} geleden`,
   },
   {
     en: "The ${} was ${n} days ago. The CRA expects vulnerabilities to be fixed quickly during the support period. Recent activity is only a weak sign of that, and a stable product can be quiet for good reasons.",
-    nl: ([what, n]) => {
+    nl: ([what = "", n = ""]) => {
       const phrase = whatNl(what);
       return phrase === null
         ? null
@@ -202,7 +202,7 @@ export const PATTERNS: readonly Pattern[] = [
   },
   {
     en: "${n} published security advisories in this repository (a number says nothing about quality: zero does not mean safe)",
-    nl: ([n]) =>
+    nl: ([n = ""]) =>
       `${n === "1" ? "1 gepubliceerd beveiligingsadvies" : `${n} gepubliceerde beveiligingsadviezen`} in deze repository (een getal zegt niets over kwaliteit: nul betekent niet veilig)`,
   },
 ];
@@ -224,7 +224,7 @@ const COMPILED = PATTERNS.map((pattern) => ({ pattern, re: compile(pattern.en) }
 
 /** The Dutch for a sentence the server sent, or null when it is not in the phrasebook (exact, by pattern, or a known sentence plus a known tail). */
 function translate(text: string): string | null {
-  if (has(PHRASES, text)) return PHRASES[text];
+  if (has(PHRASES, text)) return PHRASES[text] ?? null;
   for (const { pattern, re } of COMPILED) {
     const match = re.exec(text);
     if (!match) continue;

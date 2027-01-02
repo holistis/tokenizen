@@ -9,6 +9,8 @@ export const SCAN_DOWN = {
   nl: "De betaalde diepe scan is tijdelijk niet beschikbaar, dus bestellen kan nu niet. De gratis checks werken gewoon. Had je al betaald en mis je je rapport? Mail info@tokenizen.nl.",
 } as const;
 
+export const SCAN_DOWN_SHORT = { en: "Temporarily unavailable", nl: "Tijdelijk niet beschikbaar" } as const;
+
 /** True only once the service has failed to answer. While unknown, the page looks as usual. */
 export function useScanServiceDown(): boolean {
   const [down, setDown] = useState(false);

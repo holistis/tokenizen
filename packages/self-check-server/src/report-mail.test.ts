@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
+import { craToDutch } from "./cra-nl.js";
 import { createApp } from "./app.js";
 import { confirmMail, createReportMail, deepScanProbe, reportMail, resendSender, type Mail } from "./report-mail.js";
 import { assessRepo } from "./cra-repo-check.js";
@@ -107,7 +108,11 @@ describe("report by mail", () => {
       const mail = reportMail("you@example.org", report, "https://tokenizen.nl", lang);
       const missing = report.controls.filter((c) => c.status === "not_visible");
       expect(missing.length).toBeGreaterThan(0);
-      for (const c of missing) expect(mail.text).toContain(c.fix!);
+      const tr = lang === "nl" ? craToDutch : (text: string) => text;
+      for (const c of missing) expect(mail.text).toContain(tr(c.fix!));
+      for (const c of missing) expect(mail.text).toContain(tr(c.topic));
+      // a Dutch mail is Dutch: no English sentence of a missing point is left in it
+      if (lang === "nl") for (const c of missing) for (const english of [c.topic, c.explanation, c.fix!]) if (craToDutch(english) !== english) expect(mail.text).not.toContain(english);
       for (const m of [mail, confirmMail("you@example.org", "a/b", "https://x", lang)]) expect(m.subject + m.text).not.toMatch(/\*\*|\u2014|\u2013/);
     }
   });

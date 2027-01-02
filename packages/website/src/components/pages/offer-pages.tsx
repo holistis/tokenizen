@@ -9,7 +9,7 @@ import { MeasureGrids } from "@/components/matrix/measure-grid";
 import { MissStrip } from "@/components/matrix/miss-strip";
 import { useMeta } from "@/components/pages/legal-page";
 import { REPO_CHECK_COPY, RepoPriceCheck } from "@/components/pages/repo-price-check";
-import { ScanDownNotice, useScanServiceDown } from "@/components/pages/scan-service";
+import { SCAN_DOWN_SHORT, ScanDownNotice, useScanServiceDown } from "@/components/pages/scan-service";
 import { VerifiedFinds } from "@/components/pages/verified-finds-block";
 import { ADVISORY_URL, CINEMA, CONTACT_EMAIL, GITHUB_URL, HOME, type Locale } from "@/data/home-copy";
 import { VERIFIED_FINDS_COPY } from "@/data/verified-finds";
@@ -308,6 +308,11 @@ const SCAN = {
     chip: "pay per scan",
     title: "Smart contract scan",
     lead: "Scan a smart contract repository and pay by card or iDEAL: 0.02 euro per line of Solidity, minimum 2 euro, and you see the price for your repository before you pay. You get the weak spots the scan found, ready to check by hand. It finds some of what a human audit finds, and we publish how much.",
+    // While the scan service does not answer, nothing on the page invites an order.
+    leadDown:
+      "A scan of a smart contract repository for weak spots to check by hand. Ordering the deep scan is paused for now. It finds some of what a human audit finds, and we publish how much.",
+    agentTextDown:
+      "The deep scan over x402 is paused. The older quick scan (1 dollar) and full scan (5 dollars), paid in USDC on Base, are still sold: they are the weaker route and found 8 of 105 known findings on harder contests, see the scoreboard. Before you pay, a free check tells you how much of your code the scan will read: https://x402.tokenizen.nl/api/bug-intel/precheck?repo=owner/name",
     metaTitle: "Smart contract scan | tokenizen",
     metaDescription: "A smart contract scan you pay for by card or iDEAL, with a public scoreboard that includes what it missed.",
     deepLabel: "Start a scan",
@@ -337,6 +342,10 @@ const SCAN = {
     chip: "per scan betalen",
     title: "Smart-contractscan",
     lead: "Scan een smart-contractrepository en betaal met kaart of iDEAL: 0,02 euro per regel Solidity, minimum 2 euro, en je ziet de prijs voor jouw repository voordat je betaalt. Je krijgt de zwakke plekken die de scan vond, klaar om met de hand na te lopen. Hij vindt een deel van wat een menselijke audit vindt, en we publiceren hoeveel.",
+    leadDown:
+      "Een scan van een smart-contractrepository op zwakke plekken die je met de hand naloopt. De diepe scan bestellen kan nu even niet. Hij vindt een deel van wat een menselijke audit vindt, en we publiceren hoeveel.",
+    agentTextDown:
+      "De diepe scan via x402 ligt stil. De oudere snelle scan (1 dollar) en volledige scan (5 dollar), betaald in USDC op Base, worden nog verkocht: dat is de zwakkere route, die 8 van de 105 bekende bevindingen vond op moeilijkere wedstrijden, zie het scorebord. Voor je betaalt vertelt een gratis check hoeveel van je code de scan leest: https://x402.tokenizen.nl/api/bug-intel/precheck?repo=eigenaar/naam",
     metaTitle: "Smart-contractscan | tokenizen",
     metaDescription: "Een smart-contractscan die je betaalt met kaart of iDEAL, met een openbaar scorebord dat ook laat zien wat hij miste.",
     deepLabel: "Start een scan",
@@ -370,18 +379,22 @@ export function ScanPage() {
   const to = (rest: string) => localePath(loc, rest);
   const down = useScanServiceDown();
   return (
-    <OfferFrame image="prisma" chip={c.chip} title={c.title} lead={c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
+    <OfferFrame image="prisma" chip={c.chip} title={c.title} lead={down ? c.leadDown : c.lead} metaTitle={c.metaTitle} metaDescription={c.metaDescription}>
       <Stage moving name="scan" alt={loc === "nl" ? "Een scanlijn over regels code, met twee plekken om na te kijken" : "A scan line over lines of code, with two places to check by hand"} />
       {down && <ScanDownNotice locale={loc === "nl" ? "nl" : "en"} />}
-      <Block label={c.deepLabel}>
-        <p>{c.deepText}</p>
-        <p>
-          <a href={to("/deep-scan")} className="btn-glow">{c.deepLink}</a>
-        </p>
-      </Block>
-      <Block label={REPO_CHECK_COPY[loc].label}>
-        <RepoPriceCheck locale={loc} />
-      </Block>
+      {down ? null : (
+        <>
+          <Block label={c.deepLabel}>
+            <p>{c.deepText}</p>
+            <p>
+              <a href={to("/deep-scan")} className="btn-glow">{c.deepLink}</a>
+            </p>
+          </Block>
+          <Block label={REPO_CHECK_COPY[loc].label}>
+            <RepoPriceCheck locale={loc} />
+          </Block>
+        </>
+      )}
       <Block label={c.getLabel}>
         <p>{c.getText}</p>
       </Block>
@@ -412,7 +425,7 @@ export function ScanPage() {
         </figure>
       </Block>
       <Block label={c.agentLabel}>
-        <p>{c.agentText}</p>
+        <p>{down ? c.agentTextDown : c.agentText}</p>
         <p>
           <LinkOut href={to("/notes/official-sources")}>{c.sources}</LinkOut>
         </p>
@@ -823,6 +836,7 @@ const TOOLS = {
 };
 
 function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
+  const scanDown = useScanServiceDown();
   const href = card.external ? card.href : localePath(loc, card.href);
   return (
     <Tilt className="tile h-full">
@@ -839,7 +853,7 @@ function ToolTile({ card, loc }: { card: ToolCard; loc: Locale }) {
         </a>
       </h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-[color:var(--soft)]">{card.text}</p>
-      {card.price ? <p className="mt-4 font-mono text-xs text-white/90">{card.price}</p> : null}
+      {card.price ? <p className="mt-4 font-mono text-xs text-white/90">{card.href === "/scan" && scanDown ? SCAN_DOWN_SHORT[loc] : card.price}</p> : null}
       <p className="mt-4 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-[color:var(--glow)]">
         {card.cta}
         <ArrowUpRight className="size-3.5" aria-hidden="true" />

@@ -3,11 +3,11 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { PATTERNS, PHRASES, craToDutch } from "@/components/pages/cra-nl";
+import { PATTERNS, PHRASES, craToDutch } from "./cra-nl.js";
 
 // The Dutch phrasebook is only as good as its tie to the server file that writes the English. These tests read that file (the source of
 // truth) and fail when a Dutch entry has gone stale or a new English sentence has no Dutch yet.
-const SERVER_FILE = fileURLToPath(new URL("../../../../self-check-server/src/cra-repo-check.ts", import.meta.url));
+const SERVER_FILE = fileURLToPath(new URL("./cra-repo-check.ts", import.meta.url));
 const source = readFileSync(SERVER_FILE, "utf8");
 const tree = ts.createSourceFile(SERVER_FILE, source, ts.ScriptTarget.ES2022, true);
 

@@ -366,12 +366,7 @@ export function X402CheckPage() {
   return (
     <CinemaPage image="betaling" chip={c.chip} title={c.h1} lead={c.lead}>
       <div className="max-w-2xl [color-scheme:dark]">
-        <div className="space-y-4 text-base leading-relaxed text-foreground/90">
-          <p>{c.schemaParagraph}</p>
-          <p className="text-sm text-muted-foreground">{c.storageParagraph}</p>
-        </div>
-
-        <Card className="mt-8">
+        <Card>
           <CardTitle>{c.routeTitle}</CardTitle>
           <CardDescription>{c.routeHint}</CardDescription>
           <CardContent>
@@ -422,7 +417,11 @@ export function X402CheckPage() {
 
         {result ? <X402CheckResultView result={result} locale={locale} /> : null}
 
-        <div className="mt-10 space-y-3 text-sm text-muted-foreground">
+        <div className="mt-10 space-y-4 text-base leading-relaxed text-foreground/90">
+          <p>{c.schemaParagraph}</p>
+          <p className="text-sm text-muted-foreground">{c.storageParagraph}</p>
+        </div>
+        <div className="mt-6 space-y-3 text-sm text-muted-foreground">
           <p>{c.whyThisExists}</p>
           <p>
             {c.openSource(

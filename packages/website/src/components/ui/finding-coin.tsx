@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
 
 import { Tilt } from "@/components/home/cinema";
+import type { Locale } from "@/data/home-copy";
 import type { VerifiedFinding } from "@/data/verified-finds";
 
 /**
@@ -13,14 +14,19 @@ import type { VerifiedFinding } from "@/data/verified-finds";
  */
 export function FindingCoin({
   finding,
+  locale,
   linkLabel,
   flipHint,
   featuredLabel,
+  extra,
 }: {
   finding: VerifiedFinding;
+  locale: Locale;
   linkLabel: string;
   flipHint: string;
   featuredLabel?: string;
+  /** Folded away on a phone until the visitor asks for more. */
+  extra?: boolean;
 }) {
   const [flipped, setFlipped] = useState(false);
 
@@ -35,7 +41,7 @@ export function FindingCoin({
   }
 
   return (
-    <Tilt className="coin-tilt" data-featured={finding.featured ? "true" : undefined}>
+    <Tilt className="coin-tilt" data-featured={finding.featured ? "true" : undefined} data-extra={extra ? "true" : undefined}>
       <div
         className="coin"
         data-tier={finding.tier}
@@ -55,7 +61,7 @@ export function FindingCoin({
             <span className="coin-project-name font-display">{finding.project}</span>
           </div>
           <div className="coin-face coin-face--back">
-            {finding.facts.map((fact) => (
+            {finding.facts[locale].map((fact) => (
               <span key={fact}>{fact}</span>
             ))}
             <a

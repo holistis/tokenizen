@@ -5,7 +5,7 @@ import { CinemaPage } from "@/components/home/cinema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { craToDutch } from "@/components/pages/cra-nl";
+import { craToDutch } from "../../../../self-check-server/src/cra-nl";
 import { confirmTokenFromHash, ReportByMail, ReportConfirm, useMailAvailable } from "@/components/pages/report-mail";
 import { useLocale, type Locale } from "@/i18n/context";
 import { CheckApiError, checkCraRepo, type CraCheckResult, type CraControl, type CraStatus } from "@/lib/check-api";
@@ -178,6 +178,7 @@ export function normaliseRepoInput(input: string): string | null {
     .trim()
     .slice(0, 300)
     .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "")
+    .replace(/[?#].*$/, "")
     .replace(/\.git$/i, "")
     .replace(/\/+$/, "");
   const [owner = "", name = ""] = s.split("/");
@@ -396,14 +397,9 @@ export function CraCheckPage() {
   return (
     <CinemaPage image="signalen" chip={copy.chip} title={copy.heading} lead={copy.lead}>
       <div className="max-w-3xl">
-        <div className="space-y-4 text-base leading-relaxed text-foreground/90">
-          <p>{copy.context}</p>
-          <p className="text-sm text-muted-foreground">{copy.privacy}</p>
-        </div>
-
         {confirmToken ? <ReportConfirm token={confirmToken} locale={locale} /> : null}
 
-        <Card className="mt-8">
+        <Card>
           <h2 className="font-display text-lg font-semibold leading-snug">{copy.formTitle}</h2>
           <CardDescription>{copy.formHint}</CardDescription>
           <CardContent>
@@ -442,7 +438,11 @@ export function CraCheckPage() {
         {result && mail ? <ReportByMail key={result.repo} repo={result.repo} locale={locale} /> : null}
         {result ? <CraCheckResultView result={result} /> : null}
 
-        <div className="mt-10 space-y-3 text-sm text-muted-foreground">
+        <div className="mt-10 space-y-4 text-base leading-relaxed text-foreground/90">
+          <p>{copy.context}</p>
+          <p className="text-sm text-muted-foreground">{copy.privacy}</p>
+        </div>
+        <div className="mt-6 space-y-3 text-sm text-muted-foreground">
           <p>{copy.whyThisExists}</p>
           <p>{copy.indicationOnly}</p>
         </div>

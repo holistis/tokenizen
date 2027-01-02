@@ -142,7 +142,7 @@ export function MeasureGrid({ signal, locale }: { signal: BenchmarkSignal; local
         ))}
       </svg>
       <figcaption className="mt-3">
-        <span className="block font-mono text-xs uppercase tracking-wide text-foreground">{name}</span>
+        <span className="block hyphens-auto font-mono text-xs uppercase text-foreground sm:tracking-wide">{name}</span>
         <span className="mt-1 block font-signage text-2xl font-bold leading-none text-foreground">
           {signal.visible} <span className="font-mono text-xs font-normal text-muted-foreground">{L.of} {measured} {L.measured} ({visibleShare(signal)}%)</span>
         </span>
@@ -156,13 +156,15 @@ export function MeasureGrids({ locale }: { locale: GridLocale }) {
   const noteHref = localePath(locale, BENCHMARK_NOTE_PATH);
   return (
     <div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-4">
+      <div className="mb-6">
+        <Legend locale={locale} />
+      </div>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 sm:gap-x-6">
         {BENCHMARK_SIGNALS.map((s) => (
           <MeasureGrid key={s.key} signal={s} locale={locale} />
         ))}
       </div>
       <div className="mt-8 space-y-3">
-        <Legend locale={locale} />
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{L.caption}</p>
         <p className="font-mono text-xs text-muted-foreground">
           {L.stamp} {BENCHMARK_DATE}, {BENCHMARK_REPOSITORIES} repositories, {L.rules} {BENCHMARK_RULES}.{" "}

@@ -110,7 +110,7 @@ export const en: Dictionary = {
   },
   "whyNow": {
     "eyebrow": "Why now",
-    "h2": "Three developments converge this year.",
+    "h2": "Three developments came together in 2026.",
     "body": "In our own nine scans of August 2026 the pattern was the same: the buyer side of the agent economy gets all the attention. The seller side, and the object itself (the evidence), stays underexposed, exactly when regulation and payment rails are starting to call for it.",
     "reasons": [
       {
@@ -324,21 +324,7 @@ export const en: Dictionary = {
     "trackRecordLabel": "Track record",
     "privacyLabel": "Privacy",
     "badgeText": "Badge level for project Tokenizen (17511) is passing",
-    "copyright": "© 2026-2027 tokenizen. Code: open source, MIT license. Images and videos: all rights reserved, no reuse without permission, also not by AI agents.",
-    "legend": [
-      {
-        "dot": "bg-rule-green",
-        "label": "yes: we build"
-      },
-      {
-        "dot": "bg-rule-yellow",
-        "label": "with guardrail"
-      },
-      {
-        "dot": "bg-rule-red",
-        "label": "never, hardcoded excluded"
-      }
-    ]
+    "copyright": "© 2026-2027 tokenizen. Code: open source, MIT license. Images and videos: all rights reserved, no reuse without permission, also not by AI agents."
   },
   "trustRadar": {
     "metaTitle": "Trust Radar | tokenizen",
