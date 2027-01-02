@@ -91,6 +91,15 @@ async function post<T>(path: string, body: unknown, fetchFn: Fetch, timeoutMs: n
   return { ok: false, status: response.status, error };
 }
 
+/** Is the scan service answering? A page must not offer to sell what cannot be delivered. */
+export async function isServiceUp(fetchFn: Fetch = fetch): Promise<boolean> {
+  try {
+    return (await fetchFn(`${API_BASE}/v1/health`, { signal: AbortSignal.timeout(8_000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
 /** A price for a repository. The server clones it to count the lines, which can take a minute. */
 export const getQuote = (repo: string, fetchFn: Fetch = fetch) => post<Quote>("/v1/quote", { repo }, fetchFn, 150_000);
 

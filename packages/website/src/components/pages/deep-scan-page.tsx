@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 import { CinemaPage } from "@/components/home/cinema";
+import { ScanDownNotice, useScanServiceDown } from "@/components/pages/scan-service";
 import { Button } from "@/components/ui/button";
 import { useLocale, type Locale } from "@/i18n/context";
 import {
@@ -280,6 +281,7 @@ export function DeepScanPage() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const down = useScanServiceDown();
 
   useEffect(() => {
     const previous = document.title;
@@ -322,16 +324,18 @@ export function DeepScanPage() {
         <p>{c.refundRule}</p>
         <p>{c.honest} <a className="underline underline-offset-2 hover:text-primary" href={localePath(locale, "/scoreboard")}>{c.scoreboard}</a></p>
 
+        {down && <ScanDownNotice locale={locale === "nl" ? "nl" : "en"} />}
+
         <form onSubmit={ask} className="space-y-3" aria-labelledby="deep-scan-form-title">
           <h2 id="deep-scan-form-title" className="font-display text-xl font-semibold tracking-tight">{c.formTitle}</h2>
           <label className="block text-sm" htmlFor="deep-scan-repo">{c.fieldLabel}</label>
           <input
             id="deep-scan-repo" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder={c.placeholder} maxLength={200}
-            autoComplete="off" spellCheck={false} disabled={phase === "quoting" || phase === "paying"}
+            autoComplete="off" spellCheck={false} disabled={down || phase === "quoting" || phase === "paying"}
             className="w-full rounded-md border border-white/20 bg-black/20 px-3 py-2 font-mono text-sm"
           />
           <p className="text-sm opacity-80">{c.hint}</p>
-          <Button type="submit" disabled={phase === "quoting" || phase === "paying"}>
+          <Button type="submit" disabled={down || phase === "quoting" || phase === "paying"}>
             {phase === "quoting" ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> {c.busy}</> : c.quoteButton}
           </Button>
         </form>
