@@ -100,7 +100,7 @@ export const PHRASES: Readonly<Record<string, string>> = {
 
   // 7. Maintenance and updates.
   "last commit on the default branch": "laatste commit op de standaardbranch",
-  "last push to any branch": "laatste push naar een willekeurige branch",
+  "last push to any branch": "laatste push naar welke branch dan ook",
   ", no release seen": ", geen release gezien",
   "The repository is archived: no security updates will come from it.": "De repository is gearchiveerd: er komen geen beveiligingsupdates meer uit.",
   "Say publicly who takes over maintenance, or that the product is no longer supported.":

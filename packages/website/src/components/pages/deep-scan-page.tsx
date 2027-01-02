@@ -85,7 +85,7 @@ export const COPY: Record<Locale, Copy> = {
     refundRule:
       "You get your money back in full if the scan fails, if the report has no hypotheses, if it read less than half of the code in scope, or if it has not started within 6 hours after Stripe confirmed your payment to us.",
     honest:
-      "What this is not: an audit, a certificate or a promise that nothing else is wrong. The deep scan misses real problems and names some that are not real. An earlier single-run version of this scan found 8 of 20 known findings (40 percent) on 5 audits of the public EVMbench set, one run each. The version you buy now found 14 of 20 (70 percent) on the same 5 audits on 2 November 2026, one run each, with our own cost limit of 1.50 dollars per audit. These are small tests on development audits: read them as a rough indication and not as a quality figure. How our scans did, with the judge named next to every number, is on the scoreboard.",
+      "What this is not: an audit, a certificate or a promise that nothing else is wrong. The deep scan misses real problems and names some that are not real. An earlier single-run version of this scan found 8 of 20 known findings (40 percent) on 5 audits of the public EVMbench set, one run each. The current version found 14 of 20 (70 percent) on the same 5 audits on 2 November 2026, one run each, with our own cost limit of 1.50 dollars per audit. These are small tests on development audits: read them as a rough indication and not as a quality figure. How our scans did, with the judge named next to every number, is on the scoreboard.",
     scoreboard: "The scoreboard",
     formTitle: "Your repository",
     fieldLabel: "Repository",
@@ -169,7 +169,7 @@ export const COPY: Record<Locale, Copy> = {
     refundRule:
       "Je krijgt je geld volledig terug als de scan mislukt, als het rapport geen hypothese bevat, als hij minder dan de helft van de code in scope las, of als hij niet binnen 6 uur nadat Stripe je betaling aan ons bevestigde is gestart.",
     honest:
-      "Wat dit niet is: een audit, een certificaat of een belofte dat er verder niets mis is. De diepe scan mist echte problemen en noemt er een paar die niet echt zijn. Een eerdere versie met één run van deze scan vond 8 van de 20 bekende bevindingen (40 procent) op 5 audits van de openbare EVMbench-set, elk één run. De versie die je nu koopt vond 14 van de 20 (70 procent) op dezelfde 5 audits op 2 november 2026, elk één run, met onze eigen kostengrens van 1,50 dollar per audit. Dit zijn kleine proeven op ontwikkelaudits: lees ze als een ruwe indicatie en niet als een kwaliteitscijfer. Hoe onze scans het deden, met de rechter erbij bij elk getal, staat op het scorebord.",
+      "Wat dit niet is: een audit, een certificaat of een belofte dat er verder niets mis is. De diepe scan mist echte problemen en noemt er een paar die niet echt zijn. Een eerdere versie met één run van deze scan vond 8 van de 20 bekende bevindingen (40 procent) op 5 audits van de openbare EVMbench-set, elk één run. De huidige versie vond 14 van de 20 (70 procent) op dezelfde 5 audits op 2 november 2026, elk één run, met onze eigen kostengrens van 1,50 dollar per audit. Dit zijn kleine proeven op ontwikkelaudits: lees ze als een ruwe indicatie en niet als een kwaliteitscijfer. Hoe onze scans het deden, met de rechter erbij bij elk getal, staat op het scorebord.",
     scoreboard: "Het scorebord",
     formTitle: "Jouw repository",
     fieldLabel: "Repository",
@@ -320,11 +320,10 @@ export function DeepScanPage() {
   return (
     <CinemaPage image="lens" chip={c.chip} title={c.heading} lead={c.lead}>
       <div className="max-w-2xl space-y-6">
+        {down && <ScanDownNotice locale={locale === "nl" ? "nl" : "en"} />}
         <p>{c.priceRule}</p>
         <p>{c.refundRule}</p>
         <p>{c.honest} <a className="underline underline-offset-2 hover:text-primary" href={localePath(locale, "/scoreboard")}>{c.scoreboard}</a></p>
-
-        {down && <ScanDownNotice locale={locale === "nl" ? "nl" : "en"} />}
 
         <form onSubmit={ask} className="space-y-3" aria-labelledby="deep-scan-form-title">
           <h2 id="deep-scan-form-title" className="font-display text-xl font-semibold tracking-tight">{c.formTitle}</h2>

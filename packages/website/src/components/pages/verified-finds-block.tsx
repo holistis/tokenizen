@@ -9,8 +9,8 @@ export const MAX_REGULAR_COINS = 10;
 
 /**
  * The coins themselves: the most recent finding larger on top, then the ten newest in a row, then one coin that leads to the full list.
- * Under 640 px the stylesheet shows each coin as a card with its facts in sight. With `phoneLimit` only that many of the row are shown
- * there until the visitor asks for the rest.
+ * On a phone or tablet the stylesheet shows each coin as a card with its facts in sight. With `phoneLimit` only that many of the row are
+ * shown there until the visitor asks for the rest.
  */
 export function FindingCoins({ locale, phoneLimit }: { locale: Locale; phoneLimit?: number }) {
   const c = VERIFIED_FINDS_COPY[locale];
@@ -41,7 +41,7 @@ export function FindingCoins({ locale, phoneLimit }: { locale: Locale; phoneLimi
         <MoreFindingsCoin label={c.viewAllLabel} />
       </div>
       {folded > 0 ? (
-        <div className="mt-3 flex justify-center sm:hidden">
+        <div className="coin-more mt-3 justify-center">
           <button type="button" className="btn-ghost" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
             {showAll ? c.lessLabel : c.moreLabel.replace("{n}", String(folded))}
           </button>
@@ -57,7 +57,7 @@ export function VerifiedFinds({ locale }: { locale: Locale }) {
   return (
     <>
       <p className="max-w-xl">
-        {c.intro} <span className="hidden sm:inline">{c.flipLine}</span>
+        {c.intro} <span className="coin-flip-line">{c.flipLine}</span>
       </p>
       <FindingCoins locale={locale} />
     </>

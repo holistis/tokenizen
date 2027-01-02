@@ -22,6 +22,8 @@ interface Copy {
   chip: string;
   heading: string;
   lead: string;
+  /** What the server reads and what the eight signals are: below the field, so that on a phone the field is on the first screen. */
+  how: string;
   context: string;
   privacy: string;
   formTitle: string;
@@ -56,7 +58,9 @@ const COPY: Record<Locale, Copy> = {
     chip: "free",
     heading: "Which security signals can be seen in your GitHub repository? Free, live, a repository name is enough.",
     lead:
-      "Name a public GitHub repository. Our server reads a handful of its public pages, up to about thirty small requests, and tells you which of eight selected signals are visible: a security policy that names a contact, a software bill of materials, proof of where releases come from, a lockfile, automatic updates, security scans, recent maintenance and a licence. For each signal that is not visible you get what would make it visible, and a signal we could not read completely is marked as not measured, never as a gap.",
+      "Name a public GitHub repository and see which of eight selected security signals are visible in it, and what would make the others visible. Free.",
+    how:
+      "Our server reads a handful of the repository's public pages, up to about thirty small requests. The eight signals: a security policy that names a contact, a software bill of materials, proof of where releases come from, a lockfile, automatic updates, security scans, recent maintenance and a licence. A signal we could not read completely is marked as not measured, never as a gap.",
     context:
       "The EU Cyber Resilience Act (Regulation 2024/2847) puts duties on makers of software that is sold in the EU. The reporting duties of Article 14 apply from 11 September 2026, the rules on conformity assessment bodies from 11 June 2026 and most other duties from 11 December 2027. From outside you cannot see where a team stands, and most of what the Regulation asks is not visible from outside. These eight signals are our selection: some relate to Annex I part II of the Regulation, others are general good practice. They are not one signal for each legal requirement, and they do not tell you whether you comply.",
     privacy:
@@ -101,7 +105,9 @@ const COPY: Record<Locale, Copy> = {
     chip: "gratis",
     heading: "Welke beveiligingssignalen zijn te zien in jouw GitHub-repository? Gratis, live, een repositorynaam is genoeg.",
     lead:
-      "Geef een openbare GitHub-repository op. Onze server leest een handvol openbare pagina's ervan, hooguit zo'n dertig kleine verzoeken, en vertelt je welke van acht gekozen signalen zichtbaar zijn: een beveiligingsbeleid dat een contact noemt, een onderdelenlijst (SBOM), bewijs waar releases vandaan komen, een lockfile, automatische updates, beveiligingsscans, recent onderhoud en een licentie. Bij elk signaal dat niet zichtbaar is, lees je wat het zichtbaar zou maken. Een signaal dat we niet helemaal konden lezen, staat als niet gemeten, nooit als gat.",
+      "Geef een openbare GitHub-repository op en zie welke van acht gekozen beveiligingssignalen erin zichtbaar zijn, en wat de andere zichtbaar zou maken. Gratis.",
+    how:
+      "Onze server leest een handvol openbare pagina's van de repository, hooguit zo'n dertig kleine verzoeken. De acht signalen: een beveiligingsbeleid dat een contact noemt, een onderdelenlijst (SBOM), bewijs waar releases vandaan komen, een lockfile, automatische updates, beveiligingsscans, recent onderhoud en een licentie. Een signaal dat we niet helemaal konden lezen, staat als niet gemeten, nooit als gat.",
     context:
       "De EU Cyber Resilience Act (verordening (EU) 2024/2847) legt verplichtingen op aan makers van software die in de EU wordt verkocht. De meldplichten van artikel 14 gelden vanaf 11 september 2026, de regels over instanties voor conformiteitsbeoordeling vanaf 11 juni 2026 en de meeste andere verplichtingen vanaf 11 december 2027. Van buitenaf zie je niet waar een team staat, en het meeste van wat de verordening vraagt is van buitenaf niet te zien. Deze acht signalen zijn onze selectie: sommige hangen samen met bijlage I deel II van de verordening, andere zijn algemene goede praktijk. Het is niet één signaal per wettelijke eis, en ze vertellen je niet of je aan de verordening voldoet.",
     privacy:
@@ -399,7 +405,7 @@ export function CraCheckPage() {
       <div className="max-w-3xl">
         {confirmToken ? <ReportConfirm token={confirmToken} locale={locale} /> : null}
 
-        <Card>
+        <Card className={confirmToken ? "mt-6" : undefined}>
           <h2 className="font-display text-lg font-semibold leading-snug">{copy.formTitle}</h2>
           <CardDescription>{copy.formHint}</CardDescription>
           <CardContent>
@@ -439,6 +445,7 @@ export function CraCheckPage() {
         {result ? <CraCheckResultView result={result} /> : null}
 
         <div className="mt-10 space-y-4 text-base leading-relaxed text-foreground/90">
+          <p>{copy.how}</p>
           <p>{copy.context}</p>
           <p className="text-sm text-muted-foreground">{copy.privacy}</p>
         </div>

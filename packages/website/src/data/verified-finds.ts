@@ -38,8 +38,8 @@ export const VERIFIED_FINDS: VerifiedFinding[] = [
     tier: "gold",
     project: "Puppeteer",
     date: "2026-11-25",
-    facts: { en: ["5 bugs fixed: cookies, selectors, abort signals", "5 pull requests merged", "Latest 25 November 2026"], nl: ["5 fouten hersteld: cookies, selectors, afbreken", "5 pull requests samengevoegd", "Laatste 25 november 2026"] },
-    href: "https://github.com/puppeteer/puppeteer/pull/15790",
+    facts: { en: ["5 bugs fixed: cookies, selectors, abort signals, profile folder", "5 pull requests merged", "Latest 25 November 2026"], nl: ["5 fouten hersteld: cookies, selectors, stopsignalen, profielmap", "5 pull requests samengevoegd", "Laatste 25 november 2026"] },
+    href: "https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+author%3Aholistis+is%3Amerged",
   },
   {
     id: "playwright-2026",
@@ -110,7 +110,7 @@ export const VERIFIED_FINDS: VerifiedFinding[] = [
     tier: "silver",
     project: "shell-mcp",
     date: "2026-09-18",
-    facts: { en: ["find -exec and -delete passed the allowlist", "Fixed, pull request 1", "18 September 2026"], nl: ["find -exec en -delete kwamen er toch door", "Hersteld, pull request 1", "18 september 2026"] },
+    facts: { en: ["find -exec and -delete passed the allowlist", "Fixed, pull request 1", "18 September 2026"], nl: ["find -exec en -delete glipten door de toelatingslijst", "Hersteld, pull request 1", "18 september 2026"] },
     href: "https://github.com/devrelopers/shell-mcp/pull/1",
   },
 ];

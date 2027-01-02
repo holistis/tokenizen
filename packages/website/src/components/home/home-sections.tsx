@@ -173,7 +173,7 @@ export function VerifiedFindsScene({ locale }: { locale: Locale }) {
       <p className={eyebrow}>{c.eyebrow}</p>
       <h2 className={title}>{c.heading}</h2>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[color:var(--soft)]">
-        {c.intro} <span className="hidden sm:inline">{c.flipLine}</span>
+        {c.intro} <span className="coin-flip-line">{c.flipLine}</span>
       </p>
       <div className="mt-4">
         <FindingCoins locale={locale} phoneLimit={4} />

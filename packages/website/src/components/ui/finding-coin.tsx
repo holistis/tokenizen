@@ -1,9 +1,26 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
 
 import { Tilt } from "@/components/home/cinema";
 import type { Locale } from "@/data/home-copy";
 import type { VerifiedFinding } from "@/data/verified-finds";
+
+/** Where the stylesheet (index.css, .coin-wall) shows the coins as cards with everything in sight. Keep the two the same. */
+export const CARD_LAYOUT = "(max-width: 767px), (pointer: coarse)";
+
+/** False in the static page and on a desktop; true once the browser shows the cards, which have nothing to turn. */
+function useCardLayout(): boolean {
+  const [cards, setCards] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(CARD_LAYOUT);
+    const update = () => setCards(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+  return cards;
+}
 
 /**
  * One Verified Find coin: tilts toward the pointer (reuses Tilt from cinema.tsx, the same mechanic as the homepage offer tiles), and flips on
@@ -29,11 +46,14 @@ export function FindingCoin({
   extra?: boolean;
 }) {
   const [flipped, setFlipped] = useState(false);
+  const cards = useCardLayout();
 
   function toggle() {
     setFlipped((v) => !v);
   }
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    // Enter on the proof link inside the coin opens the link; it does not turn the coin.
+    if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       toggle();
@@ -46,13 +66,10 @@ export function FindingCoin({
         className="coin"
         data-tier={finding.tier}
         data-featured={finding.featured ? "true" : undefined}
-        data-flipped={flipped}
-        role="button"
-        tabIndex={0}
-        aria-pressed={flipped}
-        aria-label={`${finding.project}. ${flipHint}`}
-        onClick={toggle}
-        onKeyDown={onKeyDown}
+        data-flipped={!cards && flipped}
+        {...(cards
+          ? {}
+          : { role: "button", tabIndex: 0, "aria-pressed": flipped, "aria-label": `${finding.project}. ${flipHint}`, onClick: toggle, onKeyDown })}
       >
         <div className="coin-inner">
           <div className="coin-face coin-face--front">

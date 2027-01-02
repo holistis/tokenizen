@@ -947,7 +947,8 @@
   max-width: 7.75rem;
   text-align: right;
 }
-/* Op een smalle telefoon drukte de controlelink de datum in drie of vier regels: daar staat alles onder elkaar. */
+/* Op een smalle telefoon drukte de controlelink de datum in drie of vier regels: daar staat alles onder elkaar. Twee klassen, zodat de
+   regel voor 640 px verderop hem niet overschrijft. */
 @media (max-width: 479px) {
   .proof-card,
   .proof-row {
@@ -960,7 +961,8 @@
       "when"
       "check";
   }
-  .proof-check {
+  .proof-card .proof-check,
+  .proof-row .proof-check {
     justify-self: start;
     max-width: none;
     text-align: left;
@@ -1318,12 +1320,23 @@
     animation: none;
   }
 }
-/* Op een telefoon was de muntenwand vier schermen lang en paste de achterkant bij zes van de elf munten niet in het rondje. Daar is elke
-   vondst daarom een kaart: een gouden kop met de naam, de feiten en de bewijslink meteen eronder. Dezelfde elementen, geen tweede tekst. */
-@media (max-width: 639px) {
+/* Op een telefoon was de muntenwand vier schermen lang, en waar de letters groter zijn (telefoon, tablet, elk aanraakscherm) viel tekst
+   buiten het rondje. Daar is elke vondst een kaart: een gouden kop met de naam, de feiten en de bewijslink meteen eronder. Dezelfde
+   elementen, geen tweede tekst. De voorwaarde staat ook in finding-coin.tsx (CARD_LAYOUT). */
+.coin-more {
+  display: none;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .coin-more {
+    display: flex;
+  }
+  .coin-flip-line {
+    display: none;
+  }
   .coin-wall {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    align-items: start;
     gap: 0.6rem;
   }
   .coin-wall .coin-tilt {
@@ -1389,9 +1402,9 @@
   .coin-wall .coin .coin-project-name {
     font-size: 1rem;
   }
+  /* Naast de naam, op het lichte deel van het goud: rechts is de kaart te donker om te lezen. */
   .coin-wall .coin-featured-label {
     order: 1;
-    margin-left: auto;
   }
 }
 
