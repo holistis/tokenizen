@@ -202,7 +202,7 @@ export const LEGAL_PAGES = {
 export function SignalLogPage() {
   return <LegalPage {...LEGAL_PAGES["signal-log"]} extra={
     <>
-      <Stage name="logboek" alt="A chain of blocks that breaks where one block was changed" />
+      <Stage moving name="logboek" alt="A chain of blocks that breaks where one block was changed" />
       <SignalLogBuy />
     </>
   } />;
