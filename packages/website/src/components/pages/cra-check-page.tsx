@@ -56,7 +56,7 @@ const COPY: Record<Locale, Copy> = {
     description:
       "Name a public GitHub repository and see which of eight selected security signals, related to topics in the EU Cyber Resilience Act, are visible in it, and what would make the rest visible. An indication, not a compliance check. Free, read only, no reports stored.",
     chip: "free",
-    heading: "Which security signals can be seen in your GitHub repository? Free, live, a repository name is enough.",
+    heading: "Which security signals can be seen in your GitHub repository?",
     lead:
       "Name a public GitHub repository and see which of eight selected security signals are visible in it, and what would make the others visible. Free.",
     how:
@@ -103,7 +103,7 @@ const COPY: Record<Locale, Copy> = {
     description:
       "Geef een openbare GitHub-repository op en zie welke van acht gekozen beveiligingssignalen, verwant aan onderwerpen uit de EU Cyber Resilience Act, erin zichtbaar zijn en wat de rest zichtbaar zou maken. Een indicatie, geen toets op naleving. Gratis, alleen lezen, geen rapporten opgeslagen.",
     chip: "gratis",
-    heading: "Welke beveiligingssignalen zijn te zien in jouw GitHub-repository? Gratis, live, een repositorynaam is genoeg.",
+    heading: "Welke beveiligingssignalen zijn te zien in jouw GitHub-repository?",
     lead:
       "Geef een openbare GitHub-repository op en zie welke van acht gekozen beveiligingssignalen erin zichtbaar zijn, en wat de andere zichtbaar zou maken. Gratis.",
     how:
