@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkLinks, resolveNavHref } from "@/components/header";
+import { checkLinks, MENU_PANEL, resolveNavHref } from "@/components/header";
 import { en } from "@/i18n/en";
 import { nl } from "@/i18n/nl";
 
@@ -49,5 +49,13 @@ describe("the free checks in the menu", () => {
     for (const c of [nl.header.checksLabel, en.header.checksLabel, ...nl.header.checks.map((x) => x.label), ...en.header.checks.map((x) => x.label)]) {
       expect(c).not.toMatch(/[–—]/);
     }
+  });
+});
+
+// The button sits at the right. A menu that opens anywhere else looks like nothing happened.
+describe("the menu panel", () => {
+  it("hangs under its button and is never wider than the screen", () => {
+    expect(MENU_PANEL.split(" ")).toEqual(expect.arrayContaining(["absolute", "right-0", "top-full"]));
+    expect(MENU_PANEL).toContain("calc(100vw-2rem)");
   });
 });
